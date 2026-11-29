@@ -86,11 +86,11 @@ Register-ScheduledTask -TaskName $flagsTask -Action $flagsAction -Trigger $flags
 
 Write-Host ("Registered {0}: hourly 18:00-22:00 via review-flags.ps1, log: {1}" -f $flagsTask, $flagsLog)
 
-# The off-machine backup: vault restic repo + catalog + stores to two restic
-# repos, Google Drive and Backblaze B2. 14:20 sits after the noon run's retry
-# budget (~2 h), and backup-offsite.ps1 waits for it anyway if it is still going.
-# Skipped until at least one destination is configured (see the header of
-# backup-offsite.ps1), so a fresh machine does not fail every day.
+# The off-machine backup: vault restic repo + catalog + stores to a restic repo
+# in a private Cloudflare R2 bucket (sc-open-quests's account and token). 14:20
+# sits after the noon run's retry budget (~2 h), and backup-offsite.ps1 waits
+# for it anyway if it is still going. Skipped until the token file exists (see
+# the header of backup-offsite.ps1), so a fresh machine does not fail every day.
 $backupTask   = "kk-ontario-backup"
 $backupAt     = Get-Date "14:20"
 $backupLog    = "$projectDir\logs\backup.log"
@@ -105,7 +105,7 @@ if ($backupDests) {
     $backupTrigger = New-ScheduledTaskTrigger -Daily -At $backupAt
 
     # Long limit: a day's delta is small, but a laptop off for a week, or a
-    # Sunday check of both repos, can take a while over home upload speeds.
+    # Sunday check of the repo, can take a while over home upload speeds.
     $backupSettings = New-ScheduledTaskSettingsSet `
         -ExecutionTimeLimit (New-TimeSpan -Hours 6) `
         -StartWhenAvailable
