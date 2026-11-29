@@ -17,3 +17,7 @@
   ticked in place, and don't append dated history to TODO.md.
 - `TODO.md §N` references (in TOMLs, skills, TODO-skills.md) resolve through the section
   headings, which stay, each linking its archive file. Keep the section numbers.
+
+## Line endings
+
+- Text files are LF (.gitattributes). Scripts write with `newline="\n"`; compare text ignoring `\r`.
