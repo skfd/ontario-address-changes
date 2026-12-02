@@ -94,6 +94,31 @@ function Test-RetryBudget([double]$elapsedMin, [double]$longestAttemptMin) {
     return ($elapsedMin + $retrySleepMinutes + $longestAttemptMin + $renderMinutes) -le $budgetMinutes
 }
 
+# What an attempt's `run.py update` exit code says about trying again.
+#   0 done     -- everything updated.
+#   3 outage   -- only known outages failed (run.py KNOWN_OUTAGE_DAYS). Retrying
+#                 cannot help them and is what turned every run since 2026-09-24
+#                 into a three-attempt, exit-1 day; tools/source_alerts.py
+#                 reports them instead.
+#   4 refused  -- something new failed, but only import refusals (and maybe
+#                 known outages). The vault does not re-pull a slug the same
+#                 day, so a retry re-imports the same file and is refused again:
+#                 wellington 2026-12-01 was refused on all three attempts and
+#                 the run spent ~55 min sleeping and retrying for it. Still a
+#                 failed run -- mapped to 1 after the loop.
+#   else retry -- a transient fetch failure (a 503 that clears: simcoe
+#                 2026-12-01 recovered on attempt 3) or a crash.
+# BEGIN Get-RetryVerdict
+function Get-RetryVerdict([int]$updateExit) {
+    switch ($updateExit) {
+        0       { return 'done' }
+        3       { return 'outage' }
+        4       { return 'refused' }
+        default { return 'retry' }
+    }
+}
+# END Get-RetryVerdict
+
 # Retry here, not in Task Scheduler: RestartCount never fires on a nonzero
 # exit code (it only covers launch failures). Reruns are cheap because
 # already-updated cities short-circuit (cached download + already-imported)
@@ -129,19 +154,22 @@ foreach ($attempt in 1..3) {
     Invoke-Logged "python run.py update --all --jobs 6 --no-report"
     $updateExit = $LASTEXITCODE
     $ranUpdate  = $true
-    # 3 = the only cities that failed are known outages (failing 3+ pull days
-    # running, run.py KNOWN_OUTAGE_DAYS). Retrying cannot help them and is what
-    # turned every run since 2026-09-24 into a three-attempt, exit-1 day; they
-    # are reported by tools/source_alerts.py instead.
-    if ($updateExit -eq 0 -or $updateExit -eq 3) { break }
+    $verdict = Get-RetryVerdict $updateExit
+    if ($verdict -eq 'refused') {
+        Log "NO-RETRY $(Get-Date -Format o) reason=refused (import refusals repeat on a same-day retry)"
+    }
+    if ($verdict -ne 'retry') { break }
     # Checked here, at the bottom, so $attempt still counts attempts that ran.
     $elapsedMin = ((Get-Date) - $runStart).TotalMinutes
     $longestMin = [math]::Max($longestMin, ((Get-Date) - $attemptStart).TotalMinutes)
     if ($attempt -lt 3 -and -not (Test-RetryBudget $elapsedMin $longestMin)) {
-        Log ("NO-RETRY $(Get-Date -Format o) elapsed={0:0}m longest={1:0}m budget={2}m" -f $elapsedMin, $longestMin, $budgetMinutes)
+        Log ("NO-RETRY $(Get-Date -Format o) reason=budget elapsed={0:0}m longest={1:0}m budget={2}m" -f $elapsedMin, $longestMin, $budgetMinutes)
         break
     }
 }
+# 4 (refused) is a fresh failure like 1; it only differed in not being worth a
+# retry. Task Scheduler, runs.csv and the skill's runs.md all read 1.
+if ($updateExit -eq 4) { $updateExit = 1 }
 
 # A failed run on a machine that is (or went) offline/metered is not "FAILED":
 # same as if the laptop had been off, the update just didn't happen.

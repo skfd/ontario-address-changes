@@ -90,14 +90,23 @@ def cmd_flags(args):
     report.generate_flags_page()
 
 
-def _update_serial(datasets, args):
+def _update_serial(datasets, args, quick=frozenset()):
+    """(done, failed, refused) -- refused is the subset of failed whose pull
+    arrived and was turned away by the import guards (db.DegradedPull)."""
     from src import db, diff, fetch
     done = []
     failed = []
+    refused = []
     for ds in datasets:
         print(f"\n=== {ds.slug} ===")
         try:
-            filepath = fetch.fetch_path(ds, force=args.force)
+            if ds.slug in quick:
+                print(f"  QUICK-PROBE {ds.slug}: known outage, one try and one "
+                      "30 s retry instead of the backoff ladder")
+                with fetch.quick_probe():
+                    filepath = fetch.fetch_path(ds, force=args.force)
+            else:
+                filepath = fetch.fetch_path(ds, force=args.force)
             # Filename check before the (expensive) full parse: a rerun of an
             # already-imported snapshot never opens the GeoJSON at all.
             if db.already_imported(ds, filepath):
@@ -110,10 +119,12 @@ def _update_serial(datasets, args):
         except Exception as e:
             print(f"  ERROR ({ds.slug}): {e}")
             failed.append(ds)
-    return done, failed
+            if isinstance(e, db.DegradedPull):
+                refused.append(ds)
+    return done, failed, refused
 
 
-def _update_parallel(datasets, args):
+def _update_parallel(datasets, args, quick=frozenset()):
     """Run each city as a worker subprocess (update --city X --no-report),
     printing each city's output as a block when it finishes."""
     import subprocess
@@ -128,7 +139,8 @@ def _update_parallel(datasets, args):
 
     def worker(ds):
         cmd = [sys.executable, os.path.abspath(__file__),
-               "update", "--city", ds.slug, "--no-report"]
+               "update", "--city", ds.slug, "--no-report",
+               "--probe", "quick" if ds.slug in quick else "full"]
         if args.force:
             cmd.append("--force")
         t0 = time.perf_counter()
@@ -138,6 +150,7 @@ def _update_parallel(datasets, args):
 
     done = []
     failed = []
+    refused = []
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for future in as_completed([pool.submit(worker, ds) for ds in queue]):
             ds, proc, secs = future.result()
@@ -149,9 +162,11 @@ def _update_parallel(datasets, args):
                 if proc.stderr:
                     print(proc.stderr, end="")
                 failed.append(ds)
+                if proc.returncode == EXIT_REFUSED_ONLY:
+                    refused.append(ds)
     done.sort(key=lambda ds: ds.slug)
     failed.sort(key=lambda ds: ds.slug)
-    return done, failed
+    return done, failed, refused
 
 
 # A city whose pulls have failed this many pull days running (today included)
@@ -165,6 +180,30 @@ KNOWN_OUTAGE_DAYS = 3
 # The exit code for "only known outages failed": the run did what it could and
 # nothing new broke. daily-update.ps1 does not retry it and records 'outage'.
 EXIT_OUTAGE_ONLY = 3
+# The exit code for "something new failed, but only import refusals": the pull
+# arrived and db.DegradedPull turned it away. The vault does not re-pull a slug
+# the same day, so a retry re-imports the same file and is refused again
+# (wellington 2026-12-01: refused on all three attempts, ~55 min of retrying).
+# daily-update.ps1 does not retry it, and still fails the run. A worker
+# subprocess uses it too, so the parent can tell its refusals apart.
+EXIT_REFUSED_ONLY = 4
+
+
+def _quick_probe_slugs(datasets):
+    """Slugs whose vault pull streak already makes them a known outage before
+    today's pull. They get one quick probe instead of the backoff ladder
+    (middlesex 2026-12-01, down 9 days: 7.5 min of flake waits per attempt).
+    The probe still goes through the vault, so the failed job is recorded and
+    the streak keeps counting. Only the vault's streak counts here: a refusal
+    streak means the pull itself works. Unreadable vault -> nobody is quick."""
+    from src import fetch
+    try:
+        streaks = fetch.failure_streaks()
+    except Exception as e:
+        print(f"  (could not read failure streaks: {e})")
+        return frozenset()
+    return frozenset(ds.slug for ds in datasets
+                     if streaks.get(ds.slug, {}).get("days", 0) >= KNOWN_OUTAGE_DAYS)
 
 
 def _refusal_days(ds):
@@ -209,10 +248,17 @@ def cmd_update(args):
         # still renders them.
         print(f"paused (enabled = false): {', '.join(ds.slug for ds in paused)}")
         datasets = [ds for ds in datasets if ds.enabled]
-    if args.jobs > 1 and len(datasets) > 1:
-        done, failed = _update_parallel(datasets, args)
+    probe = getattr(args, "probe", "auto")
+    if probe == "quick":
+        quick = frozenset(ds.slug for ds in datasets)
+    elif probe == "full":
+        quick = frozenset()
     else:
-        done, failed = _update_serial(datasets, args)
+        quick = _quick_probe_slugs(datasets)
+    if args.jobs > 1 and len(datasets) > 1:
+        done, failed, refused = _update_parallel(datasets, args, quick)
+    else:
+        done, failed, refused = _update_serial(datasets, args, quick)
     # A city that failed is not re-rendered: its pages keep whatever the last
     # good pull left there, which is all the report ever claims to show. Why it
     # failed is an operator question, answered by `addressvault report` against
@@ -228,7 +274,12 @@ def cmd_update(args):
               f"{KNOWN_OUTAGE_DAYS}+ pull days, not failing the run): "
               + ", ".join(f"{ds.slug} ({days} days)" for ds, days in known))
     if fresh:
-        sys.exit(f"update failed for: {', '.join(ds.slug for ds in fresh)}")
+        msg = f"update failed for: {', '.join(ds.slug for ds in fresh)}"
+        refused = {ds.slug for ds in refused}
+        if all(ds.slug in refused for ds in fresh):
+            print(msg + " (import refused; a same-day retry would refuse it again)")
+            sys.exit(EXIT_REFUSED_ONLY)
+        sys.exit(msg)
     sys.exit(EXIT_OUTAGE_ONLY)
 
 
@@ -255,6 +306,11 @@ def main():
                                        help="parallel city workers (subprocesses)")
     sub.choices["update"].add_argument("--no-report", action="store_true",
                                        help="skip site generation after updating")
+    sub.choices["update"].add_argument(
+        "--probe", choices=("auto", "quick", "full"), default="auto",
+        help="quick: one try + one short retry (known outages); full: the "
+             "fetchers' normal backoff; auto (default): quick for cities whose "
+             "vault streak is already a known outage")
 
     args = p.parse_args()
     args.func(args)

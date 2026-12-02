@@ -28,6 +28,16 @@ needs a human, which means knowing which failures are expected.
 - **Flake lines in `update.log`** — `retrying in 30s (flake 1/4)` and the like. The
   vault's fetcher gives HTTP 5xx, ArcGIS error bodies, broken reads and an empty first
   page four short tries before failing the city. A pull that healed this way succeeded.
+- **`QUICK-PROBE <slug>`** (since 2026-12-02) — the city's vault streak was already a
+  known outage before this pull, so it got one try and one 30 s retry
+  (`src/fetch.quick_probe`) instead of the flake ladder and the 3 x 15 min
+  connection-block waits. It still goes through the vault, so the streak keeps counting.
+  `run.py update --probe full` gives it the full ladder by hand.
+- **`NO-RETRY ... reason=refused`** (since 2026-12-02) — the only fresh failures were
+  import refusals (`db.DegradedPull`; `run.py` exits 4). The vault does not re-pull a
+  slug the same day, so a retry would refuse the same file again. The run is **still a
+  failure** (exit 1 in `runs.csv`), just without the two 15 min sleeps.
+  `reason=budget` is the older gate: another attempt would not fit before the render.
 
 ## Are failures
 

@@ -12,6 +12,7 @@ Requires ADDRESSVAULT_DIR to point at the vault folder.
 """
 
 import json
+from contextlib import contextmanager
 from itertools import islice
 
 import ijson
@@ -47,6 +48,38 @@ def fetch_path(ds, force=False):
     except Archived:  # latest is an unchanged day pointing at a cold canonical
         v.thaw(ds.slug, v.snapshot(ds.slug, "latest").date, wait=True)
         return v.path(ds.slug, "latest")
+
+
+# What a quick probe overrides in the vault's fetchers: one try plus one 30 s
+# retry, and no 15 min connection-block waits. Module constants, read at call
+# time, so setting them in this (per-city worker) process is enough. Done here
+# rather than as a vault option to keep the change inside this repo; a rename in
+# the vault fails tests/test_quick_probe.py instead of silently probing slowly.
+QUICK_PROBE = {
+    "arcgis": {"FLAKE_WAITS": (30,), "RETRIES": 0},
+    "static": {"RETRIES": 1},
+    "slims": {"RETRIES": 1},
+}
+
+
+@contextmanager
+def quick_probe():
+    """Run a pull with the vault's retry tiers cut to one short retry: for a
+    source that is already a known outage, where the full ladder (7.5 min of
+    flake waits, or 3 x 15 min for a connection that will not open) only
+    lengthens every run it fails in. A recovered source answers the probe."""
+    import importlib
+    saved = []
+    try:
+        for mod_name, attrs in QUICK_PROBE.items():
+            mod = importlib.import_module(f"addressvault.fetch.{mod_name}")
+            for attr, value in attrs.items():
+                saved.append((mod, attr, getattr(mod, attr)))
+                setattr(mod, attr, value)
+        yield
+    finally:
+        for mod, attr, value in reversed(saved):
+            setattr(mod, attr, value)
 
 
 def latest_check(ds):
