@@ -23,7 +23,19 @@ osm_compatible = "unknown-review"
 # the 42 ended up ignored). Added BEFORE first import so the echo never enters a
 # payload_hash; deviation from geometry not yet measured (audit.py --coords after a few
 # snapshots), but with synthesized identity here a populated echo could only add noise.
-ignore_fields = ["Longitude", "Latitude"]
+ignore_fields = [
+  "Longitude", "Latitude",
+  # Property_Number is the MPAC assessment roll (15-digit ARN), not an address
+  # property. 2026-12-02: 304 rows changed only it — shared parent rolls split onto
+  # per-lot/per-unit rolls (314036000203220 -> ...224 x90, 313026000512200 ->
+  # 3130260005053xx x86), no number, street or unit changed. Same family as simcoe
+  # ARN/ChildARN, bruce ARN, renfrew RollNumber: all ruled technical.
+  "Property_Number",
+]
+
+# Ignored for change detection but still written to props: the only link to the
+# tax roll (bruce/simcoe/renfrew precedent).
+keep_fields = ["Property_Number"]
 
 # The source has no street column, so street is derived from Full_Add minus the
 # house number and the trailing unit (normalize.street_from_full: "11 MADDISON

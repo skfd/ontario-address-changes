@@ -2089,7 +2089,11 @@ fields = ["Property_Number"]
 scope = "304 rows changed the same field set [Property_Number] (100% of the day's 304 modifications)"
 detail = "top: '314036000203220' -> '314036000203224' (90), '313026000512200' -> '313026000505347' (68), '314036000203220' -> '314036000203226' (10)"
 detected = "2026-12-02"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-02"
+rule = "datasets/perth-county.toml: ignore_fields += Property_Number, keep_fields = [Property_Number]; backfill_props_hash.py --reapply-ignore --city perth-county run 2026-12-02 (19,230 rows, store backed up to backups/2026-12-02-perth-county-property-number; dry-run now 0)"
+note = "304 rows, 100% of the day's modifications, changed only Property_Number (MPAC assessment roll): shared parent rolls split onto per-lot/per-unit rolls (314036000203220 -> ...224 x90 and ...226 x10; 313026000512200 -> 3130260005053xx x86; Featherstone St E lots off 314041000110205). No number, street, unit or full address changed. A tax-roll link is not an address property; same family as simcoe ARN/ChildARN and bruce ARN, all ruled technical. Vault has no anomaly row for the day."
 
 [[flag]]
 slug = "simcoe"
