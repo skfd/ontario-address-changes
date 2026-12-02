@@ -50,28 +50,44 @@ def fetch_path(ds, force=False):
         return v.path(ds.slug, "latest")
 
 
-# What a quick probe overrides in the vault's fetchers: one try plus one 30 s
-# retry, and no 15 min connection-block waits. Module constants, read at call
-# time, so setting them in this (per-city worker) process is enough. Done here
-# rather than as a vault option to keep the change inside this repo; a rename in
-# the vault fails tests/test_quick_probe.py instead of silently probing slowly.
-QUICK_PROBE = {
-    "arcgis": {"FLAKE_WAITS": (30,), "RETRIES": 0},
-    "static": {"RETRIES": 1},
-    "slims": {"RETRIES": 1},
+# What each probe tier (run._probe_tiers picks one per city) overrides in the
+# vault's fetchers. Module constants, read at call time, so setting them in this
+# (per-city worker) process is enough. Done here rather than as a vault option
+# to keep the change inside this repo; a rename in the vault fails
+# tests/test_quick_probe.py instead of silently probing slowly.
+#   quick -- known outages: one try plus one 30 s retry, and no 15 min
+#            connection-block waits. The cost: a recovering source gets a weaker
+#            pull too -- a mid-pull block fails at once instead of resuming, and
+#            the count probe falls back to "unverified" after one flake, not
+#            four (the import guards still catch a short pull).
+#   short -- failed earlier today: one 30 s flake retry; the connection-block
+#            tier (ottawa's F5, resumable) is kept.
+PROBE_TIERS = {
+    "quick": {
+        "arcgis": {"FLAKE_WAITS": (30,), "RETRIES": 0},
+        "static": {"RETRIES": 1},
+        "slims": {"RETRIES": 1},
+    },
+    "short": {
+        "arcgis": {"FLAKE_WAITS": (30,)},
+    },
 }
 
 
-@contextmanager
 def quick_probe():
-    """Run a pull with the vault's retry tiers cut to one short retry: for a
-    source that is already a known outage, where the full ladder (7.5 min of
-    flake waits, or 3 x 15 min for a connection that will not open) only
-    lengthens every run it fails in. A recovered source answers the probe."""
+    return probe_tier("quick")
+
+
+@contextmanager
+def probe_tier(tier):
+    """Run a pull with the vault's retry tiers cut down as PROBE_TIERS[tier]
+    says: for a source where the full ladder (7.5 min of flake waits, or
+    3 x 15 min for a connection that will not open) only lengthens every run it
+    fails in. A recovered source still answers the probe."""
     import importlib
     saved = []
     try:
-        for mod_name, attrs in QUICK_PROBE.items():
+        for mod_name, attrs in PROBE_TIERS[tier].items():
             mod = importlib.import_module(f"addressvault.fetch.{mod_name}")
             for attr, value in attrs.items():
                 saved.append((mod, attr, getattr(mod, attr)))
@@ -99,6 +115,18 @@ def failure_streaks():
     city whose latest pull day failed, and for how many pull days in a row."""
     from addressvault import Vault
     return Vault(link_wait=False).cat.failure_streaks()
+
+
+def failed_today(today=None):
+    """Slugs with a failed vault pull dated today: daily-update.ps1's earlier
+    attempts. The vault dates jobs by ``date.today()``, as here."""
+    from datetime import date
+    from addressvault import Vault
+    day = today or date.today().isoformat()
+    rows = Vault(link_wait=False).cat.conn.execute(
+        "SELECT DISTINCT slug FROM jobs WHERE kind='pull' AND date=? AND state='failed'",
+        (day,))
+    return {r[0] for r in rows}
 
 
 def load_features(path):

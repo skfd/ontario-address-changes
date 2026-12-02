@@ -21,19 +21,20 @@ def _args(**kw):
 
 
 def _run(monkeypatch, datasets, failing, streaks, refused=None, rejected=(),
-         quick_seen=None, **args):
+         tiers_seen=None, failed_today=(), **args):
     """``refused``: the store's refusal-day streaks. ``rejected``: slugs whose
     import the guard turns away in this run (db.DegradedPull)."""
     monkeypatch.setattr(run, "_resolve", lambda a: datasets)
     monkeypatch.setattr(fetch, "failure_streaks", lambda: streaks)
+    monkeypatch.setattr(fetch, "failed_today", lambda: set(failed_today))
     # Never read the real stores: these slugs are real cities.
     monkeypatch.setattr(run, "_refusal_days", lambda ds: (refused or {}).get(ds.slug, 0))
     seen = []
 
-    def _serial(ds_list, args, quick=frozenset()):
+    def _serial(ds_list, args, tiers=None):
         seen.extend(d.slug for d in ds_list)
-        if quick_seen is not None:
-            quick_seen.update(quick)
+        if tiers_seen is not None:
+            tiers_seen.update(tiers or {})
         failed = [d for d in ds_list if d.slug in failing]
         return ([d for d in ds_list if d.slug not in failing], failed,
                 [d for d in failed if d.slug in rejected])
@@ -144,36 +145,49 @@ def test_an_aged_refusal_is_still_an_outage_not_a_refusal(monkeypatch):
 # --- a known outage gets one quick probe, not the backoff ladder ----------------
 
 def test_a_known_outage_is_probed_quickly(monkeypatch):
-    quick = set()
+    tiers = {}
     _run(monkeypatch, [_ds("middlesex"), _ds("simcoe"), _ds("guelph")],
          set(), {"middlesex": {"days": 9}, "simcoe": {"days": 2}},
-         quick_seen=quick)
-    assert quick == {"middlesex"}
+         tiers_seen=tiers)
+    assert tiers == {"middlesex": "quick"}
+
+
+def test_a_city_that_failed_earlier_today_gets_a_short_ladder(monkeypatch):
+    # middlesex 2026-11-23, day 1: attempts 2 and 3 were each one more 7.6 min
+    # flake ladder. A known outage that also failed today stays quick.
+    tiers = {}
+    _run(monkeypatch, [_ds("middlesex"), _ds("simcoe"), _ds("guelph")], set(),
+         {"middlesex": {"days": 1}, "simcoe": {"days": 4}},
+         failed_today={"middlesex", "simcoe"}, tiers_seen=tiers)
+    assert tiers == {"middlesex": "short", "simcoe": "quick"}
 
 
 def test_a_refusal_streak_does_not_make_the_pull_quick(monkeypatch):
     # wellington's pulls succeed; only its import is refused.
-    quick = set()
+    tiers = {}
     _run(monkeypatch, [_ds("wellington")], set(), {}, refused={"wellington": 5},
-         quick_seen=quick)
-    assert quick == set()
+         tiers_seen=tiers)
+    assert tiers == {}
 
 
 def test_probe_flag_overrides_the_streak(monkeypatch):
-    quick = set()
-    _run(monkeypatch, [_ds("guelph")], set(), {}, quick_seen=quick, probe="quick")
-    assert quick == {"guelph"}
-    quick.clear()
+    tiers = {}
+    _run(monkeypatch, [_ds("guelph")], set(), {}, tiers_seen=tiers, probe="quick")
+    assert tiers == {"guelph": "quick"}
+    tiers.clear()
+    _run(monkeypatch, [_ds("guelph")], set(), {}, tiers_seen=tiers, probe="short")
+    assert tiers == {"guelph": "short"}
+    tiers.clear()
     _run(monkeypatch, [_ds("middlesex")], set(), {"middlesex": {"days": 9}},
-         quick_seen=quick, probe="full")
-    assert quick == set()
+         failed_today={"middlesex"}, tiers_seen=tiers, probe="full")
+    assert tiers == {}
 
 
 def test_an_unreadable_vault_probes_nobody_quickly(monkeypatch):
     def _boom():
         raise RuntimeError("ADDRESSVAULT_DIR not set")
     monkeypatch.setattr(fetch, "failure_streaks", _boom)
-    assert run._quick_probe_slugs([_ds("middlesex")]) == frozenset()
+    assert run._probe_tiers([_ds("middlesex")]) == {}
 
 
 def test_parallel_workers_get_their_probe_and_report_refusals(monkeypatch):
@@ -189,9 +203,9 @@ def test_parallel_workers_get_their_probe_and_report_refusals(monkeypatch):
     monkeypatch.setattr(subprocess, "run", _fake_run)
     monkeypatch.setattr(run, "_record_timing", lambda *a: None)
     ds = [_ds("middlesex"), _ds("wellington"), _ds("guelph")]
-    done, failed, refused = run._update_parallel(ds, _args(jobs=3),
-                                                 frozenset({"middlesex"}))
-    assert calls == {"middlesex": "quick", "wellington": "full", "guelph": "full"}
+    done, failed, refused = run._update_parallel(
+        ds, _args(jobs=3), {"middlesex": "quick", "guelph": "short"})
+    assert calls == {"middlesex": "quick", "wellington": "full", "guelph": "short"}
     assert [d.slug for d in done] == ["guelph"]
     assert [d.slug for d in failed] == ["middlesex", "wellington"]
     assert [d.slug for d in refused] == ["wellington"]

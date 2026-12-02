@@ -90,9 +90,11 @@ def cmd_flags(args):
     report.generate_flags_page()
 
 
-def _update_serial(datasets, args, quick=frozenset()):
+def _update_serial(datasets, args, tiers=None):
     """(done, failed, refused) -- refused is the subset of failed whose pull
-    arrived and was turned away by the import guards (db.DegradedPull)."""
+    arrived and was turned away by the import guards (db.DegradedPull).
+    ``tiers``: slug -> probe tier ("quick"/"short"); absent means full."""
+    tiers = tiers or {}
     from src import db, diff, fetch
     done = []
     failed = []
@@ -100,10 +102,10 @@ def _update_serial(datasets, args, quick=frozenset()):
     for ds in datasets:
         print(f"\n=== {ds.slug} ===")
         try:
-            if ds.slug in quick:
-                print(f"  QUICK-PROBE {ds.slug}: known outage, one try and one "
-                      "30 s retry instead of the backoff ladder")
-                with fetch.quick_probe():
+            tier = tiers.get(ds.slug)
+            if tier:
+                print(f"  {tier.upper()}-PROBE {ds.slug}: {PROBE_WHY[tier]}")
+                with fetch.probe_tier(tier):
                     filepath = fetch.fetch_path(ds, force=args.force)
             else:
                 filepath = fetch.fetch_path(ds, force=args.force)
@@ -124,7 +126,7 @@ def _update_serial(datasets, args, quick=frozenset()):
     return done, failed, refused
 
 
-def _update_parallel(datasets, args, quick=frozenset()):
+def _update_parallel(datasets, args, tiers=None):
     """Run each city as a worker subprocess (update --city X --no-report),
     printing each city's output as a block when it finishes."""
     import subprocess
@@ -135,12 +137,13 @@ def _update_parallel(datasets, args, quick=frozenset()):
         return os.path.getsize(ds.db_path) if os.path.exists(ds.db_path) else 0
 
     queue = sorted(datasets, key=db_size, reverse=True)
+    tiers = tiers or {}
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
     def worker(ds):
         cmd = [sys.executable, os.path.abspath(__file__),
                "update", "--city", ds.slug, "--no-report",
-               "--probe", "quick" if ds.slug in quick else "full"]
+               "--probe", tiers.get(ds.slug, "full")]
         if args.force:
             cmd.append("--force")
         t0 = time.perf_counter()
@@ -183,27 +186,50 @@ EXIT_OUTAGE_ONLY = 3
 # The exit code for "something new failed, but only import refusals": the pull
 # arrived and db.DegradedPull turned it away. The vault does not re-pull a slug
 # the same day, so a retry re-imports the same file and is refused again
-# (wellington 2026-12-01: refused on all three attempts, ~55 min of retrying).
+# (wellington was refused on all three attempts on 2026-12-01; simcoe's 503
+# needed those retries that day anyway, but a refusal alone never does).
 # daily-update.ps1 does not retry it, and still fails the run. A worker
 # subprocess uses it too, so the parent can tell its refusals apart.
 EXIT_REFUSED_ONLY = 4
 
 
-def _quick_probe_slugs(datasets):
-    """Slugs whose vault pull streak already makes them a known outage before
-    today's pull. They get one quick probe instead of the backoff ladder
-    (middlesex 2026-12-01, down 9 days: 7.5 min of flake waits per attempt).
-    The probe still goes through the vault, so the failed job is recorded and
-    the streak keeps counting. Only the vault's streak counts here: a refusal
-    streak means the pull itself works. Unreadable vault -> nobody is quick."""
+PROBE_WHY = {
+    "quick": "known outage, one try and one 30 s retry instead of the backoff ladder",
+    "short": "already failed today, one 30 s flake retry; the 15 min outer sleep "
+             "was its wait",
+}
+
+
+def _probe_tiers(datasets):
+    """slug -> probe tier, for the cities that should not get the fetchers' full
+    backoff (src/fetch.PROBE_TIERS has what each tier cuts). Every tier still
+    pulls through the vault, so a failure is recorded and streaks keep counting.
+
+    quick -- the vault's pull streak already makes it a known outage before
+        today's pull (middlesex 2026-11-25..12-01, down 3-9 days: a 7.5 min
+        flake ladder every attempt, for a 500 that never cleared). Only the
+        vault's streak counts: a refusal streak means the pull itself works.
+    short -- a pull of it already failed today, i.e. this is daily-update.ps1's
+        attempt 2 or 3. It had its flake ladder on attempt 1, and the 15 min
+        sleep before this attempt is the wait that lets a flake clear
+        (middlesex 2026-11-23/24: attempts 2 and 3 were each one more 7.6 min
+        ladder). The 15 min connection-block tier is kept for it.
+
+    An unreadable vault gives nobody a tier: unknown is not 'known'."""
     from src import fetch
     try:
         streaks = fetch.failure_streaks()
+        failed_today = fetch.failed_today()
     except Exception as e:
         print(f"  (could not read failure streaks: {e})")
-        return frozenset()
-    return frozenset(ds.slug for ds in datasets
-                     if streaks.get(ds.slug, {}).get("days", 0) >= KNOWN_OUTAGE_DAYS)
+        return {}
+    tiers = {}
+    for ds in datasets:
+        if streaks.get(ds.slug, {}).get("days", 0) >= KNOWN_OUTAGE_DAYS:
+            tiers[ds.slug] = "quick"
+        elif ds.slug in failed_today:
+            tiers[ds.slug] = "short"
+    return tiers
 
 
 def _refusal_days(ds):
@@ -249,16 +275,16 @@ def cmd_update(args):
         print(f"paused (enabled = false): {', '.join(ds.slug for ds in paused)}")
         datasets = [ds for ds in datasets if ds.enabled]
     probe = getattr(args, "probe", "auto")
-    if probe == "quick":
-        quick = frozenset(ds.slug for ds in datasets)
+    if probe == "auto":
+        tiers = _probe_tiers(datasets)
     elif probe == "full":
-        quick = frozenset()
+        tiers = {}
     else:
-        quick = _quick_probe_slugs(datasets)
+        tiers = {ds.slug: probe for ds in datasets}
     if args.jobs > 1 and len(datasets) > 1:
-        done, failed, refused = _update_parallel(datasets, args, quick)
+        done, failed, refused = _update_parallel(datasets, args, tiers)
     else:
-        done, failed, refused = _update_serial(datasets, args, quick)
+        done, failed, refused = _update_serial(datasets, args, tiers)
     # A city that failed is not re-rendered: its pages keep whatever the last
     # good pull left there, which is all the report ever claims to show. Why it
     # failed is an operator question, answered by `addressvault report` against
@@ -307,10 +333,11 @@ def main():
     sub.choices["update"].add_argument("--no-report", action="store_true",
                                        help="skip site generation after updating")
     sub.choices["update"].add_argument(
-        "--probe", choices=("auto", "quick", "full"), default="auto",
-        help="quick: one try + one short retry (known outages); full: the "
-             "fetchers' normal backoff; auto (default): quick for cities whose "
-             "vault streak is already a known outage")
+        "--probe", choices=("auto", "quick", "short", "full"), default="auto",
+        help="quick: one try + one 30 s retry, no connection-block waits; "
+             "short: one 30 s flake retry, connection-block waits kept; full: "
+             "the fetchers' normal backoff; auto (default): quick for known "
+             "outages, short for cities that already failed a pull today")
 
     args = p.parse_args()
     args.func(args)

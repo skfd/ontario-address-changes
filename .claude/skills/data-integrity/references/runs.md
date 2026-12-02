@@ -30,9 +30,15 @@ needs a human, which means knowing which failures are expected.
   page four short tries before failing the city. A pull that healed this way succeeded.
 - **`QUICK-PROBE <slug>`** (since 2026-12-02) — the city's vault streak was already a
   known outage before this pull, so it got one try and one 30 s retry
-  (`src/fetch.quick_probe`) instead of the flake ladder and the 3 x 15 min
+  (`src/fetch.PROBE_TIERS`) instead of the flake ladder and the 3 x 15 min
   connection-block waits. It still goes through the vault, so the streak keeps counting.
-  `run.py update --probe full` gives it the full ladder by hand.
+  The cost: the day it comes back, its pull is weaker too — a mid-pull block fails at
+  once instead of resuming, and the count probe falls back to "unverified" after one
+  flake (the import guards still catch a short pull). `run.py update --city X --probe
+  full` gives it the full ladder by hand.
+- **`SHORT-PROBE <slug>`** (since 2026-12-02) — attempt 2 or 3, and a pull of this city
+  already failed today: one 30 s flake retry instead of the 7.5 min ladder, since the
+  15 min sleep between attempts was its wait. The connection-block tier is kept.
 - **`NO-RETRY ... reason=refused`** (since 2026-12-02) — the only fresh failures were
   import refusals (`db.DegradedPull`; `run.py` exits 4). The vault does not re-pull a
   slug the same day, so a retry would refuse the same file again. The run is **still a

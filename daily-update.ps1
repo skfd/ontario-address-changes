@@ -102,12 +102,15 @@ function Test-RetryBudget([double]$elapsedMin, [double]$longestAttemptMin) {
 #                 reports them instead.
 #   4 refused  -- something new failed, but only import refusals (and maybe
 #                 known outages). The vault does not re-pull a slug the same
-#                 day, so a retry re-imports the same file and is refused again:
-#                 wellington 2026-12-01 was refused on all three attempts and
-#                 the run spent ~55 min sleeping and retrying for it. Still a
-#                 failed run -- mapped to 1 after the loop.
+#                 day, so a retry re-imports the same file and is refused again
+#                 (wellington 2026-12-01, refused on all three attempts). On a
+#                 day nothing else failed that is ~45 min of sleeps and reruns
+#                 saved. Still a failed run -- mapped to 1 after the loop.
 #   else retry -- a transient fetch failure (a 503 that clears: simcoe
-#                 2026-12-01 recovered on attempt 3) or a crash.
+#                 2026-12-01 recovered on attempt 3) or a crash. On attempts 2
+#                 and 3 a city that already failed today gets one 30 s flake
+#                 retry, not the 7.5 min ladder (run.py _probe_tiers): the
+#                 15 min sleep above is its wait.
 # BEGIN Get-RetryVerdict
 function Get-RetryVerdict([int]$updateExit) {
     switch ($updateExit) {
