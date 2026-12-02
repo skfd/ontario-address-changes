@@ -61,22 +61,27 @@ Register-ScheduledTask -TaskName $articleTask -Action $articleAction -Trigger $a
 
 Write-Host ("Registered {0}: daily {1:HH:mm} via monthly-article.ps1 (acts from the 3rd), log: {2}" -f $articleTask, $articleAt, $articleLog)
 
-# The flag review. Hourly through the evening, when the operator is actually
-# answering issues: 18:00, 19:00, 20:00, 21:00, 22:00. Nothing before the noon
-# run has had its retries, nothing in the 23:00-06:00 quiet hours. Short limit:
-# a pass is a few gh calls plus, at most, one headless Claude triage.
+# The flag review, twice a day: 07:00 files what the operator answered on the
+# issues the evening before, 17:00 opens the day's new flags before the operator
+# is home. It ran hourly 18:00-22:00 until 2026-12-02 and moved so the evenings
+# stay quiet. A pass that lands on the noon update or the article task skips
+# itself (both commit from this tree). Short limit: a pass is a few gh calls
+# plus, at most, one headless Claude triage.
 $flagsTask = "kk-ontario-flags"
-$flagsAt   = Get-Date "18:00"
+$flagsTimes = '07:00', '17:00'
 $flagsLog  = "$projectDir\logs\flags-review.log"
 
 $flagsAction = New-ScheduledTaskAction `
     -Execute "powershell.exe" `
     -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$projectDir\review-flags.ps1`""
 
-$flagsTrigger = New-ScheduledTaskTrigger -Daily -At $flagsAt
-$flagsTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At $flagsAt `
-    -RepetitionInterval (New-TimeSpan -Hours 1) `
-    -RepetitionDuration (New-TimeSpan -Hours 4 -Minutes 30)).Repetition
+# StartBoundary without an offset: -At alone pins today's UTC offset, and this
+# task ran an hour early all winter that way.
+$flagsTrigger = foreach ($at in $flagsTimes) {
+    $t = New-ScheduledTaskTrigger -Daily -At $at
+    $t.StartBoundary = (Get-Date $at).ToString('yyyy-MM-ddTHH:mm:ss')
+    $t
+}
 
 $flagsSettings = New-ScheduledTaskSettingsSet `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 50) `
@@ -84,7 +89,7 @@ $flagsSettings = New-ScheduledTaskSettingsSet `
 
 Register-ScheduledTask -TaskName $flagsTask -Action $flagsAction -Trigger $flagsTrigger -Settings $flagsSettings -Force | Out-Null
 
-Write-Host ("Registered {0}: hourly 18:00-22:00 via review-flags.ps1, log: {1}" -f $flagsTask, $flagsLog)
+Write-Host ("Registered {0}: daily {1} via review-flags.ps1, log: {2}" -f $flagsTask, ($flagsTimes -join ' and '), $flagsLog)
 
 # The off-machine backup: vault restic repo + catalog + stores to a restic repo
 # in a private Cloudflare R2 bucket (sc-open-quests's account and token). 14:20

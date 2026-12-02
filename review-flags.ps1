@@ -1,4 +1,4 @@
-# Hourly flag review, 18:00-22:00: mirror the open flag queue to GitHub
+# Flag review, daily 07:00 and 17:00: mirror the open flag queue to GitHub
 # issues, file what the operator answered there, let headless Claude triage
 # the rest, then re-render, push and close what is settled. Called by the
 # kk-ontario-flags scheduled task; safe to run by hand.
