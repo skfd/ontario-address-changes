@@ -12,7 +12,10 @@ needs a human, which means knowing which failures are expected.
   API.
 - **`attempts` > 1** — the script retried itself. Task Scheduler's `RestartCount` never
   fires on a nonzero exit (it only covers launch failures), so the retry loop lives in
-  `daily-update.ps1`. A run that succeeded on attempt 3 succeeded.
+  `daily-update.ps1`. A run that succeeded on attempt 2 succeeded. Since 2026-12-02 there
+  is at most one retry (`$maxAttempts = 2`): attempt 3 had not turned a run green since
+  2026-10-16. A vault certificate failure (`CERTIFICATE_VERIFY_FAILED`) is no longer
+  waited out either (address-vault fb60873).
 - **A day with no run at all** — the laptop was off. Expected on this setup; only a long
   run of them is news.
 - **ottawa fetch errors** — the city sits behind an F5 that rate-limits by connection.

@@ -58,3 +58,10 @@ def test_a_refused_run_still_exits_nonzero():
     text = open(PS1, encoding="utf-8").read()
     assert "if ($updateExit -eq 4) { $updateExit = 1 }" in text
     assert run.EXIT_REFUSED_ONLY == 4
+
+
+def test_the_loop_runs_at_most_max_attempts():
+    text = open(PS1, encoding="utf-8").read()
+    assert "$maxAttempts = 2" in text
+    assert "foreach ($attempt in 1..$maxAttempts)" in text
+    assert "$attempt -lt $maxAttempts" in text

@@ -89,6 +89,12 @@ $runStart = Get-Date
 $budgetMinutes = 130
 $retrySleepMinutes = 15
 $renderMinutes = 45
+# One retry, not two. Of the 18 retry days 2026-10-16..12-01, attempt 2 turned
+# 3 runs green and attempt 3 none (it rescued one city once, simcoe 2026-12-01,
+# in a run that still failed), while 14 days paid its 15 min sleep for nothing.
+# A city that misses the retry is pulled tomorrow; its change lands a day late.
+# Every recovery came after the first 15 min sleep, so that stays.
+$maxAttempts = 2
 
 function Test-RetryBudget([double]$elapsedMin, [double]$longestAttemptMin) {
     return ($elapsedMin + $retrySleepMinutes + $longestAttemptMin + $renderMinutes) -le $budgetMinutes
@@ -107,8 +113,8 @@ function Test-RetryBudget([double]$elapsedMin, [double]$longestAttemptMin) {
 #                 day nothing else failed that is ~45 min of sleeps and reruns
 #                 saved. Still a failed run -- mapped to 1 after the loop.
 #   else retry -- a transient fetch failure (a 503 that clears: simcoe
-#                 2026-12-01 recovered on attempt 3) or a crash. On attempts 2
-#                 and 3 a city that already failed today gets one 30 s flake
+#                 2026-12-01 recovered on attempt 3) or a crash. On the retry
+#                 a city that already failed today gets one 30 s flake
 #                 retry, not the 7.5 min ladder (run.py _probe_tiers): the
 #                 15 min sleep above is its wait.
 # BEGIN Get-RetryVerdict
@@ -133,7 +139,7 @@ $updateExit = 1
 $ranUpdate  = $false
 $skipReason = 'offline'
 $longestMin = 0
-foreach ($attempt in 1..3) {
+foreach ($attempt in 1..$maxAttempts) {
     if ($attempt -gt 1) {
         Log "RETRY attempt $attempt $(Get-Date -Format o)"
         Start-Sleep -Seconds (60 * $retrySleepMinutes)
@@ -165,7 +171,7 @@ foreach ($attempt in 1..3) {
     # Checked here, at the bottom, so $attempt still counts attempts that ran.
     $elapsedMin = ((Get-Date) - $runStart).TotalMinutes
     $longestMin = [math]::Max($longestMin, ((Get-Date) - $attemptStart).TotalMinutes)
-    if ($attempt -lt 3 -and -not (Test-RetryBudget $elapsedMin $longestMin)) {
+    if ($attempt -lt $maxAttempts -and -not (Test-RetryBudget $elapsedMin $longestMin)) {
         Log ("NO-RETRY $(Get-Date -Format o) reason=budget elapsed={0:0}m longest={1:0}m budget={2}m" -f $elapsedMin, $longestMin, $budgetMinutes)
         break
     }
