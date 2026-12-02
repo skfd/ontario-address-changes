@@ -120,6 +120,25 @@ def test_a_recovered_source_clears_its_own_block():
     shutil.rmtree(ds.data_dir)
 
 
+def test_a_block_counts_days_not_retries():
+    # daily-update.ps1 retries a failed run up to three times a day; the outage
+    # streak (run._split_known_outages) has to count each day once.
+    base = [_feat(i) for i in range(200)]
+    ds = _fresh("_test_block_days", base)
+    _rejects(ds, base[:100], "2026-01-02", "below snapshot 1")
+    _rejects(ds, base[:100], "2026-01-02", "below snapshot 1")
+    block = db.active_block(ds)
+    assert (block["attempts"], block["days"]) == (2, 1)
+
+    conn = sqlite3.connect(ds.db_path)
+    conn.execute("UPDATE blocks SET detected = '2025-12-31T11:00:00' "
+                 "WHERE id = (SELECT MIN(id) FROM blocks)")
+    conn.commit()
+    conn.close()
+    assert db.active_block(ds)["days"] == 2
+    shutil.rmtree(ds.data_dir)
+
+
 def test_an_unchanged_republish_also_clears_a_block():
     # The recovery pull is often byte-identical to the last good one, which takes
     # the content-hash skip path and never reaches the guards.

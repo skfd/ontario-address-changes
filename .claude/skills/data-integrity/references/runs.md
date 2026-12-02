@@ -22,6 +22,9 @@ needs a human, which means knowing which failures are expected.
   are not forgotten: each has a `source-down` GitHub issue from `tools/source_alerts.py`
   (hourly, from `review-flags.ps1`) and a `down:` line in the daily commit message.
   `python tools/source_alerts.py status` lists them with their streaks.
+  Since 2026-12-01 a city the import guard has refused on 3 distinct days counts too
+  (the `blocks` table, `active_block()["days"]`). Its vault pulls were all `done`, so it
+  has **no** source-down issue: `health.py` (blocks section) is the only place it shows.
 - **Flake lines in `update.log`** — `retrying in 30s (flake 1/4)` and the like. The
   vault's fetcher gives HTTP 5xx, ArcGIS error bodies, broken reads and an empty first
   page four short tries before failing the city. A pull that healed this way succeeded.

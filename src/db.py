@@ -186,23 +186,25 @@ class DegradedPull(ValueError):
 
 
 def active_block(ds):
-    """The unresolved refusal for a dataset, or None. `attempts` counts how many
-    days running the guard has turned this source away."""
+    """The unresolved refusal for a dataset, or None. `attempts` counts every
+    refusal, retries within a day included; `days` counts the distinct days the
+    guard has turned this source away, which is what an outage streak counts."""
     if not os.path.exists(ds.db_path):
         return None
     conn = init_db(ds)
     row = conn.execute(
         "SELECT detected, filename, reason FROM blocks WHERE resolved = 0 "
         "ORDER BY id DESC LIMIT 1").fetchone()
-    first = attempts = None
+    first = attempts = days = None
     if row:
-        first, attempts = conn.execute(
-            "SELECT MIN(detected), COUNT(*) FROM blocks WHERE resolved = 0").fetchone()
+        first, attempts, days = conn.execute(
+            "SELECT MIN(detected), COUNT(*), COUNT(DISTINCT substr(detected, 1, 10)) "
+            "FROM blocks WHERE resolved = 0").fetchone()
     conn.close()
     if not row:
         return None
     return {"since": first[:10], "detected": row["detected"], "attempts": attempts,
-            "filename": row["filename"], "reason": row["reason"]}
+            "days": days, "filename": row["filename"], "reason": row["reason"]}
 
 
 def _resolve_blocks(conn):

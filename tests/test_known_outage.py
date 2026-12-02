@@ -19,9 +19,11 @@ def _args():
     return argparse.Namespace(jobs=1, force=False, no_report=True)
 
 
-def _run(monkeypatch, datasets, failing, streaks):
+def _run(monkeypatch, datasets, failing, streaks, refused=None):
     monkeypatch.setattr(run, "_resolve", lambda a: datasets)
     monkeypatch.setattr(fetch, "failure_streaks", lambda: streaks)
+    # Never read the real stores: these slugs are real cities.
+    monkeypatch.setattr(run, "_refusal_days", lambda ds: (refused or {}).get(ds.slug, 0))
     seen = []
 
     def _serial(ds_list, args):
@@ -54,13 +56,27 @@ def test_two_days_down_is_still_news(monkeypatch):
 
 
 def test_a_failure_outside_the_vault_has_no_streak(monkeypatch):
-    # An import refusal fails the city with every vault pull 'done'.
+    # A crash fails the city with every vault pull 'done' and nothing refused.
     code, _ = _run(monkeypatch, [_ds("york")], {"york"}, {})
     assert code == "update failed for: york"
 
 
+def test_a_refusal_streak_ages_into_a_known_outage(monkeypatch):
+    # wellington 2026-12-01: every vault pull 'done', every import refused.
+    code, _ = _run(monkeypatch, [_ds("wellington")], {"wellington"}, {},
+                   refused={"wellington": 3})
+    assert code == run.EXIT_OUTAGE_ONLY
+
+
+def test_a_young_refusal_is_still_news(monkeypatch):
+    code, _ = _run(monkeypatch, [_ds("wellington")], {"wellington"}, {},
+                   refused={"wellington": 2})
+    assert code == "update failed for: wellington"
+
+
 def test_an_unreadable_vault_counts_nothing_as_known(monkeypatch):
     monkeypatch.setattr(run, "_resolve", lambda a: [_ds("wps")])
+    monkeypatch.setattr(run, "_refusal_days", lambda ds: 0)
 
     def _boom():
         raise RuntimeError("ADDRESSVAULT_DIR not set")

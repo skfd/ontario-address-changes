@@ -167,19 +167,31 @@ KNOWN_OUTAGE_DAYS = 3
 EXIT_OUTAGE_ONLY = 3
 
 
+def _refusal_days(ds):
+    """Distinct days the import guard has refused this city, running (0 if not
+    refused now). The vault saw those pulls succeed, so its streak misses them."""
+    from src import db
+    block = db.active_block(ds)
+    return block["days"] if block else 0
+
+
 def _split_known_outages(failed):
-    """(fresh, known) -- known as ``[(ds, days)]``. A city that failed outside
-    the vault (an import refusal, a crash) has no streak and stays fresh, and
-    so does everything if the vault cannot be read: unknown is not 'known'."""
+    """(fresh, known) -- known as ``[(ds, days)]``. A streak is the vault's run
+    of failed pulls or this store's run of refused imports, whichever is longer:
+    wellington's view lost its street names on 2026-11-30, every pull after was
+    'done' in the vault and refused here, and without the second count it would
+    have failed every run until the county fixed its layer. A crash has neither
+    and stays fresh. An unreadable vault counts as no vault streak: unknown is
+    not 'known'."""
     from src import fetch
     try:
         streaks = fetch.failure_streaks()
     except Exception as e:
         print(f"  (could not read failure streaks: {e})")
-        return failed, []
+        streaks = {}
     fresh, known = [], []
     for ds in failed:
-        days = streaks.get(ds.slug, {}).get("days", 0)
+        days = max(streaks.get(ds.slug, {}).get("days", 0), _refusal_days(ds))
         if days >= KNOWN_OUTAGE_DAYS:
             known.append((ds, days))
         else:
