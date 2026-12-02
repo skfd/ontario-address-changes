@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>County of Perth Address Changes — Wednesday, Dec 02, 2026</title>
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --surface2: #f5f5f5; --surface3: #ebebeb;
+      --border: #e0e0e0; --border-strong: #d1d1d1; --text: #242424;
+      --text-secondary: #424242; --text-dim: #616161; --accent: #0078d4;
+      --accent-hover: #106ebe; --accent-bg: #eff6fc; --green: #107c10;
+      --green-bg: #f1faf1; --green-tint: #9fd89f; --red: #c50f1f; --red-bg: #fdf3f4;
+      --red-tint: #eeacb2; --yellow: #eaa300; --yellow-bg: #fefbf4; --yellow-tint: #f9e2ae;
+      --purple: #881798; --purple-bg: #f9f3fb; --teal: #038387; --teal-bg: #f0fafa;
+      --shadow-4: 0 2px 4px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --shadow-8: 0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --card-bg: #ffffff; --card-hover: #f5f5f5; color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1f1f1f; --surface: #292929; --surface2: #333333; --surface3: #3d3d3d;
+        --border: #525252; --border-strong: #666666; --text: #ffffff;
+        --text-secondary: #d6d6d6; --text-dim: #adadad; --accent: #2899f5;
+        --accent-hover: #3aa0f3; --accent-bg: #002848; --green: #54b054;
+        --green-bg: #052505; --green-tint: #107c10; --red: #dc626d; --red-bg: #3b0509;
+        --red-tint: #c50f1f; --yellow: #f2c661; --yellow-bg: #463100; --yellow-tint: #eaa300;
+        --purple: #d29ddb; --purple-bg: #3a1040; --teal: #58c0c4; --teal-bg: #013638;
+        --shadow-4: 0 2px 4px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --shadow-8: 0 4px 8px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --card-bg: #333333; --card-hover: #3d3d3d; color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 2rem;
+      max-width: 1100px; margin: 0 auto; font-size: 14px; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; color: var(--accent-hover); }
+    .back-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 12px;
+      color: var(--text-dim); margin-bottom: 1.5rem; transition: color 0.1s; }
+    .back-link:hover { color: var(--accent); text-decoration: none; }
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+    .explainer { color: var(--text-secondary); font-size: 13px; line-height: 1.5;
+      margin-bottom: 24px; padding: 12px 16px; background: var(--surface);
+      border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; box-shadow: var(--shadow-4); transition: box-shadow 0.1s; }
+    .card:hover { box-shadow: var(--shadow-8); }
+    .card .label { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .card .value { font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .card .value.green { color: var(--green); } .card .value.red { color: var(--red); }
+    .card .value.yellow { color: var(--yellow); } .card .value.accent { color: var(--accent); }
+    .card .value.purple { color: var(--purple); }
+    .card .value.teal { color: var(--teal); }
+    .sparkline { display: block; margin-top: 6px; overflow: visible; opacity: 0.9; }
+    .sparkline-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .section { margin-bottom: 24px; }
+    .section h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-accent { background: var(--accent-bg); color: var(--accent); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-teal { background: var(--teal-bg); color: var(--teal); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface);
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    thead { background: var(--surface2); }
+    th { text-align: left; padding: 8px 12px; font-weight: 600; color: var(--text-dim);
+      font-size: 12px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--border); }
+    th:hover { color: var(--accent); }
+    td { padding: 8px 12px; border-top: 1px solid var(--border); }
+    tr:hover td { background: var(--surface2); }
+    .old-val { color: var(--red); text-decoration: line-through; }
+    .new-val { color: var(--green); }
+    .arrow-val { color: var(--text-dim); text-align: center; white-space: nowrap; }
+    .map-link { display: inline-flex; align-items: center; margin-left: 0.4em;
+      color: var(--accent); vertical-align: middle; white-space: nowrap; font-size: 12px; }
+    .map-link:hover { color: var(--accent-hover); }
+    .map-link svg { width: 14px; height: 14px; }
+    .change-field { color: var(--yellow); font-weight: 600; }
+    .bar-chart { margin-top: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .bar-label { width: 180px; text-align: right; color: var(--text-secondary); flex-shrink: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px;
+      overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.15s ease; }
+    .bar-fill.green { background: var(--green); } .bar-fill.red { background: var(--red); }
+    .bar-count { width: 40px; font-size: 12px; color: var(--text-dim); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .empty { color: var(--text-dim); font-style: italic; padding: 16px; }
+    .truncated { color: var(--text-dim); font-size: 12px; margin-top: 8px; }
+    .collapsible-toggle { background: transparent; border: 1px solid var(--border);
+      color: var(--accent); padding: 5px 12px; border-radius: 4px; cursor: pointer;
+      font-size: 12px; font-family: inherit; margin-bottom: 12px; transition: background 0.1s; }
+    .collapsible-toggle:hover { background: var(--surface2); }
+    details.rename-group { background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; box-shadow: var(--shadow-4); }
+    details.rename-group summary { padding: 10px 14px; cursor: pointer; font-size: 13px; }
+    details.rename-group[open] summary { border-bottom: 1px solid var(--border); }
+    details.rename-group table { border: none; box-shadow: none; border-radius: 0; }
+    details.rename-group .truncated { padding: 0 14px 10px; margin-top: 0; }
+    .rename-count { color: var(--text-dim); font-size: 12px; margin-left: 6px; }
+    .no-changes-banner { background: var(--green-bg); border: 1px solid var(--green-tint);
+      color: var(--green); padding: 16px; border-radius: 8px; margin-bottom: 24px;
+      text-align: center; font-weight: 600; font-size: 14px; }
+    .baseline-banner { background: var(--accent-bg); border: 1px solid var(--accent);
+      color: var(--accent); padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; }
+    .generated-at { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-dim); }
+    .history { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; }
+    .history .a { color: var(--green); font-weight: 500; }
+    .history .r { color: var(--red); font-weight: 500; }
+    .history .dot { color: var(--text-dim); margin: 0 4px; }
+    .history-none { color: var(--text-dim); font-style: italic; font-size: 12.5px; }
+    .info-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+    .info-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 18px; padding: 0 8px 0 7px; border-radius: 999px; border: none;
+      color: #fff; background: var(--accent); cursor: help; font-size: 11px; font-weight: 600;
+      font-style: normal; font-family: inherit; line-height: 1; white-space: nowrap; }
+    .info-btn .glyph { font-style: italic; font-weight: 700;
+      font-family: Georgia, 'Times New Roman', serif; }
+    .info-wrap:hover .info-btn, .info-wrap:focus-within .info-btn,
+    .info-wrap:focus .info-btn { background: var(--accent-hover); }
+    .info-pop { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+      width: 320px; max-width: 80vw; padding: 12px 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-8);
+      font-size: 12.5px; font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
+    .info-wrap:hover .info-pop, .info-wrap:focus-within .info-pop,
+    .info-wrap:focus .info-pop { display: block; }
+    .info-pop strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 4px; }
+    .info-pop ul { list-style: none; margin: 0 0 10px; padding: 0; }
+    .info-pop li { padding: 1px 0 1px 14px; position: relative; }
+    .info-pop li::before { content: "·"; position: absolute; left: 4px; color: var(--text-dim); }
+    .info-pop .note { color: var(--text-dim); font-size: 11.5px; margin: 0 0 10px; }
+    .info-pop .muted { color: var(--text-dim); font-style: italic; }
+  </style>
+<script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<body>
+
+  <a class="back-link" href="index.html">← Back to County of Perth reports</a>
+
+  <h1>County of Perth — Address Changes</h1>
+  <p class="subtitle">
+    Changes between  and Wednesday, Dec 02, 2026
+    · 18,747 total addresses
+  </p>
+
+  
+
+  <div class="cards">
+    <div class="card"><div class="label">Total Addresses</div>
+      <div class="value accent">18,747</div></div>
+    <div class="card"><div class="label">New Addresses</div>
+      <div class="value green">+94</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#107c10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,2.0 28.5,17.9 55.0,17.9 81.5,18.0 108.0,17.9"/><circle cx="108.0" cy="17.9" r="2" fill="#107c10"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Retired Addresses</div>
+      <div class="value red">−81</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#c50f1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 28.5,14.8 55.0,9.5 81.5,16.6 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#c50f1f"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Updated Addresses <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (Full_AddNum)</li><li>Street name (derived from Full_Add)</li><li>Unit (Unit)</li><li>Full address (Full_Add)</li><li>Coordinates (latitude, longitude)</li><li>Addtl_Loc</li><li>Inc_Muni</li><li>Property_Number</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>Latitude</li><li>Longitude</li></ul>
+      
+    </span>
+  </span></div>
+      <div class="value yellow">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#eaa300" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 28.5,2.0 55.0,4.7 81.5,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#eaa300"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Renumbered</div>
+      <div class="value accent">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 28.5,18.0 55.0,18.0 81.5,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#0078d4"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Street Renames</div>
+      <div class="value purple">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#9141ac" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 28.5,18.0 55.0,18.0 81.5,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#9141ac"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    
+    <div class="card"><div class="label">Boundary Changes</div>
+      <div class="value teal">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 28.5,18.0 55.0,18.0 81.5,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    <div class="card"><div class="label">Location Adjustments</div>
+      <div class="value" style="color: var(--text-dim)">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#808080" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 28.5,18.0 55.0,18.0 81.5,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#808080"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+  </div>
+
+  
+  <div class="section">
+    <h2>Change Breakdown</h2>
+    <div class="stats-grid">
+      
+      <div class="card"><div class="label">Top Streets by New Addresses</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">LIVINGSTONE AVENUE NORTH</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">25</span></div>
+        <div class="bar-row"><span class="bar-label">NORTH HILL DRIVE</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:60.0%"></div></div>
+          <span class="bar-count">15</span></div>
+        <div class="bar-row"><span class="bar-label">FLAX MILL ROAD</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:32.0%"></div></div>
+          <span class="bar-count">8</span></div>
+        <div class="bar-row"><span class="bar-label">KING AVENUE MONKTON</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:24.0%"></div></div>
+          <span class="bar-count">6</span></div>
+        <div class="bar-row"><span class="bar-label">ERSKINE STREET</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:16.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">FRANCES STREET EAST</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:16.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">KENTON STREET</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:16.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">EDGAR STREET WEST</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:12.0%"></div></div>
+          <span class="bar-count">3</span></div>
+        <div class="bar-row"><span class="bar-label">MAIN STREET SOUTH</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:12.0%"></div></div>
+          <span class="bar-count">3</span></div>
+        <div class="bar-row"><span class="bar-label">SPRINGHILL DRIVE</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:12.0%"></div></div>
+          <span class="bar-count">3</span></div>
+      </div></div>
+      
+      <div class="card"><div class="label">Top Streets by Retired Addresses</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">LIVINGSTON AVENUE NORTH</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:100.0%"></div></div>
+          <span class="bar-count">25</span></div>
+        <div class="bar-row"><span class="bar-label">NORTHHILL DRIVE</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:60.0%"></div></div>
+          <span class="bar-count">15</span></div>
+        <div class="bar-row"><span class="bar-label">FLAXMILL ROAD</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:32.0%"></div></div>
+          <span class="bar-count">8</span></div>
+        <div class="bar-row"><span class="bar-label">KING STREET MONKTON</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:24.0%"></div></div>
+          <span class="bar-count">6</span></div>
+        <div class="bar-row"><span class="bar-label">ERSKINE AVENUE</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:16.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">FRANCES STREET</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:16.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">KENTON STREET</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:16.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">SPRINGHILL STREET</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:12.0%"></div></div>
+          <span class="bar-count">3</span></div>
+      </div></div>
+      
+    </div>
+  </div>
+  
+
+  <div class="section">
+    <h2>New Addresses <span class="badge badge-green">94</span></h2>
+    
+    <details class="rename-group">
+      <summary><span class="old-val">47 MAIN STREET SOUTH</span> <span class="arrow-val">→</span> <span class="new-val">3 units (UNIT A, UNIT B, UNIT C)</span><span class="rename-count">3 new addresses · original address retired</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>47 MAIN STREET SOUTH UNIT A</td><td>UNIT A</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.56324&mlon=-80.92392#map=18/43.56324/-80.92392" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>47 MAIN STREET SOUTH UNIT B</td><td>UNIT B</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.56316&mlon=-80.92372#map=18/43.56316/-80.92372" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>47 MAIN STREET SOUTH UNIT C</td><td>UNIT C</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.56325&mlon=-80.92377#map=18/43.56325/-80.92377" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary><span class="old-val">790 EDGAR STREET WEST</span> <span class="arrow-val">→</span> <span class="new-val">3 units (UNIT A, UNIT B, UNIT C)</span><span class="rename-count">3 new addresses · original address retired</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>790 EDGAR STREET WEST UNIT A</td><td>UNIT A</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73898&mlon=-80.96001#map=18/43.73898/-80.96001" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>790 EDGAR STREET WEST UNIT B</td><td>UNIT B</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73898&mlon=-80.96001#map=18/43.73898/-80.96001" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>790 EDGAR STREET WEST UNIT C</td><td>UNIT C</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73898&mlon=-80.96001#map=18/43.73898/-80.96001" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary><span class="old-val">228 ST. GEORGE STREET</span> <span class="arrow-val">→</span> <span class="new-val">228A, 228B</span><span class="rename-count">2 new addresses · original address retired</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>228A ST. GEORGE STREET</td><td></td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47478&mlon=-81.19262#map=18/43.47478/-81.19262" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>228B ST. GEORGE STREET</td><td></td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47484&mlon=-81.19257#map=18/43.47484/-81.19257" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary><span class="old-val">2452 PERTH LINE 43</span> <span class="arrow-val">→</span> <span class="new-val">2452A, 2452B</span><span class="rename-count">2 new addresses · original address retired</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>2452A PERTH LINE 43</td><td></td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42532&mlon=-80.86989#map=18/43.42532/-80.86989" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2452B PERTH LINE 43</td><td></td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42532&mlon=-80.86989#map=18/43.42532/-80.86989" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary><span class="old-val">6494 LINE 34</span> <span class="arrow-val">→</span> <span class="new-val">6494A, 6494B</span><span class="rename-count">2 new addresses · original address retired</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>6494A LINE 34</td><td></td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.48223&mlon=-81.22969#map=18/43.48223/-81.22969" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>6494B LINE 34</td><td></td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.48223&mlon=-81.22969#map=18/43.48223/-81.22969" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-added',0)">Address</th><th onclick="sortTable('t-added',1)">Street</th>
+        <th onclick="sortTable('t-added',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-added">
+        
+        <tr><td>510 BRIGHT STREET EAST</td><td>BRIGHT STREET EAST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.72338&mlon=-80.95174#map=18/43.72338/-80.95174" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>140 CLARKE STREET</td><td>CLARKE STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47648&mlon=-81.21031#map=18/43.47648/-81.21031" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>8 COBALT STREET SOUTH</td><td>COBALT STREET SOUTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.56148&mlon=-80.91501#map=18/43.56148/-80.91501" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>185 ERSKINE STREET</td><td>ERSKINE STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58889&mlon=-81.08119#map=18/43.58889/-81.08119" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>187 ERSKINE STREET</td><td>ERSKINE STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58901&mlon=-81.08149#map=18/43.58901/-81.08149" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>188 ERSKINE STREET</td><td>ERSKINE STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58927&mlon=-81.08150#map=18/43.58927/-81.08150" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>189 ERSKINE STREET</td><td>ERSKINE STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58904&mlon=-81.08156#map=18/43.58904/-81.08156" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>253 FLAX MILL ROAD</td><td>FLAX MILL ROAD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40325&mlon=-81.05980#map=18/43.40325/-81.05980" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>259 FLAX MILL ROAD</td><td>FLAX MILL ROAD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40322&mlon=-81.05983#map=18/43.40322/-81.05983" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>263 FLAX MILL ROAD</td><td>FLAX MILL ROAD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40334&mlon=-81.06034#map=18/43.40334/-81.06034" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>264 FLAX MILL ROAD</td><td>FLAX MILL ROAD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40344&mlon=-81.06000#map=18/43.40344/-81.06000" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>268 FLAX MILL ROAD</td><td>FLAX MILL ROAD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40357&mlon=-81.06028#map=18/43.40357/-81.06028" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>271 FLAX MILL ROAD</td><td>FLAX MILL ROAD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40358&mlon=-81.06088#map=18/43.40358/-81.06088" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>272 FLAX MILL ROAD</td><td>FLAX MILL ROAD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40378&mlon=-81.06074#map=18/43.40378/-81.06074" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>276 FLAX MILL ROAD</td><td>FLAX MILL ROAD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40392&mlon=-81.06107#map=18/43.40392/-81.06107" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>128 FRANCES STREET EAST</td><td>FRANCES STREET EAST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47426&mlon=-81.18828#map=18/43.47426/-81.18828" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>172 FRANCES STREET EAST</td><td>FRANCES STREET EAST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47298&mlon=-81.18536#map=18/43.47298/-81.18536" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>289 FRANCES STREET EAST</td><td>FRANCES STREET EAST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47102&mlon=-81.18003#map=18/43.47102/-81.18003" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>299 FRANCES STREET EAST</td><td>FRANCES STREET EAST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47064&mlon=-81.17916#map=18/43.47064/-81.17916" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>79 KENTON STREET</td><td>KENTON STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46702&mlon=-81.21048#map=18/43.46702/-81.21048" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>81 KENTON STREET</td><td>KENTON STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46706&mlon=-81.21057#map=18/43.46706/-81.21057" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>95 KENTON STREET</td><td>KENTON STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46752&mlon=-81.21120#map=18/43.46752/-81.21120" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>97 KENTON STREET</td><td>KENTON STREET</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46756&mlon=-81.21130#map=18/43.46756/-81.21130" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>195 KING AVENUE MONKTON</td><td>KING AVENUE MONKTON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58774&mlon=-81.07849#map=18/43.58774/-81.07849" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>196 KING AVENUE MONKTON</td><td>KING AVENUE MONKTON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58781&mlon=-81.07878#map=18/43.58781/-81.07878" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>197 KING AVENUE MONKTON</td><td>KING AVENUE MONKTON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58745&mlon=-81.07872#map=18/43.58745/-81.07872" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>203 KING AVENUE MONKTON</td><td>KING AVENUE MONKTON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58735&mlon=-81.07880#map=18/43.58735/-81.07880" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>205 KING AVENUE MONKTON</td><td>KING AVENUE MONKTON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58706&mlon=-81.07902#map=18/43.58706/-81.07902" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>211 KING AVENUE MONKTON</td><td>KING AVENUE MONKTON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58666&mlon=-81.07933#map=18/43.58666/-81.07933" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5981 LINE 28</td><td>LINE 28</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43568&mlon=-81.22266#map=18/43.43568/-81.22266" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5630 LINE 4</td><td>LINE 4</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.27571&mlon=-81.30182#map=18/43.27571/-81.30182" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5042 LINE 71</td><td>LINE 71</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.60404&mlon=-80.95024#map=18/43.60404/-80.95024" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5924 LINE 71</td><td>LINE 71</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.63875&mlon=-81.03441#map=18/43.63875/-81.03441" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5020 LINE 72A</td><td>LINE 72A</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.61938&mlon=-80.93670#map=18/43.61938/-80.93670" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6020 LINE 84</td><td>LINE 84</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.72112&mlon=-80.97889#map=18/43.72112/-80.97889" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>147 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73305&mlon=-80.95554#map=18/43.73305/-80.95554" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>150 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73279&mlon=-80.95505#map=18/43.73279/-80.95505" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>161 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73318&mlon=-80.95544#map=18/43.73318/-80.95544" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>180 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73311&mlon=-80.95488#map=18/43.73311/-80.95488" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>195 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73344&mlon=-80.95512#map=18/43.73344/-80.95512" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>205 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73372&mlon=-80.95497#map=18/43.73372/-80.95497" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>225 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73383&mlon=-80.95488#map=18/43.73383/-80.95488" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>235 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73393&mlon=-80.95481#map=18/43.73393/-80.95481" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>248 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73383&mlon=-80.95417#map=18/43.73383/-80.95417" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>255 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73408&mlon=-80.95478#map=18/43.73408/-80.95478" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>266 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73399&mlon=-80.95405#map=18/43.73399/-80.95405" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>275 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73423&mlon=-80.95466#map=18/43.73423/-80.95466" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>290 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73414&mlon=-80.95393#map=18/43.73414/-80.95393" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>295 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73436&mlon=-80.95447#map=18/43.73436/-80.95447" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>305 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73462&mlon=-80.95423#map=18/43.73462/-80.95423" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>325 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73481&mlon=-80.95419#map=18/43.73481/-80.95419" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>340 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73470&mlon=-80.95346#map=18/43.73470/-80.95346" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>345 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73496&mlon=-80.95407#map=18/43.73496/-80.95407" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>360 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73487&mlon=-80.95335#map=18/43.73487/-80.95335" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>365 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73508&mlon=-80.95398#map=18/43.73508/-80.95398" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>379 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73521&mlon=-80.95388#map=18/43.73521/-80.95388" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>380 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73506&mlon=-80.95330#map=18/43.73506/-80.95330" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>387 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73532&mlon=-80.95378#map=18/43.73532/-80.95378" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>390 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73522&mlon=-80.95318#map=18/43.73522/-80.95318" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>395 LIVINGSTONE AVENUE NORTH</td><td>LIVINGSTONE AVENUE NORTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73540&mlon=-80.95362#map=18/43.73540/-80.95362" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>600 NELSON AVENUE SOUTH</td><td>NELSON AVENUE SOUTH</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73057&mlon=-80.96604#map=18/43.73057/-80.96604" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4010 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37046&mlon=-80.83309#map=18/43.37046/-80.83309" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4012 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37072&mlon=-80.83309#map=18/43.37072/-80.83309" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4016 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37094&mlon=-80.83309#map=18/43.37094/-80.83309" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4017 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37114&mlon=-80.83280#map=18/43.37114/-80.83280" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4018 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37115&mlon=-80.83308#map=18/43.37115/-80.83308" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4019 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37129&mlon=-80.83280#map=18/43.37129/-80.83280" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4020 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37137&mlon=-80.83310#map=18/43.37137/-80.83310" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4022 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37150&mlon=-80.83314#map=18/43.37150/-80.83314" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4023 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37164&mlon=-80.83280#map=18/43.37164/-80.83280" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4025 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37183&mlon=-80.83281#map=18/43.37183/-80.83281" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4029 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37218&mlon=-80.83281#map=18/43.37218/-80.83281" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4030 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37217&mlon=-80.83327#map=18/43.37217/-80.83327" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4031 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37236&mlon=-80.83281#map=18/43.37236/-80.83281" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4032 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37244&mlon=-80.83311#map=18/43.37244/-80.83311" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4035 NORTH HILL DRIVE</td><td>NORTH HILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37286&mlon=-80.83280#map=18/43.37286/-80.83280" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>7375 PERTH ROAD 131</td><td>PERTH ROAD 131</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.62512&mlon=-80.87593#map=18/43.62512/-80.87593" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4030 ROAD 101</td><td>ROAD 101</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37173&mlon=-80.73661#map=18/43.37173/-80.73661" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3609 ROAD 110</td><td>ROAD 110</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33429&mlon=-80.91217#map=18/43.33429/-80.91217" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6993 SPRINGHILL DRIVE</td><td>SPRINGHILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44185&mlon=-81.33785#map=18/43.44185/-81.33785" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6994 SPRINGHILL DRIVE</td><td>SPRINGHILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44201&mlon=-81.33762#map=18/43.44201/-81.33762" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>7007 SPRINGHILL DRIVE</td><td>SPRINGHILL DRIVE</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44250&mlon=-81.33936#map=18/43.44250/-81.33936" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Retired Addresses <span class="badge badge-red">81</span></h2>
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-removed',0)">Address</th><th onclick="sortTable('t-removed',1)">Street</th>
+        <th onclick="sortTable('t-removed',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-removed">
+        
+        <tr><td>510 BRIGHT STREET</td><td>BRIGHT STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.72338&mlon=-80.95174#map=18/43.72338/-80.95174" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>140 CLARKE STREET NORTH</td><td>CLARKE STREET NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47648&mlon=-81.21031#map=18/43.47648/-81.21031" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>8 COBALT STREET</td><td>COBALT STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.56148&mlon=-80.91501#map=18/43.56148/-80.91501" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>790 EDGAR STREET WEST</td><td>EDGAR STREET WEST</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73898&mlon=-80.96001#map=18/43.73898/-80.96001" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>185 ERSKINE AVENUE</td><td>ERSKINE AVENUE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58889&mlon=-81.08119#map=18/43.58889/-81.08119" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>187 ERSKINE AVENUE</td><td>ERSKINE AVENUE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58901&mlon=-81.08149#map=18/43.58901/-81.08149" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>188 ERSKINE AVENUE</td><td>ERSKINE AVENUE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58927&mlon=-81.08150#map=18/43.58927/-81.08150" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>189 ERSKINE AVENUE</td><td>ERSKINE AVENUE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58904&mlon=-81.08156#map=18/43.58904/-81.08156" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>253 FLAXMILL ROAD</td><td>FLAXMILL ROAD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40325&mlon=-81.05980#map=18/43.40325/-81.05980" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>259 FLAXMILL ROAD</td><td>FLAXMILL ROAD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40322&mlon=-81.05983#map=18/43.40322/-81.05983" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>263 FLAXMILL ROAD</td><td>FLAXMILL ROAD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40334&mlon=-81.06034#map=18/43.40334/-81.06034" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>264 FLAXMILL ROAD</td><td>FLAXMILL ROAD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40344&mlon=-81.06000#map=18/43.40344/-81.06000" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>268 FLAXMILL ROAD</td><td>FLAXMILL ROAD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40357&mlon=-81.06028#map=18/43.40357/-81.06028" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>271 FLAXMILL ROAD</td><td>FLAXMILL ROAD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40358&mlon=-81.06088#map=18/43.40358/-81.06088" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>272 FLAXMILL ROAD</td><td>FLAXMILL ROAD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40378&mlon=-81.06074#map=18/43.40378/-81.06074" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>276 FLAXMILL ROAD</td><td>FLAXMILL ROAD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40392&mlon=-81.06107#map=18/43.40392/-81.06107" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>128 FRANCES STREET</td><td>FRANCES STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47426&mlon=-81.18828#map=18/43.47426/-81.18828" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>172 FRANCES STREET</td><td>FRANCES STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47298&mlon=-81.18536#map=18/43.47298/-81.18536" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>289 FRANCES STREET</td><td>FRANCES STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47102&mlon=-81.18003#map=18/43.47102/-81.18003" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>299 FRANCES STREET</td><td>FRANCES STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47064&mlon=-81.17916#map=18/43.47064/-81.17916" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>79 KENTON STREET</td><td>KENTON STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46719&mlon=-81.21042#map=18/43.46719/-81.21042" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>81 KENTON STREET</td><td>KENTON STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46719&mlon=-81.21042#map=18/43.46719/-81.21042" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>95 KENTON STREET</td><td>KENTON STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46754&mlon=-81.21126#map=18/43.46754/-81.21126" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>97 KENTON STREET</td><td>KENTON STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46754&mlon=-81.21126#map=18/43.46754/-81.21126" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>195 KING STREET MONKTON</td><td>KING STREET MONKTON</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58774&mlon=-81.07849#map=18/43.58774/-81.07849" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>196 KING STREET MONKTON</td><td>KING STREET MONKTON</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58781&mlon=-81.07878#map=18/43.58781/-81.07878" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>197 KING STREET MONKTON</td><td>KING STREET MONKTON</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58745&mlon=-81.07872#map=18/43.58745/-81.07872" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>203 KING STREET MONKTON</td><td>KING STREET MONKTON</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58735&mlon=-81.07880#map=18/43.58735/-81.07880" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>205 KING STREET MONKTON</td><td>KING STREET MONKTON</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58706&mlon=-81.07902#map=18/43.58706/-81.07902" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>211 KING STREET MONKTON</td><td>KING STREET MONKTON</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.58666&mlon=-81.07933#map=18/43.58666/-81.07933" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6494 LINE 34</td><td>LINE 34</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.48223&mlon=-81.22969#map=18/43.48223/-81.22969" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>147 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73305&mlon=-80.95554#map=18/43.73305/-80.95554" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>150 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73279&mlon=-80.95505#map=18/43.73279/-80.95505" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>161 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73318&mlon=-80.95544#map=18/43.73318/-80.95544" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>180 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73311&mlon=-80.95488#map=18/43.73311/-80.95488" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>195 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73344&mlon=-80.95512#map=18/43.73344/-80.95512" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>205 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73372&mlon=-80.95497#map=18/43.73372/-80.95497" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>225 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73383&mlon=-80.95488#map=18/43.73383/-80.95488" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>235 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73393&mlon=-80.95481#map=18/43.73393/-80.95481" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>248 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73383&mlon=-80.95417#map=18/43.73383/-80.95417" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>255 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73408&mlon=-80.95478#map=18/43.73408/-80.95478" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>266 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73399&mlon=-80.95405#map=18/43.73399/-80.95405" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>275 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73423&mlon=-80.95466#map=18/43.73423/-80.95466" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>290 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73414&mlon=-80.95393#map=18/43.73414/-80.95393" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>295 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73436&mlon=-80.95447#map=18/43.73436/-80.95447" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>305 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73462&mlon=-80.95423#map=18/43.73462/-80.95423" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>325 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73481&mlon=-80.95419#map=18/43.73481/-80.95419" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>340 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73470&mlon=-80.95346#map=18/43.73470/-80.95346" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>345 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73496&mlon=-80.95407#map=18/43.73496/-80.95407" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>360 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73487&mlon=-80.95335#map=18/43.73487/-80.95335" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>365 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73508&mlon=-80.95398#map=18/43.73508/-80.95398" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>379 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73521&mlon=-80.95388#map=18/43.73521/-80.95388" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>380 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73506&mlon=-80.95330#map=18/43.73506/-80.95330" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>387 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73532&mlon=-80.95378#map=18/43.73532/-80.95378" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>390 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73522&mlon=-80.95318#map=18/43.73522/-80.95318" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>395 LIVINGSTON AVENUE NORTH</td><td>LIVINGSTON AVENUE NORTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.73540&mlon=-80.95362#map=18/43.73540/-80.95362" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>47 MAIN STREET SOUTH</td><td>MAIN STREET SOUTH</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.56315&mlon=-80.92385#map=18/43.56315/-80.92385" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4010 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37046&mlon=-80.83309#map=18/43.37046/-80.83309" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4012 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37072&mlon=-80.83309#map=18/43.37072/-80.83309" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4016 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37094&mlon=-80.83309#map=18/43.37094/-80.83309" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4017 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37114&mlon=-80.83280#map=18/43.37114/-80.83280" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4018 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37115&mlon=-80.83308#map=18/43.37115/-80.83308" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4019 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37129&mlon=-80.83280#map=18/43.37129/-80.83280" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4020 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37137&mlon=-80.83310#map=18/43.37137/-80.83310" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4022 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37150&mlon=-80.83314#map=18/43.37150/-80.83314" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4023 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37164&mlon=-80.83280#map=18/43.37164/-80.83280" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4025 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37183&mlon=-80.83281#map=18/43.37183/-80.83281" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4029 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37218&mlon=-80.83281#map=18/43.37218/-80.83281" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4030 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37217&mlon=-80.83327#map=18/43.37217/-80.83327" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4031 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37236&mlon=-80.83281#map=18/43.37236/-80.83281" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4032 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37244&mlon=-80.83311#map=18/43.37244/-80.83311" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4035 NORTHHILL DRIVE</td><td>NORTHHILL DRIVE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37286&mlon=-80.83280#map=18/43.37286/-80.83280" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2452 PERTH LINE 43</td><td>PERTH LINE 43</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42531&mlon=-80.86989#map=18/43.42531/-80.86989" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5042 PERTH LINE 71</td><td>PERTH LINE 71</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.60404&mlon=-80.95024#map=18/43.60404/-80.95024" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5924 PERTH LINE 71</td><td>PERTH LINE 71</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.63875&mlon=-81.03441#map=18/43.63875/-81.03441" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5020 PERTH LINE 72A</td><td>PERTH LINE 72A</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.61938&mlon=-80.93670#map=18/43.61938/-80.93670" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>7375 ROAD 131</td><td>ROAD 131</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.62512&mlon=-80.87593#map=18/43.62512/-80.87593" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6993 SPRINGHILL STREET</td><td>SPRINGHILL STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44185&mlon=-81.33785#map=18/43.44185/-81.33785" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6994 SPRINGHILL STREET</td><td>SPRINGHILL STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44201&mlon=-81.33762#map=18/43.44201/-81.33762" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>7007 SPRINGHILL STREET</td><td>SPRINGHILL STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44250&mlon=-81.33936#map=18/43.44250/-81.33936" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>228 ST. GEORGE STREET</td><td>ST. GEORGE STREET</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-08-20</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47486&mlon=-81.19275#map=18/43.47486/-81.19275" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Updated Addresses <span class="badge badge-yellow">0</span>
+      <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (Full_AddNum)</li><li>Street name (derived from Full_Add)</li><li>Unit (Unit)</li><li>Full address (Full_Add)</li><li>Coordinates (latitude, longitude)</li><li>Addtl_Loc</li><li>Inc_Muni</li><li>Property_Number</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>Latitude</li><li>Longitude</li></ul>
+      
+    </span>
+  </span></h2>
+    
+    <p class="empty">No addresses updated.</p>
+  </div>
+
+  <div class="section">
+    <h2>Renumbered Addresses <span class="badge badge-accent">0</span></h2>
+    
+    <p class="empty">No addresses renumbered.</p>
+  </div>
+
+  <div class="section">
+    <h2>Street Renames <span class="badge badge-purple">0</span></h2>
+    <p class="empty">No street renames.</p>
+  </div>
+
+  
+
+  
+
+  
+  <div class="section">
+    <h2>Boundary Changes <span class="badge badge-teal">0</span></h2>
+    <p class="empty">No ward or municipality reassignments.</p>
+  </div>
+  
+
+  <div class="section">
+    <h2>Location Adjustments <span class="badge" style="background: var(--surface2); color: var(--text-dim)">0</span></h2>
+    
+    <p class="empty">No location adjustments.</p>
+  </div>
+
+  <div class="generated-at">Data pulled Dec 02, 2026 at 11:06 AM · source licence: None published (confirmed 2026-08-20)</div>
+
+  <script>
+    function sortTable(tbodyId, col) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      const rows = Array.from(tbody.rows);
+      const dir = tbody.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+      tbody.dataset.sortDir = dir;
+      rows.sort((a, b) => {
+        const av = a.cells[col]?.textContent.trim() || '';
+        const bv = b.cells[col]?.textContent.trim() || '';
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+  </script>
+</body>
+
+</html>
