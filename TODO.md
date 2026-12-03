@@ -251,7 +251,7 @@ kingston, the retracted frozen list, the 2026-08-20 tuning pass, the 2026-09-08 
   #102. If the names are back, nothing to do: the block clears by itself. If not, the
   options were: pause (`enabled = false`), a numbers-only re-baseline, or attach street
   names from `Non_Segmented_Roads` by nearest segment.
-- [ ] **Middlesex: you email the county, then revisit around 2026-12-10 (decided
+- [ ] **Middlesex: county notified 2026-12-03 (contact form, to A. Colesberry); revisit around 2026-12-10 (decided
   2026-12-03).** Down since 2026-11-23 (GitHub #92). Not the source: the utility.arcgis.com
   proxy behind `data_url` (AGOL item f4dd79bdd35a456c87c0c20668138c05) answers "Unable to
   generate token with the credentials provided with username: acolesberry" for
