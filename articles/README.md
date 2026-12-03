@@ -109,6 +109,7 @@ research notes are not rendered; the site links to them here on GitHub.
 | 2026-11 | ajax | 0 | Nothing changed: 30 reads, the file unchanged since 27 October 2026 |
 | 2026-11 | amherstburg | 0 | Nothing changed: 30 reads, the file unchanged since 20 August 2026 |
 | 2026-11 | brant | +3 | All 61 unit points at 10 Cobblestone Dr in Paris re-dealt across the same ground in one update (**12 Nov**): Unit 1 now 3 m from where Unit 61 was, half the units moved 83 m or more, with nothing public saying why or which order matches the doors; three houses gain a *Unit 2* (21 Whitton, 12 Sass, 31 Bean); October's 18 Whitton Unit 2 has a permit dated the day it entered the file; 62 of the 65 "new" addresses are moved points re-keyed by the tracker |
+| 2026-11 | brantford | +2 | Plain numbers arrive where only units or letters were on file: 65 Mary St and 73 Murray St (**19 Nov**) and 335 West St (**26 Nov**), with nothing public saying why; 53 Albemarle St leaves (**24 Nov**); the point for 66 Mohawk St, the Cockshutt Plow Company site designated in 2002, whose buildings council voted to demolish in 2012, moves 128 m (**17 Nov**); 20 of the 23 "new" addresses are moved points re-keyed by the tracker |
 
 Toronto's February 2026 is deliberately absent: observation starts 2026-02-12, so its
 first fortnight was never seen. Every city is written from September 2026 on (the
