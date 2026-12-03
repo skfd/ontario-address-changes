@@ -108,6 +108,7 @@ research notes are not rendered; the site links to them here on GitHub.
 | 2026-10 | york | +141 | Anna Russell Way in Unionville is redrawn (**14 Oct**): 45 of its 93 numbers retired, 48 moved up to 163 m, 36 added, and new John Canning Way brings 35: 119 house numbers besides 100 Anna Russell Way, the count UrbanToronto gives for Minto's Park & Main townhomes; Mayor Roman St debuts beside 3912 and 3928 Hwy 7, the Hildebrand Gardens retirement site (**6 Oct**); Jadestone Dr, Sandpiper Cres and Bethridge Way debut among 106 Stouffville numbers near the Treasure Hill plan at 5551 Bethesda Rd (**28 Oct**); Bethune Way's two legs swap numbers so 1–55 runs in order |
 | 2026-11 | ajax | 0 | Nothing changed: 30 reads, the file unchanged since 27 October 2026 |
 | 2026-11 | amherstburg | 0 | Nothing changed: 30 reads, the file unchanged since 20 August 2026 |
+| 2026-11 | brant | +3 | All 61 unit points at 10 Cobblestone Dr in Paris re-dealt across the same ground in one update (**12 Nov**): Unit 1 now 3 m from where Unit 61 was, half the units moved 83 m or more, with nothing public saying why or which order matches the doors; three houses gain a *Unit 2* (21 Whitton, 12 Sass, 31 Bean); October's 18 Whitton Unit 2 has a permit dated the day it entered the file; 62 of the 65 "new" addresses are moved points re-keyed by the tracker |
 
 Toronto's February 2026 is deliberately absent: observation starts 2026-02-12, so its
 first fortnight was never seen. Every city is written from September 2026 on (the
