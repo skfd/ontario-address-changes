@@ -125,6 +125,7 @@ research notes are not rendered; the site links to them here on GitHub.
 | 2026-11 | prince-edward-county | 0 | Nothing changed: 30 reads, the file unchanged since 28 October 2026 |
 | 2026-11 | sarnia | 0 | Nothing changed: 30 reads, the file unchanged since 20 August 2026 |
 | 2026-11 | welland | 0 | Nothing changed: 30 reads, the file unchanged since 16 October 2026 |
+| 2026-11 | wellington | 0 | Nothing changed: 30 reads, the file unchanged since 20 October 2026 |
 
 Toronto's February 2026 is deliberately absent: observation starts 2026-02-12, so its
 first fortnight was never seen. Every city is written from September 2026 on (the
