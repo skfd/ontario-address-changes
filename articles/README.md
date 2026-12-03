@@ -119,6 +119,7 @@ research notes are not rendered; the site links to them here on GitHub.
 | 2026-11 | elgin | 0 | Nothing changed: 30 reads, the file unchanged since 16 October 2026 |
 | 2026-11 | halton-hills | 0 | Nothing changed: 30 reads, the file unchanged since 20 August 2026 |
 | 2026-11 | huron | 0 | Nothing changed: 30 reads, the file unchanged since 10 October 2026 |
+| 2026-11 | kitchener | 0 | Nothing changed: 30 reads, the file unchanged since 11 October 2026 |
 
 Toronto's February 2026 is deliberately absent: observation starts 2026-02-12, so its
 first fortnight was never seen. Every city is written from September 2026 on (the
