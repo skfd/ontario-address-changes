@@ -19,6 +19,8 @@ synth_fields = ["number", "street", "unit"]
 [fields]                                        # source property -> canonical name
 number = "Address"
 street = "WC_FullNam"                           # WC_Name/Suffix/Dir/Municipality/UrbanCentre tracked via the props blob
+# 2026-11-30: the view dropped WC_FullNam and every other street field; pulls are refused
+# until they return. Kept mapped on purpose: see TODO.md §4 (wellington, revisit ~12-10).
 unit   = "Unit"
 # full: source has none, confirmed 2026-08-10 against the live field list (13 fields, all
 # accounted for — the WC_* set are road-name components, not a combined address); reports

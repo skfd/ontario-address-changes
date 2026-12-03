@@ -240,6 +240,17 @@ Closed and history (backups deleted 2026-10-23, the flaky-sources plan built 202
 kingston, the retracted frozen list, the 2026-08-20 tuning pass, the 2026-09-08 render fix):
 [TODO-archive/2026-11-27-s4-ops.md](TODO-archive/2026-11-27-s4-ops.md).
 
+- [ ] **Wellington: revisit around 2026-12-10 (decided 2026-12-03: wait).** On 2026-11-30
+  13:59 the county's `Wellington_County_Base_Data_view` dropped every street field
+  (`WC_FullNam`, `WC_Number`, `WC_Name`, `WC_Dir`, `WC_Prefix`, `WC_Suffix`, `WC_Sign`,
+  `RoadClass`, `UrbanCentre`); it serves only `Address` (the number), `Unit`,
+  `Municipality`, `OBJECTID`. The schema was edited again 2026-12-02 14:13, so the county
+  may still be mid-change. No other layer in the org has street names (`Address_Points`:
+  number only, last edited 2025-12-31). The guard refuses every pull, so the store is
+  intact at snapshot 147 and the run is not slowed (known outage from 2026-12-03). GitHub
+  #102. If the names are back, nothing to do: the block clears by itself. If not, the
+  options were: pause (`enabled = false`), a numbers-only re-baseline, or attach street
+  names from `Non_Segmented_Roads` by nearest segment.
 - [ ] **Leftover store backups in the home folder** (as of 2026-10-23):
   `ontario-db-backup-2026-10-16-*`, `-2026-10-20-*` and `-2026-10-23-*`, droppable once a few
   clean imports land on top. The list and the restore note are in the archive.
