@@ -114,6 +114,7 @@ research notes are not rendered; the site links to them here on GitHub.
 | 2026-11 | burlington | +6 | 3,756 addresses change ward between the reads of 16 and 17 Nov, the day after By-law 30-2025's new boundaries were due to take effect (**17 Nov**): Palmer 4→3 (2,140), north Tyandaga 1→3 (798), Maple Beach 1→2 (458), Leighland 2→1 (360), with 30 points still ward-less and 4241 Cole Cres the lone Ward 2 address on a Ward 6 street; 649–685 Enfield Rd gain second points 36–63 m from the first (**23 Nov**), with nothing public saying why; 3192 New St leaves as 3186–3190 turn *Active* (**10 Nov**); none of the 11 "new" addresses is a new number |
 | 2026-11 | cambridge | 0 | Nothing changed: 30 reads, the file unchanged since 7 August 2026 |
 | 2026-11 | chatham-kent | 0 | Nothing changed: 30 reads, the file unchanged since 30 September 2026 |
+| 2026-11 | cornwall | +1 | All 18 addresses on Ruby Dr gain the postal codes they lacked as 210 and 212 each gain a basement Unit A (**27 Nov**), where a listing for 210 describes a finished basement but no second unit; 62 and 64 Marlborough St S leave the file while 60, on the same polygon, stays, and nothing public says why; 3500 Vincent Massey Dr (**26 Nov**) becomes the westernmost address on file |
 
 Toronto's February 2026 is deliberately absent: observation starts 2026-02-12, so its
 first fortnight was never seen. Every city is written from September 2026 on (the
