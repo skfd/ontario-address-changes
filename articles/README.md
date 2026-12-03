@@ -118,6 +118,7 @@ research notes are not rendered; the site links to them here on GitHub.
 | 2026-11 | dufferin | +3 | An unnumbered point on Mulmur's 5th Line E becomes 877103 (**5 Nov**), the month's one "retired" row and one of its four "new" ones; next door, 877113 has a July by-law for a second dwelling that names only 877113; 707187 County Road 21 arrives with nothing public saying what it is; 125 Dufferin St in Orangeville gains Units 1 and 2, both reading "Unit 1" in the full-address field, with no permit or registration found |
 | 2026-11 | elgin | 0 | Nothing changed: 30 reads, the file unchanged since 16 October 2026 |
 | 2026-11 | halton-hills | 0 | Nothing changed: 30 reads, the file unchanged since 20 August 2026 |
+| 2026-11 | huron | 0 | Nothing changed: 30 reads, the file unchanged since 10 October 2026 |
 
 Toronto's February 2026 is deliberately absent: observation starts 2026-02-12, so its
 first fortnight was never seen. Every city is written from September 2026 on (the
