@@ -84,10 +84,24 @@ the same flag recurring is an unfinished review.
 
 Every open flag-day is also a GitHub issue (label `flag`) on
 skfd/ontario-address-changes, opened by `tools/flag_issues.py open` with the
-brief inside it, so the operator can review from a phone. The hourly task
-`review-flags.ps1` (18:00-22:00) runs `open`, files the operator's comments
-(`apply`), launches this skill headless for what is left (`inbox`), then
-`publish` renders, commits, pushes and closes what is answered.
+brief inside it, so the operator can review from a phone. The pass
+`review-flags.ps1` (daily 07:00 and 17:00) runs `open`, files the operator's
+comments (`apply`), launches this skill headless for what is left (`inbox`),
+then `publish` renders, commits, pushes and closes what is answered.
+
+The words the operator can answer with are explained once, in
+`FLAGS-GUIDE.md` at the repo root (each issue's footer links there): the
+verdicts, `vault:`, `rule:`, `standing business|technical [until ...]` (files
+the day and rules on the same city + signature + field set for 90 days, 180
+at most), `go` (approves Claude's latest proposal on the issue), and, on
+source-alert issues, `discover`. **`go` is not headless work**: `apply`
+labels the issue `go` and replies with the next monthly discussion date;
+`inbox` leaves `go` answers out; never carry out what one approves from the
+scheduled pass. `python tools/flag_issues.py approved` lists the open `go`
+issues for the interactive session that does them. When proposing a fix that
+needs the owner's approval, end with a "Say go and I'll ..." sentence: that is
+the line the `go` reply quotes. `refresh-bodies [--dry-run]` rewrites the
+open issues' bodies to the current text.
 
 When you are working the inbox, **file through the tool, not by hand**:
 

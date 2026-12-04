@@ -21,7 +21,7 @@ Before this, a source down for three weeks (west-parry-sound, 2026-09-24..
 Writes go out under the flag bot's token when FLAG_BOT_GH_TOKEN is set, so
 GitHub notifies the owner (see tools/flag_issues.py). Nothing is opened or
 closed between midnight and 07:00 local, when nothing should ping anybody;
-the next hourly pass picks it up.
+the next pass (07:00 or 17:00) picks it up.
 """
 
 import argparse
@@ -104,6 +104,8 @@ def _down_issue(slug, st):
         "ask the publisher, or pause it with `enabled = false` until one of those lands.",
         "",
         "Closes by itself on the first day a pull succeeds.",
+        "",
+        fi.alert_footer(),
     ])
     return title, body
 
@@ -123,6 +125,8 @@ def _stale_issue(slug, info):
         f"[datasets/{slug}.toml]({_toml_link(slug)}).",
         "",
         "Closes by itself the day the content changes.",
+        "",
+        fi.alert_footer(),
     ])
     return title, body
 

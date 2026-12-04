@@ -1,0 +1,210 @@
+# Answering flag issues
+
+How to answer the GitHub issues the flag bot opens. Written to be read on a
+phone. Every issue has a short footer listing these words and linking here.
+
+## What a flag is
+
+When a city's data changes a lot in one day, in one uniform way (thousands
+of addresses added, removed, or all changing the same field), the site holds
+that day's change off the public pages. It waits for a verdict. The bot opens
+one issue per city-day, with the evidence inside.
+
+You decide what kind of change it was:
+
+- **business**: the city really changed. A reader should see it.
+- **technical**: the feed changed, the city did not.
+- **bug**: the data is not true of the world.
+
+How to tell business from technical:
+
+- **Business** is anything a reader would see as an address change. That
+  includes the register getting more exact: units listed for the first time,
+  points moved onto the right building.
+- **Technical** is bookkeeping attached to an address: roll numbers, parcel
+  ids, property class.
+
+## What the vault question is
+
+The address vault keeps every raw pull and runs its own checks. When it also
+flagged the day, the issue shows a **Vault** section with its own question:
+did the addresses really move?
+
+- `real`: yes, the world changed.
+- `schema`: the source changed what it publishes, not the addresses.
+- `artifact`: what arrived is not true of the world (a broken or replayed pull).
+
+An issue flagged by the vault alone ("vault-only") takes only these words,
+plus `hold` and `go`. An issue flagged by both stays open until both
+questions have an answer.
+
+## How to answer
+
+Comment on the issue. The **first line** starts with one word. Bold or
+italics are fine. Put your reasoning after the word or on the next lines.
+That note is the record.
+
+One word per comment. `hold` and `go` are two comments: in one comment, the
+second word is only read as part of the note.
+
+Only the repository owner's comments are read. Anyone else's are ignored:
+the repo is public.
+
+**When things happen:** a pass runs every day at **07:00 and 17:00**. It
+reads what you wrote since its last reply, files it, re-renders the city,
+pushes, and replies on the issue. Expect a reply by the next pass.
+
+## The words
+
+### `business` [note]
+
+The city really changed; publish it. **Owner only**: Claude can never file
+it, even when it is sure.
+
+Next pass: filed in `flags.toml`, the city's pages re-render with the day
+shown, the bot pushes and replies with the commit. The issue closes once the
+vault question, if any, is answered too.
+
+### `technical` [note]
+
+The feed changed, not the city. The day stays hidden.
+
+A technical verdict is only finished with a config rule that stops the same
+flag coming back. Next pass: headless Claude (up to four issues a pass)
+writes that rule, files the verdict and says what it changed. Add a line
+`rule: ...` to tell it what you have in mind.
+
+Claude may also file `technical` on its own when a day is plainly technical.
+
+### `bug` [note]
+
+The data is not true of the world. It stays hidden, and the vault is told
+(`artifact`). Next pass: Claude files it and repairs the store if needed,
+the same way as `technical`.
+
+### `hold` [note]
+
+Keep the issue open. Say what is missing, or what is real. Nothing is filed.
+Next pass: the bot acknowledges and labels the issue `on-hold`.
+
+### `vault: real|schema|artifact` [note]
+
+The answer to the vault's question. Under a verdict, put it on the second
+line: `vault: schema ...`. As a comment of its own, start with the word
+itself, without `vault:` (`schema: fields came and went`). `real` is
+**owner only**. Next pass: filed in the vault.
+
+### `rule: ...`
+
+A line under `technical` or `bug`: the config change you want. Claude makes
+it real.
+
+### `standing business|technical [until YYYY-MM-DD]`
+
+A ruling that lasts. It does two things:
+
+1. **Files this day** with that verdict, as a normal verdict would.
+   `standing technical` still goes to Claude for the rule.
+2. **Records a standing ruling** for future flags of **the same city**, with
+   **the same signature and field set** (for example `mass-modified
+   [location]`). Until the date, such a flag is filed with this verdict by the
+   pass, without asking you.
+
+The date is optional. The default is **90 days** from today, and it can be at
+most **180 days** ahead.
+
+Narrow it with optional lines `where FIELD=VALUE` (zero or more), then a note:
+
+```
+standing technical until 2027-03-01
+where FIELD=VALUE
+roll numbers re-issued every month; not a reader's change
+```
+
+(`FIELD` and `VALUE` stand for a real field of that city and its value.)
+
+Some days look the same but are not routine. Those days fall back to normal
+triage and are not filed by the ruling:
+
+- the vault flagged the same day and its question is still open;
+- less than 95% of the flagged rows match a `where` line;
+- for a `location` flag: the points all moved the same way (a uniform shift,
+  seen in the resultant of the move vectors), or they moved back and forth
+  (oscillation). Either one means something other than routine point edits.
+
+Use it for a city that flags the same way every week or month, once you have
+seen a few of them and they were all the same.
+
+### `go` [note]
+
+Approves what Claude last proposed on the issue: a re-key, a re-point, a row
+filter, a floor, an address-vault fix. **It files nothing.**
+
+Next pass: the issue is labelled `go`. The bot replies once, quoting what
+was approved, and names the next monthly discussion: **the last Sunday of the
+month, at 18:30**. The work is done in an interactive session, at the latest
+then. Headless Claude never acts on `go`.
+
+Works the same on source-alert issues, for example to approve a re-point
+that a discovery recommended.
+
+### `discover` [note] (source-alert issues)
+
+Source alerts are issues about a source that has stopped working ("source
+down") or has not changed in months ("source stale").
+
+`discover` asks for a search. Next pass: headless Claude looks for where
+that city's data went and posts its report on the issue (label
+`discovered`). At most two per pass; the rest wait for the next one.
+
+On a source alert, `hold` just acknowledges (label `on-hold`), and `go`
+approves what the report recommends.
+
+### A bare word
+
+A word on its own (`technical`, nothing else) **agrees with Claude's
+reading**. It files that verdict with Claude's reasoning as the note.
+
+It is refused if the word differs from Claude's reading, or if Claude has
+not posted a reading yet. Then give your own note.
+
+## A verdict covers the whole city-day
+
+One verdict lands on every held event of that city on that day. It cannot
+be split. What each held event covers:
+
+- **mass-added** holds *all* of the day's added addresses, not just the
+  uniform ones.
+- **mass-removed** holds *all* of the day's removals.
+- **mass-modified [fields]** holds every row whose changed fields are exactly
+  that set. For `[location]`, that is every row that only moved.
+
+So `business` publishes everything those events hold, and `technical` or
+`bug` hides all of it.
+
+## Mixed days
+
+Sometimes real changes ride along with noise on the same day. `technical`
+would hide the real ones. `business` would publish the noise.
+
+**Answer `hold`, and say what is real.** The lasting fix is not a split
+verdict. It is a config change or a re-key that stops the noise from
+happening. Claude proposes it on the issue; reply `go` to approve it. Once
+the noise is gone, the real rows publish without a flag.
+
+**Example: haliburton 2026-11-14.** About 1,750 adds and 1,750 removals.
+Haliburton's identity key is number + street + township + coordinates, so
+any respelling or parcel-centroid edit retires one row and adds another:
+
+- 925 were the same address with the apostrophe dropped from the street
+  (Trapper's Trail Rd to Trappers Trail Rd);
+- 417 + 249 were parcel centroids that moved a few metres;
+- about 150 were real: 82 parcels gained a civic address, 62 changed
+  address, and a few came and went.
+
+The proposal: re-key haliburton on the roll number (ARN) with a full-history
+replay. Then the apostrophes become one-time street modifications, the
+centroid moves become location modifications a floor can absorb, and the
+~150 real changes would publish unflagged. (It is licence-blocked, which
+does not change how the day is read.) The answer to give: a `hold` comment,
+then a separate `go` comment to approve the re-key.
