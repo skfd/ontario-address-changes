@@ -331,10 +331,14 @@ def _with_note(text, note):
     return text + (f"\n\n{_NOTE_LINE}{note}" if note else "")
 
 
-def ack():
+def ack(force=False):
     """Answer every pending discover / hold / go. A discover is labelled before
     it is replied to: if the reply fails, the next pass sees the comment again;
-    the other way round the request would be consumed and lost."""
+    the other way round the request would be consumed and lost. Quiet hours as
+    for ``sync``: the 07:00 pass answers what came in overnight."""
+    if not force and datetime.now().hour in QUIET_HOURS:
+        print("quiet hours: no alert answers before 07:00")
+        return 0
     items = inbox()
     if not items:
         print("alert inbox empty")
@@ -437,7 +441,8 @@ def main(argv=None):
     s.add_argument("--force", action="store_true", help="ignore quiet hours")
     s = sub.add_parser("inbox", help="owner discover/hold/go comments not yet answered")
     s.add_argument("--json", action="store_true")
-    sub.add_parser("ack", help="answer them: label, and one reply each")
+    s = sub.add_parser("ack", help="answer them: label, and one reply each")
+    s.add_argument("--force", action="store_true", help="ignore quiet hours")
     s = sub.add_parser("discover-queue", help="issues with a discovery queued")
     s.add_argument("--json", action="store_true")
     s.add_argument("--limit", type=int, default=0, help="at most this many (0: all)")
@@ -461,7 +466,7 @@ def main(argv=None):
             print(f"  #{it['number']} {it['slug']} ({it['kind']})  {what}  {it.get('note', '')[:80]}")
         return
     if args.cmd == "ack":
-        sys.exit(ack())
+        sys.exit(ack(force=args.force))
     if args.cmd == "post-discovery":
         if not (args.report or args.failed):
             p.error("post-discovery needs a report file or --failed REASON")

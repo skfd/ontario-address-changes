@@ -49,6 +49,7 @@ def test_quiet_hours_touch_nothing(monkeypatch, capsys):
 # ---- the owner's answers: discover / hold / go ----
 
 import json  # noqa: E402
+import re  # noqa: E402
 from datetime import date, datetime  # noqa: E402
 
 import pytest  # noqa: E402
@@ -160,7 +161,7 @@ def _three_pending(monkeypatch, queued=()):
 
 def test_ack_answers_each_word_with_its_label_and_reply(monkeypatch):
     gh = _three_pending(monkeypatch)
-    assert sa.ack() == 0
+    assert sa.ack(force=True) == 0
     assert gh.labels == [(10, ["discovering"], []),
                          (11, ["go"], ["on-hold"]),
                          (12, ["on-hold"], ["discovering", "go"])]
@@ -176,7 +177,7 @@ def test_ack_answers_each_word_with_its_label_and_reply(monkeypatch):
 
 def test_a_discover_past_the_per_pass_cap_says_so(monkeypatch):
     gh = _three_pending(monkeypatch, queued=(20, 21))
-    sa.ack()
+    sa.ack(force=True)
     assert "queued for a coming pass" in dict(gh.posted)[10]
 
 
@@ -189,14 +190,14 @@ def test_a_discover_is_labelled_before_it_is_answered(monkeypatch):
         raise RuntimeError("gh down")
 
     monkeypatch.setattr(fi, "comment", boom)
-    assert sa.ack() == 1
+    assert sa.ack(force=True) == 1
     assert gh.labels[0] == (10, ["discovering"], [])
 
 
 def test_ack_with_nothing_pending_writes_nothing(monkeypatch, capsys):
     gh = FakeGitHub(monkeypatch, [_issue(84, "stale", "sarnia")], {})
     monkeypatch.setattr(sa, "ensure_labels", lambda: (_ for _ in ()).throw(AssertionError))
-    assert sa.ack() == 0
+    assert sa.ack(force=True) == 0
     assert gh.posted == [] and gh.labels == []
 
 
@@ -275,3 +276,24 @@ def test_the_monthly_discussion_is_the_last_sunday_at_1830(now, expect):
     got = sa._own_next_discussion(now)
     assert got.date() == expect and (got.hour, got.minute) == (18, 30)
     assert got.weekday() == 6
+
+
+def test_the_live_date_helper_is_callable_with_no_arguments():
+    # ack calls next_discussion() bare. The other tests patch it; this one does
+    # not, so a flag_issues.next_discussion_date that wants an argument (or
+    # returns something odd) fails here rather than on every `go` in production.
+    text = sa._when(sa.next_discussion())
+    assert re.search(r"\d{4}-\d{2}-\d{2}", text) and "18:30" in text
+
+
+def test_quiet_hours_answer_nothing(monkeypatch, capsys):
+    class _Night:
+        @staticmethod
+        def now():
+            return datetime(2026, 12, 4, 3, 0)
+
+    gh = _three_pending(monkeypatch)
+    monkeypatch.setattr(sa, "datetime", _Night)
+    assert sa.ack() == 0
+    assert gh.posted == [] and gh.labels == []
+    assert "quiet hours" in capsys.readouterr().out

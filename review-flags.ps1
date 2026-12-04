@@ -52,6 +52,7 @@ function Invoke-WithTimeout([string]$exe, [string[]]$argList, [string]$inFile, [
         ArgumentList           = $argList
         RedirectStandardOutput = "$outBase.out.txt"
         RedirectStandardError  = "$outBase.err.txt"
+        WorkingDirectory       = (Get-Location).Path  # the brief is named by relative path
         NoNewWindow            = $true
         PassThru               = $true
     }
@@ -197,8 +198,9 @@ if ($LASTEXITCODE -ne 0) { Log "FAILED publish exit=$LASTEXITCODE"; Finish 'publ
 # and none starts with less than 5 left of a 45-minute budget (one took 5-9
 # minutes interactively). The deferred ones stay queued for the next pass. A
 # run that ends without a report says so on the issue and is unqueued, so a
-# city that always times out does not eat every pass. Never fatal.
-if (-not $NoClaude) {
+# city that always times out does not eat every pass. Never fatal. Nothing
+# before 07:00 (a catch-up pass at night must not ping), as for the alerts.
+if (-not $NoClaude -and (Get-Date).Hour -ge 7) {
     $queue = @()
     try {
         $queueJson = python tools\source_alerts.py discover-queue --json --limit 2 | Out-String

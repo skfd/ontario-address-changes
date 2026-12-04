@@ -63,15 +63,17 @@ def test_the_timeout_helper_kills_a_run_that_overstays(tmp_path):
 
 @needs_ps
 @pytest.mark.skipif(os.name != "nt", reason="cmd.exe is Windows")
-def test_the_timeout_helper_returns_the_exit_code_and_feeds_stdin(tmp_path):
+def test_the_timeout_helper_returns_the_exit_code_feeds_stdin_and_keeps_the_cwd(tmp_path):
     stdin = tmp_path / "in.txt"
     stdin.write_text("hello\n", encoding="ascii")
     base = str(tmp_path / "run")
     out = _pwsh(_block("Invoke-WithTimeout")
-                + f"\nInvoke-WithTimeout 'cmd.exe' @('/c', 'findstr hello & exit 3') "
+                + f"\nInvoke-WithTimeout 'cmd.exe' @('/c', 'findstr hello & cd & exit 3') "
                 f"'{stdin}' '{base}' 30")
     assert out == "3"
-    assert "hello" in open(base + ".out.txt", encoding="ascii", errors="replace").read()
+    got = open(base + ".out.txt", encoding="ascii", errors="replace").read()
+    assert "hello" in got
+    assert os.getcwd().lower() in got.lower()  # runs where the script stands
 
 
 def test_alert_answers_are_acked_right_after_sync_and_discoveries_run_after_publish():
