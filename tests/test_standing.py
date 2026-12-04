@@ -44,6 +44,8 @@ def test_until_is_optional_and_the_first_line_can_carry_the_note():
     v = standing.parse("**Standing** Technical -- ARN recode again")
     assert v["verdict"] == "technical" and v["standing"]["until"] is None
     assert v["note"] == "ARN recode again" and v["standing"]["where"] == []
+    v = standing.parse("standing business until 2027-01-31: Orillia again")
+    assert v["standing"]["until"] == "2027-01-31" and v["note"] == "Orillia again"
 
 
 def test_vault_and_rule_lines_are_picked_out_too():
@@ -151,7 +153,7 @@ def _ruling(id_=1, fields=("location",), sig="mass-modified", verdict="business"
 def test_cover_needs_same_city_signature_and_fieldset_on_or_after_the_origin_day():
     r = _ruling()
     day = dict(LOC, date="2026-12-05")
-    assert standing.cover([day], [r], "simcoe", "2026-12-05") == [(day, r)]
+    assert standing.cover([day], [r], "simcoe", "2026-12-05") == [(day, [r])]
     assert standing.cover([day], [r], "york", "2026-12-05") is None
     assert standing.cover([dict(day, fields=["location", "MUNI"])], [r], "simcoe", "2026-12-05") is None
     assert standing.cover([dict(day, signature="mass-added", fields=[])], [r], "simcoe",
@@ -168,12 +170,12 @@ def test_a_day_is_covered_only_when_every_entry_is():
     assert standing.cover([LOC, ADD], [r], "simcoe", "2026-12-05") is None
     both = standing.cover([LOC, ADD], [r, _ruling(2, fields=(), sig="mass-added")],
                           "simcoe", "2026-12-05")
-    assert [x[1]["id"] for x in both] == [1, 2]
+    assert [[r["id"] for r in x[1]] for x in both] == [[1], [2]]
 
 
-def test_the_newest_matching_ruling_wins():
+def test_every_matching_ruling_is_a_candidate_newest_first():
     old, new = _ruling(1), _ruling(5)
-    assert standing.cover([LOC], [new, old], "simcoe", "2026-12-05")[0][1]["id"] == 5
+    assert [r["id"] for r in standing.cover([LOC], [old, new], "simcoe", "2026-12-05")[0][1]] == [5, 1]
 
 
 # ---- the checks ----
@@ -510,8 +512,9 @@ def _pass_world(monkeypatch, world, checks, labels=("flag", "needs-triage"), cmt
     monkeypatch.setattr(fi, "vault_changes", lambda days=400: {} if vault is None else vault)
     monkeypatch.setattr(fi, "_dataset", lambda slug: object())
     measured = []
-    monkeypatch.setattr(standing, "measure",
-                        lambda *a, **k: measured.append(a) or [dict(c) for c in checks])
+    monkeypatch.setattr(standing, "choose", lambda ds, slug, date, cands, ledger, vrow: (
+        measured.append(cands) or ([(e, rs[0]) for e, rs in cands], [dict(c) for c in checks],
+                                   all(c["ok"] for c in checks))))
     return measured
 
 
@@ -562,12 +565,56 @@ def test_the_pass_leaves_alone_what_is_not_its_to_file(monkeypatch, world, how):
     assert not world.filed and not world.comments
 
 
+def _two_rulings(monkeypatch, world, tmp_path, newer_where, older_where="MUNI=ORILLIA", **store):
+    """S-1 (older) and S-2 (newer) on the same city, signature and field set,
+    with different `where` lines -- york's Markham and Vaughan -- and a real
+    store under the pass."""
+    world.cmts[104] = [
+        _c("\n".join(["standing business", f"where {older_where}", "Orillia"]),
+           "2026-12-04T15:00:00Z", cid="IC_1"),
+        _c("\n".join(["standing business", f"where {newer_where}", "Tay"]),
+           "2026-12-04T16:00:00Z", cid="IC_2")]
+    _record(world.path, cid="IC_1", where=(older_where,))
+    _record(world.path, cid="IC_2", where=(newer_where,))
+    world.cmts[110] = []
+    ds = _store(tmp_path, **store)
+    monkeypatch.setattr(fi, "list_issues", lambda state="all": [{
+        "number": 110, "url": "u", "slug": "simcoe", "date": "2026-12-06",
+        "labels": {"flag", "needs-triage"}, "state": "OPEN"}])
+    monkeypatch.setattr(fi, "open_ledger_days", lambda: {("simcoe", "2026-12-06"): [DAY]})
+    monkeypatch.setattr(fi.flags, "load_ledger", lambda path=None: list(HIST))
+    monkeypatch.setattr(fi, "vault_changes", lambda days=400: {})
+    monkeypatch.setattr(fi, "_dataset", lambda slug: ds)
+    return ds
+
+
+def test_an_older_ruling_files_a_day_the_newer_one_does_not_fit(monkeypatch, world, tmp_path):
+    ds = _two_rulings(monkeypatch, world, tmp_path, newer_where="MUNI=TAY")
+    cands = standing.cover([DAY], standing.load(), "simcoe", "2026-12-06")
+    pairs, checks, ok = standing.choose(ds, "simcoe", "2026-12-06", cands, HIST, None)
+    assert ok and pairs[0][1]["id"] == 1
+    fi.cmd_standing(None)
+    (args, kw), = world.filed
+    assert args[2] == "business" and args[3].startswith("Standing ruling S-1 ")
+    assert "Filed by the operator's standing ruling S-1 (https://u/IC_1)" in world.comments[0][1]
+
+
+def test_when_no_ruling_fits_the_reply_names_each_attempt(monkeypatch, world, tmp_path):
+    _two_rulings(monkeypatch, world, tmp_path, newer_where="MUNI=TAY", older_where="MUNI=RAMA")
+    fi.cmd_standing(None)
+    assert not world.filed
+    (n, said), = world.comments
+    assert "Standing rulings S-1, S-2 cover this day" in said
+    assert "**failed** S-2: where MUNI=TAY: 0.0% of rows" in said
+    assert "**failed** S-1: where MUNI=RAMA: 0.0% of rows" in said
+
+
 def test_the_pass_skips_quietly_when_the_store_cannot_answer(monkeypatch, world):
     _pass_world(monkeypatch, world, PASS)
 
     def boom(*a, **k):
         raise standing.Unmeasurable("no store")
-    monkeypatch.setattr(standing, "measure", boom)
+    monkeypatch.setattr(standing, "choose", boom)
     fi.cmd_standing(None)
     assert not world.filed and not world.comments
 

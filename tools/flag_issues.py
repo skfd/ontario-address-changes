@@ -900,13 +900,10 @@ def cmd_standing(args):
             continue
         if any(l.startswith("verdict:") for l in iss["labels"]):
             continue  # filed already, waiting for publish
-        pairs = standing.cover(ledger_days[key], rulings, *key)
-        if not pairs:
+        cands = standing.cover(ledger_days[key], rulings, *key)
+        if not cands:
             continue
-        if len({r["verdict"] for _, r in pairs}) > 1:
-            print(f"  #{n} {key[0]} {key[1]}: rulings disagree on the verdict; left for triage")
-            continue
-        if any(int(r["from_issue"]) == n for _, r in pairs):
+        if any(int(r["from_issue"]) == n for _, rs in cands for r in rs):
             continue  # the ruling's own day, filed from the comment itself
         cmts = comments(n)
         if pending_operator_comment(cmts) or unread_operator_comment(cmts):
@@ -922,15 +919,19 @@ def cmd_standing(args):
         try:
             if ds is None:
                 raise standing.Unmeasurable(f"no dataset {key[0]}")
-            checks = standing.measure(ds, key[0], key[1], pairs, ledger, vault.get(key))
+            pairs, checks, ok = standing.choose(ds, key[0], key[1], cands, ledger,
+                                                vault.get(key))
         except standing.Unmeasurable as e:
             print(f"  #{n} {key[0]} {key[1]}: cannot measure now ({e}); next pass")
             continue
-        if not all(c["ok"] for c in checks):
-            comment(n, standing.failure_reply(pairs, checks))
+        if not ok:
+            comment(n, standing.failure_reply(cands, checks))
             failed += 1
             print(f"  #{n} {key[0]} {key[1]}: failed "
                   + ", ".join(c["check"] for c in checks if not c["ok"]) + "; replied")
+            continue
+        if len({r["verdict"] for _, r in pairs}) > 1:
+            print(f"  #{n} {key[0]} {key[1]}: rulings disagree on the verdict; left for triage")
             continue
         verdict = pairs[0][1]["verdict"]
         rule = ""

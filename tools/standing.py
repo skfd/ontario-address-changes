@@ -119,7 +119,7 @@ def parse(body):
                          "recorded. " + USAGE}
     verdict, until, rest = t.group(1).lower(), t.group(2), t.group(3).strip()
     if until is not None:
-        until = until.strip("*_`~.,;")
+        until = until.strip("*_`~.,;:")
         try:
             until = date_t.fromisoformat(until).isoformat()
         except ValueError:
@@ -282,15 +282,18 @@ def matches(r, slug, date, entry):
 
 
 def cover(entries, rulings, slug, date):
-    """(entry, ruling) for every entry, the newest matching ruling each, or None
-    when any entry has none: a verdict files the whole day, so a ruling for the
-    location sweep must not carry a mass-added riding on the same day."""
+    """(entry, [matching rulings, newest first]) for every entry, or None when
+    any entry has none: a verdict files the whole day, so a ruling for the
+    location sweep must not carry a mass-added riding on the same day. Several
+    rulings can match one entry (york: one for Markham, one for Vaughan, each
+    with its own ``where``); ``choose`` tries each."""
     out = []
     for e in entries:
-        hits = [r for r in rulings if matches(r, slug, date, e)]
+        hits = sorted((r for r in rulings if matches(r, slug, date, e)),
+                      key=lambda r: -int(r["id"]))
         if not hits:
             return None
-        out.append((e, max(hits, key=lambda r: int(r["id"]))))
+        out.append((e, hits))
     return out or None
 
 
@@ -504,34 +507,67 @@ def location_moves_before(ds, keys, snaps, i, window=OSCILLATION_WINDOW):
     return moved
 
 
-def measure(ds, slug, date, pairs, ledger, vault_row):
-    """Every check for a day, as a list of check dicts. ``pairs`` is the
-    (entry, ruling) list from ``cover`` -- or, for a read-only calibration run,
-    synthetic entries with a ruling dict holding just ``where``. Raises
-    Unmeasurable when the store cannot answer."""
+def _load_day(ds, date):
     old, new, snaps, i = day_pair(ds, date)
-    d = diff.compute_diff(ds, old["id"], new["id"])
+    return diff.compute_diff(ds, old["id"], new["id"]), snaps, i
+
+
+def _entry_checks(ds, day, slug, date, entry, ruling, ledger):
+    d, snaps, i = day
+    rows = rows_for(d, entry)
+    if not rows:
+        raise Unmeasurable(f"{entry['signature']} {entry.get('fields', [])}: no such "
+                           "rows in the day's diff now")
+    tag = f"{entry['signature']}" + (f" [{', '.join(entry['fields'])}]"
+                                     if entry.get("fields") else "")
+    checks = [check_where(rows, w) for w in ruling.get("where", [])]
+    if ruling.get("verdict", "business") == "business" and "location" in entry.get("fields", []):
+        # A business ruling is about real moves; a uniform or repeating one is
+        # the feed's doing whatever the ruling said. (A technical ruling says
+        # the feed did it, so these two would only argue with it.)
+        checks.append(check_uniform(rows))
+        moved = location_moves_before(ds, [m["identity_key"] for m in rows], snaps, i)
+        checks.append(check_oscillation([m["identity_key"] for m in rows], moved))
+    checks.append(check_size(len(rows), business_history(ledger, slug, entry, date)))
+    for c in checks:
+        c["entry"] = tag
+        c["rows"] = len(rows)
+        if "id" in ruling:
+            c["ruling"] = label(ruling)
+    return checks
+
+
+def measure(ds, slug, date, pairs, ledger, vault_row):
+    """Every check for a day, as a list of check dicts. ``pairs`` is a list of
+    (entry, ruling) -- for a read-only calibration run, the ruling can be a
+    dict holding just ``where``. Raises Unmeasurable when the store cannot
+    answer."""
+    day = _load_day(ds, date)
     out = [check_vault(vault_row)]
     for entry, ruling in pairs:
-        rows = rows_for(d, entry)
-        if not rows:
-            raise Unmeasurable(f"{entry['signature']} {entry.get('fields', [])}: no such "
-                               "rows in the day's diff now")
-        tag = f"{entry['signature']}" + (f" [{', '.join(entry['fields'])}]"
-                                         if entry.get("fields") else "")
-        checks = [check_where(rows, w) for w in ruling.get("where", [])]
-        if ruling.get("verdict", "business") == "business" and "location" in entry.get("fields", []):
-            # A business ruling is about real moves; a uniform or repeating one
-            # is the feed's doing whatever the ruling said.
-            checks.append(check_uniform(rows))
-            moved = location_moves_before(ds, [m["identity_key"] for m in rows], snaps, i)
-            checks.append(check_oscillation([m["identity_key"] for m in rows], moved))
-        checks.append(check_size(len(rows), business_history(ledger, slug, entry, date)))
-        for c in checks:
-            c["entry"] = tag
-            c["rows"] = len(rows)
-        out += checks
+        out += _entry_checks(ds, day, slug, date, entry, ruling, ledger)
     return out
+
+
+def choose(ds, slug, date, cands, ledger, vault_row):
+    """Pick, for each entry, the newest of its rulings whose checks all pass.
+    ``cands`` is ``cover``'s output. Returns (pairs, checks, ok): the chosen
+    (entry, ruling) pairs and their checks when every entry found one; else
+    ok is False and checks hold every ruling's attempt, for the reply."""
+    day = _load_day(ds, date)
+    vault = check_vault(vault_row)
+    pairs, checks, ok = [], [vault], vault["ok"]
+    for entry, rulings in cands:
+        tried = [(r, _entry_checks(ds, day, slug, date, entry, r, ledger)) for r in rulings]
+        good = next(((r, cs) for r, cs in tried if all(c["ok"] for c in cs)), None)
+        if good:
+            pairs.append((entry, good[0]))
+            checks += good[1]
+        else:
+            ok = False
+            pairs.append((entry, rulings[0]))
+            checks += [c for _, cs in tried for c in cs]
+    return pairs, checks, ok
 
 
 def filing_note(pairs, checks):
@@ -548,18 +584,25 @@ def filing_note(pairs, checks):
     return " ".join(parts) + f" Checks passed on this day: {measured}."
 
 
-def failure_reply(pairs, checks):
-    names = ", ".join(label(r) for r in {r["id"]: r for _, r in pairs}.values())
+def failure_reply(cands, checks):
+    """The one reply to a covered day that no ruling could file. ``cands`` is
+    ``cover``'s output: every ruling that was tried is named."""
+    rs = {r["id"]: r for _, rulings in cands for r in rulings}
+    names = ", ".join(label(r) for r in sorted(rs.values(), key=lambda r: int(r["id"])))
+    many = len(rs) > 1
     bad = [c for c in checks if not c["ok"]]
     good = [c for c in checks if c["ok"]]
+
+    def who(c):
+        return f"{c['ruling']}: " if many and c.get("ruling") else ""
     lines = [CHECK_MARK,
-             f"Standing ruling {names} covers this day, but it failed "
-             f"{'a safety check' if len(bad) == 1 else f'{len(bad)} safety checks'}, so "
-             "nothing was filed and the day is left for normal triage:", ""]
-    lines += [f"- **failed** {c['text']}" for c in bad]
-    lines += [f"- passed {c['text']}" for c in good]
-    lines += ["", "Answer it as usual. The ruling stays in force for other days; this issue "
-                  "will not be retried under it."]
+             f"Standing ruling{'s' if many else ''} {names} cover{'' if many else 's'} this "
+             f"day, but it failed {'a safety check' if len(bad) == 1 else f'{len(bad)} safety checks'}"
+             ", so nothing was filed and the day is left for normal triage:", ""]
+    lines += [f"- **failed** {who(c)}{c['text']}" for c in bad]
+    lines += [f"- passed {who(c)}{c['text']}" for c in good]
+    lines += ["", f"Answer it as usual. The ruling{'s stay' if many else ' stays'} in force for "
+                  "other days; this issue will not be retried."]
     return "\n".join(lines)
 
 
