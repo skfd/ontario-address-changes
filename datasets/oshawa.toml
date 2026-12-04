@@ -15,6 +15,13 @@ osm_compatible = "unknown-review"
 # Agreement ... for reference use only" is unverified. Tracked, not published until a licence is read.
 publish_reports = false
 
+# PARCELID is the parcel join key; a plan of subdivision re-registering rewrites it in
+# blocks (2026-11-14: 126 rows left PCL042887 for ~90 new lot ids) and re-snaps the points
+# 0.8-1.6 m, one step of the 5-decimal grid. No address changed. Ruled technical by the
+# owner 2026-12-04 (flag 2026-11-14), same shape as york PARID.
+ignore_fields = ["PARCELID"]
+location_min_move_m = 2
+
 [identity]
 # ADDRESSID: 100% populated, unique, gappy to 67,780: a real key.
 key_field = "ADDRESSID"

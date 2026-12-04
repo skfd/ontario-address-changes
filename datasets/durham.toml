@@ -14,7 +14,11 @@ osm_compatible = "yellow-review"
 # Canada Post postal codes backfilled in area batches (957 null->code rows on
 # 2026-08-18 alone, L1M/L1E/L1X blocks); enrichment rollout by the region, not
 # an address change, and more batches are expected as it sweeps the map.
-ignore_fields = ["POSTAL_CODE"]
+# MXCREATIONSTATE: undocumented Maximo workflow marker (253k rows 2, a few hundred 1).
+# Flips 2->1 in street batches and back within days (07-07, 09-14, 11-06: 285 Pickering
+# rows); not an address change. Ruled technical by the owner 2026-12-04 (flag 2026-11-06),
+# and dropped from [classes] status, its only member.
+ignore_fields = ["POSTAL_CODE", "MXCREATIONSTATE"]
 
 [identity]
 key_field = "MXADDRESSCODE"       # Maximo asset id, 100% populated, one per unit (untrusted OBJECTID is sequential)
@@ -37,5 +41,4 @@ unit   = "UNIT_NUM"              # real suite value (e.g. "2-61"); UNIT is just 
 # (place renames / status changes / boundary reassignments) instead of the
 # generic Updated Addresses table.
 [classes]
-status = ["MXCREATIONSTATE"]
 boundary = ["MUNICIPALITY", "TOWN"]

@@ -1745,7 +1745,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "24,261 rows changed the same field set [location] (97% of the day's 25,109 modifications)"
 detected = "2026-11-01"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-04"
+rule = "none: one-off suppression of this day; no diff option exists for unit-geometry restyles, and a location_min_move_m floor above 183 m would hide real moves"
+note = "Unit de-stacking: 24,983 of 25,011 moved rows are units fanned out from 534 shared building points onto 4,360 points (median 18.6 m, max 183 m); no number, street or unit changed. One-off restyle, owner agreed 2026-12-04."
 
 [[flag]]
 slug = "simcoe"
@@ -1806,7 +1810,11 @@ signature = "mass-modified"
 fields = ["MXCREATIONSTATE", "ROAD_TYPE", "TYPE_SHORT"]
 scope = "205 rows changed the same field set [MXCREATIONSTATE, ROAD_TYPE, TYPE_SHORT] (72% of the day's 285 modifications)"
 detected = "2026-11-06"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-04"
+rule = "datasets/durham.toml: ignore_fields += MXCREATIONSTATE, removed from [classes] status; backfill_props_hash --reapply-ignore --city durham (254,228 rows)"
+note = "Back-office record edit: 285 Pickering rows flipped MXCREATIONSTATE 2->1 (205 also had ROAD_TYPE/TYPE_SHORT filled from null); number, street, unit, location unchanged, all keys present since baseline. MXCREATIONSTATE is an undocumented workflow marker that has flipped back within days before."
 
 [[flag]]
 slug = "simcoe"
@@ -1841,7 +1849,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "1,742 rows changed the same field set [location] (95% of the day's 1,838 modifications)"
 detected = "2026-11-07"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-04"
+rule = ""
+note = "Kawartha Lakes point re-placement, coordinates only, spread in every direction, mostly in Lindsay, Fenelon Falls and Bobcaygeon. Same shape as the Orillia and Markham corrections. The vault's churn is the same real day."
 
 [[flag]]
 slug = "simcoe"
@@ -1972,7 +1984,11 @@ signature = "mass-modified"
 fields = ["PARCELID", "location"]
 scope = "116 rows changed the same field set [PARCELID, location] (89% of the day's 131 modifications)"
 detected = "2026-11-14"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-04"
+rule = "datasets/oshawa.toml: ignore_fields += PARCELID, location_min_move_m = 2; backfill_props_hash --reapply-ignore --city oshawa (64,384 rows)"
+note = "Parcel re-registration: 126 rows left parent PCL042887 for ~90 new lot ids (Laurelview, Daphne, Fern), 129 PARCELID changes in all, with 0.8-1.6 m re-snaps; no number, street or unit changed. Same shape as york PARID."
 
 [[flag]]
 slug = "york"
@@ -2035,7 +2051,11 @@ fields = ["PROP_CODE_DESC"]
 scope = "574 rows changed the same field set [PROP_CODE_DESC] (85% of the day's 675 modifications)"
 detail = "top: 'Industrial' -> 'Commercial Condo' (146), 'Condo Apartment' -> 'High Rise MultiResidential Apt' (144), 'Low Rise MultiResidential Apt' -> 'Commercial Condo' (68)"
 detected = "2026-11-22"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-04"
+rule = "datasets/brampton.toml: ignore_fields += PROP_CODE_DESC; backfill_props_hash --reapply-ignore --city brampton (256,037 rows)"
+note = "Assessment reassessment batch: 574 rows changed only PROP_CODE_DESC (20 transitions, both ways, 54 buildings); number, street, unit, location untouched. Property-class bookkeeping, like the plan/permit fields brampton already ignores."
 
 [[flag]]
 slug = "norfolk"
@@ -2259,6 +2279,25 @@ date = "2026-12-04"
 signature = "mass-modified"
 fields = ["location"]
 scope = "4,525 rows changed the same field set [location] (100% of the day's 4,525 modifications)"
+detected = "2026-12-04"
+status = "open"
+
+[[flag]]
+slug = "brampton"
+date = "2026-11-22"
+signature = "mass-modified"
+fields = ["HERITAGE"]
+scope = "94 rows changed the same field set [HERITAGE] (93% of the day's 101 modifications)"
+detail = "top: 'POTENTIAL HERITAGE VALUE' -> None (43), 'LISTED' -> None (39), 'POTENTIAL HERITAGE VALUE' -> 'LISTED' (12)"
+detected = "2026-12-04"
+status = "open"
+
+[[flag]]
+slug = "durham"
+date = "2026-11-06"
+signature = "mass-modified"
+fields = ["ROAD_TYPE", "TYPE_SHORT"]
+scope = "205 rows changed the same field set [ROAD_TYPE, TYPE_SHORT] (100% of the day's 205 modifications)"
 detected = "2026-12-04"
 status = "open"
 
