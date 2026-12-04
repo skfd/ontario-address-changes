@@ -122,3 +122,31 @@ if ($backupDests) {
 } else {
     Write-Host "Skipped $backupTask`: no backup destination configured yet (see backup-offsite.ps1 header)."
 }
+
+# The monthly discussion: an interactive session opened on the last Sunday of
+# the month at 18:30 (owner's evening window), already working on
+# .claude\monthly-discussion.md - file answers, work `go` approvals, reply on
+# the open issues, write discussions\<yyyy-mm>.md - then waiting for the owner,
+# reachable from the phone. A daily trigger, because Task Scheduler's "last
+# Sunday" monthly trigger has no cmdlet; the script exits at once on other
+# days and opens at most one session a month.
+$discussTask = "kk-ontario-discussion"
+$discussAt   = '18:30'
+$discussLog  = "$projectDir\logs\discussion.log"
+
+$discussAction = New-ScheduledTaskAction `
+    -Execute "powershell.exe" `
+    -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$projectDir\monthly-discussion.ps1`""
+
+$discussTrigger = New-ScheduledTaskTrigger -Daily -At $discussAt
+$discussTrigger.StartBoundary = (Get-Date $discussAt).ToString('yyyy-MM-ddTHH:mm:ss')
+
+# Short limit: the script only launches the session (SessionCli returns once it
+# registers); the session itself runs in its own terminal, outside the task.
+$discussSettings = New-ScheduledTaskSettingsSet `
+    -ExecutionTimeLimit (New-TimeSpan -Minutes 10) `
+    -StartWhenAvailable
+
+Register-ScheduledTask -TaskName $discussTask -Action $discussAction -Trigger $discussTrigger -Settings $discussSettings -Force | Out-Null
+
+Write-Host ("Registered {0}: daily {1} via monthly-discussion.ps1 (acts on the last Sunday), log: {2}" -f $discussTask, $discussAt, $discussLog)
