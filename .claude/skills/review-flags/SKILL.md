@@ -64,6 +64,20 @@ the same flag recurring is an unfinished review.
    - `business` → no rule (`rule = ""`); a one-off publish needs none. If the
      vault flagged the same day, file its verdict as `real` so the two
      ledgers agree.
+     **Exception, a lasting class rule:** when the owner rules `business` on a
+     `mass-modified` day whose field set is one non-identity field `F`
+     (optionally plus `full`) — a hamlet, community or ward sweep — add `F` to
+     the city's `[classes]` boundary entry in `datasets/<slug>.toml`
+     (`boundary = [..., "F"]`, creating the entry if there is none; a comment
+     with the field's sampled values and the verdict date, per `city-tune`).
+     Later sweeps of `F` alone are then class-exempt (`_class_exempt` in
+     `src/flags.py`) and publish as Boundary Changes. A `[F, full]` sweep still
+     flags (the subset rule), and that is fine: the full address changed too.
+     Check `registry.load('<slug>')` still loads and name the edit in `rule`.
+     Do this in an interactive or monthly session, or headless right after
+     filing the owner's verdict. It only follows an owner `business`; it is
+     never an automatic path, and the auto pass never files these days.
+     Example: oxford `Community`, after the owner's 2026-11-11 verdict.
 
    If any rule edited `ignore_fields` or `keep_fields`, finish the job in the
    store before that city's next import — back the DB up, then
@@ -179,12 +193,13 @@ is staged with flags.toml).
 ### Automatic business (owner's decision, 2026-12-04)
 
 `flag_issues.py auto [--dry-run]` runs after `standing`, before you. It
-files `business` itself on four classes of day (`tools/auto_business.py`,
+files `business` itself on three classes of day (`tools/auto_business.py`,
 thresholds at its top): **point corrections** (`mass-modified [location]`),
-**units listed** and **subdivision adds** (`mass-added`), **area
-reassignment** (`mass-modified [F]` or `[F, full]`, F not an id). Every open
-entry of the day must fall in one class and pass all its checks; a mixed day,
-a `mass-removed`, or any failed check is not filed. It skips issues with an
+**units listed** and **subdivision adds** (`mass-added`). Every open entry of
+the day must fall in one class and pass all its checks; a mixed day, a
+`mass-removed`, or any failed check is not filed. Area sweeps
+(`mass-modified [F]`) are not a class: after an owner `business` they get a
+boundary class rule instead (step 5). It skips issues with an
 owner comment waiting, labelled `on-hold`/`go`/`vault-only`, covered by a
 standing ruling, or already answered once by it or by `standing`.
 
@@ -193,9 +208,11 @@ standing ruling, or already answered once by it or by `standing`.
   numbers. An unanswered vault row blocks it, except pure growth on an add
   day (vault `features`, net within 5% of the adds, under 2% rewritten),
   which is answered `real` with it.
-- Not filed: one comment `auto: not filed: <checks, numbers>` (marked
-  `<!-- auto-check -->`, never repeated), and the day is yours to triage as
-  usual.
+- Near miss (every entry has a class's shape, but a check failed): one
+  comment `auto: not filed: <checks, numbers>` (marked `<!-- auto-check -->`,
+  never repeated), and the day is yours to triage as usual.
+- No shape (some entry fits no class: a mass removal, a field recode): no
+  comment, not measured; triage as usual.
 - `_file_auto` is the only path: it measures the day itself and takes no
   verdict or result from a caller. `file` has no flag for it.
 

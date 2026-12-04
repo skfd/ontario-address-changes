@@ -6,7 +6,7 @@
 #   open     one issue per open flag-day (ledger or vault) that has none
 #   apply    the operator's business / vault / hold answers, filed directly
 #   standing open days a standing ruling covers, filed if the checks pass
-#   auto     business filed by the tool itself on four classes of day
+#   auto     business filed by the tool itself on three classes of day
 #            (tools/auto_business.py), when every check passes
 #   claude  technical/bug answers that need a config rule, and days nobody
 #            has looked at -- the review-flags skill, in print mode
@@ -171,11 +171,12 @@ Log "STANDING $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py standing"
 if ($LASTEXITCODE -ne 0) { Log "FAILED standing exit=$LASTEXITCODE (continuing)" }
 
-# The owner's 2026-12-04 decision: point corrections, units listed,
-# subdivision adds and area reassignment are filed business by the tool
-# itself when every deterministic check passes (publish now, undo after). A
-# day it does not file gets one reply and stays in the inbox below. After
-# standing, before Claude. Not fatal: a failed pass leaves the days to triage.
+# The owner's 2026-12-04 decision: point corrections, units listed and
+# subdivision adds are filed business by the tool itself when every
+# deterministic check passes (publish now, undo after). A near miss (the day
+# has a class's shape but fails a check) gets one reply; every day it does not
+# file stays in the inbox below. After standing, before Claude. Not fatal: a
+# failed pass leaves the days to triage.
 Log "AUTO $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py auto"
 if ($LASTEXITCODE -ne 0) { Log "FAILED auto exit=$LASTEXITCODE (continuing)" }

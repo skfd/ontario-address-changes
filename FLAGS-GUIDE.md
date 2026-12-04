@@ -60,7 +60,7 @@ pushes, and replies on the issue. Expect a reply by the next pass.
 
 The city really changed; publish it. **Owner only**: Claude can never file
 it by hand, even when it is sure. The one exception is the pass's own checks
-on four kinds of day (see [Claude files some business days
+on three kinds of day (see [Claude files some business days
 itself](#claude-files-some-business-days-itself)).
 
 On an issue labelled `auto-business`, `business` just confirms the automatic
@@ -188,7 +188,7 @@ not posted a reading yet. Then give your own note.
 
 ## Claude files some business days itself
 
-Since 2026-12-04, four kinds of day are filed `business` by the pass
+Since 2026-12-04, three kinds of day are filed `business` by the pass
 itself: **publish now, undo after**. The checks are plain arithmetic in
 `tools/auto_business.py`, never a model's judgement. The day must pass
 **every** check of one kind, and **every** held event of the day must be of
@@ -215,15 +215,15 @@ that kind. Anything else is triaged as before: Claude proposes, you decide.
   - At least half the adds are on streets that were new, or had at most 10
     addresses.
   - The same removals and re-key limits as units listed.
-- **Area reassignment** (`mass-modified [FIELD]` or `[FIELD, full]`):
-  addresses moving between hamlets or communities.
-  - At least 3 different old-to-new changes, including value-to-empty and
-    another direction.
-  - Under 50% are restyles (case, spacing, word order).
-  - At most 5% of the city.
-  - Number, street and unit unchanged.
-  - The values do not look like ids (mostly digits, 6+ characters), so a
-    roll-number recode never counts.
+
+**Area reassignment is not one of them.** A sweep of one area field
+(hamlet, community, ward; `mass-modified [FIELD]` or `[FIELD, full]`) looks
+the same as a land-use or service-zone recode, so it stays yours. Once you
+rule one `business`, Claude makes it lasting instead: the field goes into the
+city's `[classes]` boundary entry in `datasets/<slug>.toml`. Later sweeps of
+that field alone are then not flagged; they publish as **Boundary Changes**.
+A sweep that also changes `full` still flags, because the full address
+changed too. Example: oxford `Community` (hamlets), after 2026-11-11.
 
 The vault: an answered vault question is fine, and an unanswered one blocks
 the filing, with one exception. On an add day, a vault `features` row that
@@ -232,9 +232,11 @@ answered `real` along with it.
 
 **What you see.** The issue gets the labels `auto-business` and
 `verdict:business` and one comment with the measured numbers. The day
-publishes at that pass. A day the pass looked at and did not file gets one
-comment, `auto: not filed: ...`, naming the checks that failed, and goes on to
-normal triage. It is never retried.
+publishes at that pass. A near miss, a day shaped like one of the three
+kinds that failed a check, gets one comment, `auto: not filed: ...`, naming
+the checks that failed, and goes on to normal triage. It is never retried. A
+day that fits none of the kinds (a mass removal, a field recode) gets no
+comment at all.
 
 **To undo**, comment on the issue within 7 days (it stays open that long):
 

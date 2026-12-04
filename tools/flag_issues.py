@@ -4,7 +4,7 @@
     python tools/flag_issues.py inbox      # what is waiting: operator verdicts, unreviewed days
     python tools/flag_issues.py apply      # file the operator's business/hold answers (no model)
     python tools/flag_issues.py standing   # file days a standing ruling covers (tools/standing.py)
-    python tools/flag_issues.py auto [--dry-run]  # file business on the four auto classes
+    python tools/flag_issues.py auto [--dry-run]  # file business on the three auto classes
     python tools/flag_issues.py file N --verdict V --note N [--rule R] [--vault V] [--from-comment ID]
     python tools/flag_issues.py propose N --verdict V --note N
     python tools/flag_issues.py publish    # render filed cities, commit, push, close their issues
@@ -36,7 +36,7 @@ Two paths file ``business`` without a comment of that day, both re-checking
 their own authority: a standing ruling (``_verify_standing`` traces it back to
 the owner's comment) and the automatic pass (``auto``, tools/auto_business.py:
 ``_file_auto`` measures the day itself and files only when every check of one
-of the four classes passes). The owner reverses an automatic filing with
+of the three classes passes). The owner reverses an automatic filing with
 ``technical``, ``bug`` or ``hold`` (``flags.override``); ``publish`` keeps such
 an issue open 7 days for that.
 
@@ -65,7 +65,7 @@ from src import diff, flags, registry  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import standing  # noqa: E402  (tools/standing.py: standing rulings)
-import auto_business  # noqa: E402  (tools/auto_business.py: the four auto classes)
+import auto_business  # noqa: E402  (tools/auto_business.py: the three auto classes)
 
 REPO = "skfd/ontario-address-changes"
 OWNER_LOGIN = REPO.split("/")[0]
@@ -1202,7 +1202,7 @@ def cmd_standing(args):
     print(f"standing: {filed} filed, {failed} left for triage on a failed check")
 
 
-# ---- auto: the tool files business on four classes (tools/auto_business.py) ----
+# ---- auto: the tool files business on three classes (tools/auto_business.py) ----
 
 AUTO_SKIP_LABELS = {"on-hold", "go", "vault-only"}
 AUTO_PUBLISHED_MARK = "<!-- auto-published -->"  # publish said so; the 7-day wait runs
@@ -1259,11 +1259,13 @@ def _auto_reply(res, done, problems):
 
 
 def cmd_auto(args):
-    """File ``business`` on the open flag-days of the four auto classes when
+    """File ``business`` on the open flag-days of the three auto classes when
     every check passes (tools/auto_business.py). Runs after ``apply`` and
-    ``standing``, before headless Claude. A day it looked at and did not file
-    gets one reply naming the checks (marked, never repeated) and goes on to
-    normal triage; a day it cannot measure now is skipped quietly.
+    ``standing``, before headless Claude. Only days whose every entry has a
+    class's shape are measured; any other day is left to triage without a
+    word. A near miss -- the shape fits, a check fails -- gets one reply naming
+    the checks (marked, never repeated) and goes on to normal triage; a day it
+    cannot measure now is skipped quietly.
     ``--dry-run`` measures and prints, and writes nothing anywhere."""
     dry = bool(getattr(args, "dry_run", False))
     ledger_days = open_ledger_days()
@@ -1277,6 +1279,8 @@ def cmd_auto(args):
         if any(l.startswith("verdict:") for l in iss["labels"]):
             continue  # filed already, waiting for publish
         entries = ledger_days[key]
+        if not auto_business.has_shape(entries):
+            continue  # an entry no class fits: straight to triage, no comment
         if any(e.get("overrode") for e in entries):
             continue  # the owner reversed an automatic filing here; theirs now
         if rulings and standing.cover(entries, rulings, *key):
@@ -1310,7 +1314,7 @@ def cmd_auto(args):
             failed += 1
             print(f"  #{n} {key[0]} {key[1]}: {'would not file' if dry else 'not filed'}: "
                   + " | ".join(res["failed"]))
-            if not dry:
+            if not dry and res.get("near_miss"):
                 comment(n, auto_business.not_filed_reply(res))
             continue
         if dry:
@@ -1711,7 +1715,7 @@ def main(argv=None):
     sp.add_argument("--note", required=True)
     sp.set_defaults(func=cmd_propose)
     sub.add_parser("standing").set_defaults(func=cmd_standing)
-    sp = sub.add_parser("auto", help="file business on the four auto classes (auto_business.py)")
+    sp = sub.add_parser("auto", help="file business on the three auto classes (auto_business.py)")
     sp.add_argument("--dry-run", action="store_true", help="measure and print; write nothing")
     sp.set_defaults(func=cmd_auto)
     sub.add_parser("publish").set_defaults(func=cmd_publish)

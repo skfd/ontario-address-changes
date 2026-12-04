@@ -35,4 +35,9 @@ full   = "COMMUNITY_ADDRESS"
 postal = "Post_Code"
 
 [classes]
-boundary = ["MU"]
+# Community (hamlet: NORWICH, TAVISTOCK, BROWNSVILLE ...; 39 distinct, 18% filled, verified
+# against the latest snapshot 2026-12-04) added by the owner's business verdict on
+# 2026-11-11: hamlet reassignment both ways, address unchanged. A sweep of it alone now
+# publishes as Boundary Changes instead of flagging. COMMUNITY_ADDRESS (full) echoes the
+# hamlet, so a [Community, full] sweep still flags (the subset rule).
+boundary = ["MU", "Community"]

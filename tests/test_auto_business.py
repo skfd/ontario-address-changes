@@ -1,4 +1,4 @@
-"""Auto-business: the pass files `business` itself on four classes of day when
+"""Auto-business: the pass files `business` itself on three classes of day when
 every deterministic check passes, and the owner undoes it afterwards. The
 detectors are measured on fake days; GitHub, the vault and the ledger are
 faked as in test_standing.py.
@@ -193,60 +193,36 @@ def test_subdivision_adds_pass_and_fail():
     assert not res["ok"] and "re-key" in _failed(res) and "removals" in _failed(res)
 
 
-# ---- area reassignment ----
+# ---- the shape: which days are measured at all ----
 
-def _area_rows(pairs, field="Community", full=False):
-    out = []
-    for i, (old, new) in enumerate(pairs):
-        ch = [{"field": field, "old": old, "new": new}]
-        if full:
-            ch.append({"field": "full", "old": f"{i} Rd {old}", "new": f"{i} Rd {new}"})
-        out.append({"identity_key": f"r{i}", "changes": ch})
-    return out
-
-
-OXFORD = ([(None, "BROWNSVILLE")] * 41 + [("CANNING", None)] * 7 + [(None, "NORWICH")] * 3
-          + [("HICKSON", None)] * 9)
-
-
-def test_area_reassignment_passes_oxford_shaped_day_with_and_without_full():
-    full = dict(AREA, fields=["Community", "full"])
-    day = FakeDay(modified=_area_rows(OXFORD) + _area_rows(OXFORD, full=True))
-    res = _eval(day, [AREA, full])
-    assert res["ok"] and res["cls"] == "area-reassignment"
-
-
-@pytest.mark.parametrize("how,check", [
-    ("one-way", "transitions"), ("rollnum", "id-like"), ("restyle", "restyle"), ("big", "size"),
-])
-def test_area_reassignment_fails_each_check(how, check):
-    pairs, city, field = OXFORD, 10_000, "Community"
-    if how == "one-way":
-        pairs = [(None, "A"), (None, "B"), (None, "C")] * 20
-    elif how == "rollnum":
-        # norfolk 11-22: a parent roll fanning out to per-lot rolls.
-        field = "ROLLNUM"
-        pairs = ([("3310543040077000000", f"33105430400770{i:05d}") for i in range(50)]
-                 + [("3310543040077000000", None)] * 6)
-    elif how == "restyle":
-        pairs = ([("Upper Canning", "upper  CANNING"), ("North Hill", "Hill North")] * 30
-                 + [("A", None)] * 4)
-    elif how == "big":
-        city = 1_000
-    entry = dict(AREA, fields=[field])
-    res = _eval(FakeDay(modified=_area_rows(pairs, field=field), city=city), [entry])
-    assert not res["ok"] and _failed(res) == {check}
-
-
-def test_area_candidates_exclude_identity_fields_and_wider_sets():
-    assert ab.candidates(dict(AREA, fields=["street"])) == []
-    assert ab.candidates(dict(AREA, fields=["full", "street"])) == []
-    assert ab.candidates(dict(AREA, fields=["A", "B"])) == []
-    assert ab.candidates(dict(AREA, fields=["A", "B", "full"])) == []
-    assert ab.candidates(dict(AREA, fields=["Community", "full"])) == ["area-reassignment"]
+def test_area_and_other_field_sweeps_have_no_class():
+    # Area reassignment is not an auto class (owner, 2026-12-04): an owner
+    # business on it becomes a [classes] boundary rule instead.
+    for fields in (["Community"], ["Community", "full"], ["street"], ["full", "street"],
+                   ["A", "B"], ["PROP_CODE_DESC"]):
+        assert ab.candidates(dict(AREA, fields=fields)) == [], fields
     assert ab.candidates(RM) == []
-    assert ab.id_like_value("3310543040077000000") and not ab.id_like_value("CANNING")
-    assert not ab.id_like_value("12345")
+    assert ab.candidates(LOC) == ["point-corrections"]
+    assert ab.candidates(ADD) == ["units-listed", "subdivision-adds"]
+
+
+def test_has_shape_needs_every_entry_to_fit_a_class():
+    assert ab.has_shape([LOC]) and ab.has_shape([ADD]) and ab.has_shape([LOC, ADD])
+    assert not ab.has_shape([])
+    assert not ab.has_shape([RM])                    # barrie removals
+    assert not ab.has_shape([AREA])                  # oxford Community
+    assert not ab.has_shape([ADD, RM])               # haliburton
+    assert not ab.has_shape([LOC, dict(AREA, fields=["PARCELID", "location"])])
+
+
+def test_evaluate_day_marks_a_near_miss_only_when_the_shape_fits():
+    failing = _eval(FakeDay(modified=_scatter(40, bearing=135)), [LOC], HIST)
+    assert not failing["ok"] and failing["near_miss"]
+    passing = _eval(FakeDay(modified=_scatter(40)), [LOC], HIST)
+    assert passing["ok"] and not passing["near_miss"]
+    mixed = _eval(FakeDay(modified=_scatter(40), removed=[{"number": "9", "street": "X"}] * 60),
+                  [LOC, RM], HIST)
+    assert not mixed["ok"] and not mixed["near_miss"]
 
 
 # ---- the vault ----
@@ -427,7 +403,7 @@ PASSING = {"ok": True, "cls": "point-corrections", "vault_real": False, "failed"
            "entries": [{"entry": "mass-modified [location]", "rows": 40, "cls": "point-corrections",
                         "tried": [("point-corrections", [{"check": "uniform", "ok": True,
                                                           "text": "uniform shift: 0.12"}])]}]}
-FAILING = dict(PASSING, ok=False, cls=None, note="",
+FAILING = dict(PASSING, ok=False, cls=None, note="", near_miss=True,
                failed=["mass-modified [location] as point corrections: size: 9,000 rows"])
 
 
@@ -499,6 +475,30 @@ def test_auto_says_not_filed_once_and_never_again(world):
     world.cmts[120] = [_c(fi.BOT_MARK + "\n" + said, "2026-12-06T18:00:00Z", cid="b")]
     fi.cmd_auto(_args())
     assert len(world.comments) == 1 and len(world.measured) == 1
+
+
+@pytest.mark.parametrize("entries", [
+    [RM],                                                        # barrie removals
+    [dict(AREA, fields=["MXCREATIONSTATE", "ROAD_TYPE", "TYPE_SHORT"])],   # durham
+    [dict(AREA, fields=["PROP_CODE_DESC"])],                     # brampton
+    [dict(AREA, fields=["Community"])],                          # oxford, area
+    [ADD, RM],                                                   # haliburton
+    [LOC, dict(AREA, fields=["PARCELID", "location"])],          # a shaped entry is not enough
+])
+def test_a_day_no_class_fits_is_neither_measured_nor_answered(world, monkeypatch, entries):
+    monkeypatch.setattr(fi, "open_ledger_days", lambda: {("simcoe", DAYS): entries})
+    world.result = dict(FAILING, near_miss=False)
+    fi.cmd_auto(_args())
+    fi.cmd_auto(_args(dry_run=True))
+    assert not world.measured and not world.comments and not world.reviewed
+    assert not world.relabels
+
+
+def test_a_failed_day_that_is_not_a_near_miss_gets_no_comment(world):
+    # Belt and braces: the measurement says no near miss, so no reply.
+    world.result = dict(FAILING, near_miss=False)
+    fi.cmd_auto(_args())
+    assert len(world.measured) == 1 and not world.comments and not world.reviewed
 
 
 def test_auto_dry_run_writes_nothing(world, capsys):
@@ -731,6 +731,6 @@ def test_the_footer_and_guide_explain_auto_business():
     assert "`auto-business`" in full and len(full.strip().splitlines()) <= 16
     guide = open(os.path.join(ROOT, "FLAGS-GUIDE.md"), encoding="utf-8").read()
     assert "## Claude files some business days itself" in guide
-    for word in ("Point corrections", "Units listed", "Subdivision adds", "Area reassignment",
-                 "overrode", "7 days", "auto: not filed"):
+    for word in ("Point corrections", "Units listed", "Subdivision adds", "near miss",
+                 "Boundary Changes", "overrode", "7 days", "auto: not filed"):
         assert word in guide, word

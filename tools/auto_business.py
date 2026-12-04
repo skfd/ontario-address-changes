@@ -1,7 +1,7 @@
-"""Auto-business: the tool files ``business`` itself on four classes of day.
+"""Auto-business: the tool files ``business`` itself on three classes of day.
 
 The owner decided on 2026-12-04 to publish now and undo after. On a flag-day
-whose every open entry falls in one of four classes, and passes every check of
+whose every open entry falls in one of three classes, and passes every check of
 that class, ``flag_issues.py auto`` files ``business`` with a note starting
 ``[auto:<class>]`` followed by what it measured. The owner reverses it
 afterwards with ``technical``, ``bug`` or ``hold`` (``flags.override``).
@@ -10,8 +10,6 @@ Everything else stays as it was: Claude proposes and the owner decides.
     point-corrections   mass-modified [location]: points re-placed lot by lot
     units-listed        mass-added: units listed under addresses already there
     subdivision-adds    mass-added: a few streets, mostly new or nearly empty
-    area-reassignment   mass-modified [F] or [F, full], F an area field
-                        (hamlet, community) moving both ways
 
 This module is pure: it measures a day from the store, the ledger and the
 vault row, and says which class covers each entry and why it passed or
@@ -35,7 +33,6 @@ for p in (ROOT, HERE):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from src import flags  # noqa: E402
 import standing  # noqa: E402  (tools/standing.py: the shared row checks)
 
 # ---- thresholds ----
@@ -80,18 +77,6 @@ SUBDIV_SMALL_STREET_ROWS = 10    # "nearly empty": at most this many rows before
 ADD_REMOVALS_MAX_SHARE = 0.10    # the day's removals / adds
 ADD_REKEY_MAX_SHARE = 0.05       # added (number, street, unit) also among removed
 
-# area reassignment
-AREA_MIN_TRANSITIONS = 3         # distinct old -> new pairs
-AREA_RESTYLE_MAX = 0.50          # flags._restyle_share
-AREA_CITY_SHARE_MAX = 0.05       # rows / city
-# A field whose values look like ids (norfolk's ROLLNUM) is a recode, not an
-# area: a value of at least ID_MIN_LEN characters, at least ID_DIGIT_SHARE
-# digits; the field is id-like when at least ID_FIELD_SHARE of its non-empty
-# old/new values are.
-ID_MIN_LEN = 6
-ID_DIGIT_SHARE = 0.8
-ID_FIELD_SHARE = 0.5
-
 # vault growth (add classes only)
 VAULT_GROWTH_TOLERANCE = 0.05    # |vault net - site added| / site added
 VAULT_REWRITTEN_MAX = 0.02
@@ -99,17 +84,14 @@ VAULT_REWRITTEN_MAX = 0.02
 # The undo window: publish keeps an auto-filed issue open this long.
 HOLD_DAYS = 7
 
-CLASSES = ("point-corrections", "units-listed", "subdivision-adds", "area-reassignment")
+CLASSES = ("point-corrections", "units-listed", "subdivision-adds")
 ADD_CLASSES = ("units-listed", "subdivision-adds")
 NAMES = {"point-corrections": "point corrections", "units-listed": "units listed",
-         "subdivision-adds": "subdivision adds", "area-reassignment": "area reassignment"}
+         "subdivision-adds": "subdivision adds"}
 
 NOTE_PREFIX = "[auto:"
 # The one bot reply to a day the pass looked at and did not file.
 CHECK_MARK = "<!-- auto-check -->"
-
-_IDENTITY = {"identity_key", "number", "street", "unit", "full", "location",
-             "latitude", "longitude"}
 
 Unmeasurable = standing.Unmeasurable
 
@@ -139,18 +121,6 @@ def _norm(v):
 
 def _empty(v):
     return v is None or str(v).strip() == ""
-
-
-def id_like_value(v):
-    s = str(v or "").strip()
-    if len(s) < ID_MIN_LEN:
-        return False
-    return sum(c.isdigit() for c in s) / len(s) >= ID_DIGIT_SHARE
-
-
-def id_like_share(values):
-    vals = [v for v in values if not _empty(v)]
-    return (sum(id_like_value(v) for v in vals) / len(vals)) if vals else 0.0
 
 
 # ---- the day ----
@@ -361,51 +331,6 @@ def point_corrections(day, entry, rows, ledger, slug):
     return out
 
 
-# ---- area reassignment ----
-
-def area_field(entry):
-    """The area field of a [F] or [F, full] entry, or None."""
-    fs = [f for f in entry.get("fields", []) if f != "full"]
-    if len(fs) != 1 or len(entry.get("fields", [])) > 2:
-        return None
-    f = fs[0]
-    return None if f.lower() in _IDENTITY else f
-
-
-def area_reassignment(day, entry, rows):
-    field = area_field(entry)
-    pairs = [(c["old"], c["new"]) for m in rows for c in m["changes"] if c["field"] == field]
-    distinct = Counter(pairs)
-    to_empty = sum(n for (o, nw), n in distinct.items() if not _empty(o) and _empty(nw))
-    from_empty = sum(n for (o, nw), n in distinct.items() if _empty(o) and not _empty(nw))
-    to_other = sum(n for (o, nw), n in distinct.items()
-                   if not _empty(o) and not _empty(nw) and o != nw)
-    both = to_empty and (from_empty or to_other)
-    out = [_check("transitions", len(distinct) >= AREA_MIN_TRANSITIONS and both,
-                  f"transitions: {len(distinct):,} distinct old->new (needs "
-                  f"{AREA_MIN_TRANSITIONS}); value->empty {to_empty:,}, empty->value "
-                  f"{from_empty:,}, value->other {to_other:,} (needs value->empty and one "
-                  "of the others)")]
-    idl = id_like_share([v for p in pairs for v in p])
-    out.append(_check("id-like", idl < ID_FIELD_SHARE,
-                      f"id-like: {idl:.0%} of {field}'s values are {ID_MIN_LEN}+ characters, "
-                      f"{ID_DIGIT_SHARE:.0%}+ digits (needs under {ID_FIELD_SHARE:.0%}: an id "
-                      "recode is not an area move)"))
-    rs = flags._restyle_share(pairs)
-    out.append(_check("restyle", rs < AREA_RESTYLE_MAX,
-                      f"restyle: {rs:.0%} of transitions only restyle the value "
-                      f"(needs under {AREA_RESTYLE_MAX:.0%})"))
-    share = _share(len(rows), day.city)
-    out.append(_check("size", day.city and share <= AREA_CITY_SHARE_MAX,
-                      f"size: {len(rows):,} rows = {share:.2%} of {day.city:,} "
-                      f"(needs <= {AREA_CITY_SHARE_MAX:.0%})"))
-    touched = sum(1 for m in rows if any(c["field"] in ("number", "street", "unit")
-                                         for c in m["changes"]))
-    out.append(_check("address unchanged", touched == 0,
-                      f"address unchanged: {touched:,} rows changed number, street or unit"))
-    return out
-
-
 # ---- the classes an entry can be ----
 
 def candidates(entry):
@@ -414,9 +339,15 @@ def candidates(entry):
         return ["units-listed", "subdivision-adds"]
     if sig == "mass-modified" and fields == ["location"]:
         return ["point-corrections"]
-    if sig == "mass-modified" and area_field(entry):
-        return ["area-reassignment"]
     return []
+
+
+def has_shape(entries):
+    """Whether every entry matches some class's shape: the only days the pass
+    measures and, when a check fails, answers ("a near miss"). A day where
+    even one entry fits no class (a mass removal, a field recode) is not the
+    pass's business: it gets no comment and goes straight to triage."""
+    return bool(entries) and all(candidates(e) for e in entries)
 
 
 def tag(entry):
@@ -436,10 +367,8 @@ def measure_entry(day, entry, ledger, slug):
             checks = point_corrections(day, entry, rows, ledger, slug)
         elif cls == "units-listed":
             checks = units_listed(day, rows)
-        elif cls == "subdivision-adds":
-            checks = subdivision_adds(day, rows)
         else:
-            checks = area_reassignment(day, entry, rows)
+            checks = subdivision_adds(day, rows)
         tried.append((cls, checks))
     cls = next((c for c, cs in tried if all(x["ok"] for x in cs)), None)
     return {"entry": tag(entry), "rows": len(rows), "tried": tried, "cls": cls,
@@ -514,7 +443,8 @@ def evaluate_day(ds, slug, date, entries, ledger, vault_row, day=None):
     ok = one and not failed
     out = {"ok": ok, "cls": cls if ok else None, "entries": measured,
            "day_checks": day_checks, "vault_real": bool(ok and vreal), "failed": failed,
-           "city": day.city, "added": len(day.d["added"]), "removed": len(day.d["removed"])}
+           "city": day.city, "added": len(day.d["added"]), "removed": len(day.d["removed"]),
+           "near_miss": not ok and has_shape(entries)}
     out["note"] = filing_note(out) if ok else ""
     return out
 
@@ -541,8 +471,6 @@ _READING = {
                     "the register listing units",
     "subdivision-adds": "{rows} addresses added on a few streets that were new or nearly empty: "
                         "a subdivision",
-    "area-reassignment": "{rows} rows moved between areas in both directions, address unchanged: "
-                         "an area reassignment",
 }
 
 
