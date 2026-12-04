@@ -110,6 +110,41 @@ def test_field_changes():
     assert {c["field"] for c in ch} == {"ST"}, ch
 
 
+def test_class_field_fills():
+    """A blank -> value change on a [classes] field is a fill, not a change;
+    value -> other value and value -> blank still count, and only class fields
+    are exempt (a postal code arriving is still a change)."""
+    fills = {"WARD"}
+    old = {"props": '{"WARD": null, "POSTAL": null, "NOTE": "x"}'}
+    new = {"props": '{"WARD": "3", "POSTAL": "K7L 1A1", "NOTE": "x"}'}
+    ch = diff.field_changes(old, new, fill_fields=fills)
+    assert {c["field"] for c in ch} == {"POSTAL"}, ch
+    assert diff.field_changes({"props": '{"WARD": " "}'}, {"props": '{"WARD": "3"}'},
+                              fill_fields=fills) == []
+    assert diff.field_changes({"props": '{}'}, {"props": '{"WARD": "3"}'},
+                              fill_fields=fills) == []
+    ch = diff.field_changes({"props": '{"WARD": "2"}'}, {"props": '{"WARD": "3"}'},
+                           fill_fields=fills)
+    assert [c["field"] for c in ch] == ["WARD"], ch
+    ch = diff.field_changes({"props": '{"WARD": "2"}'}, {"props": '{"WARD": null}'},
+                           fill_fields=fills)
+    assert [c["field"] for c in ch] == ["WARD"], ch
+    # in an area (boundary) field, a clear alone is not a change; a move still is,
+    # and so is a clear riding with another change (oxford's hamlets leaving `full`)
+    assert diff.field_changes({"props": '{"WARD": "2"}'}, {"props": '{"WARD": null}'},
+                              fill_fields=fills, area=fills) == []
+    ch = diff.field_changes({"full": "1 A Rd, KINTORE", "props": '{"WARD": "2"}'},
+                           {"full": "1 A Rd", "props": '{"WARD": null}'},
+                           fill_fields=fills, area=fills)
+    assert [c["field"] for c in ch] == ["full", "WARD"], ch
+    ch = diff.field_changes({"props": '{"WARD": "2"}'}, {"props": '{"WARD": "3"}'},
+                           fill_fields=fills, area=fills)
+    assert [c["field"] for c in ch] == ["WARD"], ch
+    # without fill_fields the fill is an ordinary change
+    ch = diff.field_changes(old, new)
+    assert {c["field"] for c in ch} == {"WARD", "POSTAL"}, ch
+
+
 def test_categories():
     """Report-level classification of modified rows by changed-field set."""
     from src import report

@@ -42,7 +42,8 @@ def _reference_diff(ds, old_id, new_id):
     modified = []
     for k in old.keys() & new.keys():
         if old[k]["payload_hash"] != new[k]["payload_hash"]:
-            ch = diff.field_changes(old[k], new[k], ds.ignore_fields, ds.fields)
+            ch = diff.field_changes(old[k], new[k], ds.ignore_fields, ds.fields,
+                                    diff.class_fields(ds), diff.area_fields(ds))
             if ch and not diff._below_location_floor(ds, old[k], new[k], ch):
                 m = dict(new[k])
                 m["changes"] = ch

@@ -57,7 +57,33 @@ def prop_keys(ds, snapshot_id):
 
 # ---- field-level change detection ----
 
-def field_changes(old, new, ignore=(), field_map=None):
+_CANON_ORDER = {f: i for i, f in enumerate(
+    ("number", "street", "unit", "full", "latitude", "longitude"))}
+
+
+def _blank(v):
+    return v is None or (isinstance(v, str) and not v.strip())
+
+
+def class_fields(ds):
+    """Lower-cased [classes] boundary and status props: the fields whose blank ->
+    value fills are not changes. Not place_name: a landmark name attached to an
+    address (toronto "St. Clair Ravine", 605 rows) makes the register more exact,
+    which the owner reads as a change (2026-12-04)."""
+    cl = ds.classes or {}
+    return {f.lower() for c in ("boundary", "status") for f in cl.get(c, [])}
+
+
+def area_fields(ds):
+    """Lower-cased [classes] boundary props, whose value -> blank is not a change when
+    nothing else on the row changed: a ward blanked alone is a record mid-edit
+    (kingston 2026-08: wards blanked while a record was re-edited, refilled days later).
+    A clear that comes with the address changing is reported: oxford 2026-11-11 dropped
+    hamlets (Community KINTORE -> blank) together with the hamlet in `full`."""
+    return {f.lower() for f in (ds.classes or {}).get("boundary", [])}
+
+
+def field_changes(old, new, ignore=(), field_map=None, fill_fields=(), area=()):
     """List of {field, old, new, display_field} between two row dicts.
 
     `ignore` is a set of source prop names (case-insensitive) whose changes are
@@ -67,9 +93,18 @@ def field_changes(old, new, ignore=(), field_map=None):
     `field_map` is the dataset's canonical->source mapping (Dataset.fields). The
     canonical columns are copies of mapped source props, so when a canonical field
     changed, the matching source-prop change is dropped as a duplicate echo.
+
+    `fill_fields` (class_fields) are source props whose blank -> value change is a
+    fill, not a change: a publisher joins a ward or a place name onto a new street's
+    points days or weeks after creating them (kingston, flag 2026-09-13), and the
+    address itself did not move. Value -> other value and value -> blank still count,
+    except that in `area` (area_fields) a value -> blank on a row with no other change
+    is not a change either.
     """
-    ignore = {k.lower() for k in ignore} | EDIT_METADATA_FIELDS
-    out = []
+    ignore ={k.lower() for k in ignore} | EDIT_METADATA_FIELDS
+    fill = {k.lower() for k in fill_fields}
+    area = {k.lower() for k in area}
+    out, clears = [], []
     changed_canon = set()
     for f in ("number", "street", "unit", "full", "latitude", "longitude"):
         if (old.get(f) if old.get(f) != "" else None) != (new.get(f) if new.get(f) != "" else None):
@@ -84,8 +119,16 @@ def field_changes(old, new, ignore=(), field_map=None):
         if k.lower() in ignore or k.lower() in echoes:
             continue
         if oldp.get(k) != newp.get(k):
-            out.append({"field": k, "old": oldp.get(k), "new": newp.get(k),
-                        "display_field": k})
+            if k.lower() in fill and _blank(oldp.get(k)) and not _blank(newp.get(k)):
+                continue
+            ch = {"field": k, "old": oldp.get(k), "new": newp.get(k), "display_field": k}
+            if k.lower() in area and _blank(newp.get(k)):
+                clears.append(ch)
+                continue
+            out.append(ch)
+    if out and clears:
+        out = sorted(out + clears, key=lambda c: (c["field"] not in _CANON_ORDER,
+                                                  _CANON_ORDER.get(c["field"], 0), c["field"]))
     return out
 
 
@@ -170,7 +213,8 @@ def compute_diff(ds, old_id, new_id):
     modified = []
     for k in old.keys() & new.keys():
         if old[k]["payload_hash"] != new[k]["payload_hash"]:
-            ch = field_changes(old[k], new[k], ds.ignore_fields, ds.fields)
+            ch = field_changes(old[k], new[k], ds.ignore_fields, ds.fields,
+                               class_fields(ds), area_fields(ds))
             if ch and not _below_location_floor(ds, old[k], new[k], ch):
                 m = dict(new[k])
                 m["changes"] = ch

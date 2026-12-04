@@ -522,7 +522,8 @@ def location_moves_before(ds, keys, snaps, i, window=OSCILLATION_WINDOW):
                 continue
             if a["payload_hash"] == b["payload_hash"]:
                 continue
-            ch = diff.field_changes(a, b, ds.ignore_fields, ds.fields)
+            ch = diff.field_changes(a, b, ds.ignore_fields, ds.fields,
+                                    diff.class_fields(ds), diff.area_fields(ds))
             if (ch and all(c["field"] in ("latitude", "longitude") for c in ch)
                     and not diff._below_location_floor(ds, a, b, ch)):
                 moved.add(key)
