@@ -85,7 +85,6 @@ full   = "Complete_Add"                         # verified full address string (
 # Change classes (field values verified against the live layer 2026-08-20): a
 # modification touching only these fields is reported in its humanized section
 # instead of the generic Updated Addresses table.
-[classes]
-# Point_Type categorizes the point (Building 6,773 / Unit 474 / Other 401 / Label 178 /
-# null 11) — the ottawa ADDRTYPE precedent.
-status = ["Point_Type"]
+# Point_Type categorizes the point (Building / Unit / Other / Label). It was [classes]
+# status until 2026-12-04; status is lifecycle only (owner), so it is an ordinary compared
+# field and a mass recode flags for review. No [classes] left.

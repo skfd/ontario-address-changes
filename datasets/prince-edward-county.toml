@@ -72,10 +72,10 @@ unit   = "Unit"
 [classes]
 # STATUS_pec is the lifecycle flag — single value "Current" on all 27,580 rows today, so
 # this can only fire when a row flips to a non-Current state (which is exactly the event
-# worth humanizing on an "Unfiltered" layer). POINTTYPE_pec categorizes the point
-# (Building 15,063 / Other 10,803 / Parcel 1,172 / Farm 911 233 / Unit-Condo-Office 157 /
-# Utility Asset 65 / null 80) — the cobourg Point_Type precedent.
-status = ["STATUS_pec", "POINTTYPE_pec"]
+# worth humanizing on an "Unfiltered" layer). POINTTYPE_pec (Building / Other / Parcel /
+# Farm 911 ...) categorizes the point; status is lifecycle only (owner 2026-12-04), so it
+# is an ordinary compared field and a mass recode flags for review.
+status = ["STATUS_pec"]
 # No boundary class: Inc_Muni and County are constants (single-tier municipality, one
 # value on all 27,580 rows) and Uninc_Comm/Nbrhd_Comm are 100% null.
 # No day-one ignore_fields: no coordinate-duplicate columns in the schema. NGUID stays in

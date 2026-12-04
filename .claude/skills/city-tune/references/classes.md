@@ -5,7 +5,10 @@ table, so one upstream bulk decision reads as one event rather than 50,000 rows.
 
 Valid class names (`registry._VALID_CLASSES`, anything else raises):
 
-- `status` — lifecycle flips: Active / Retired / Proposed / Under Construction.
+- `status` — lifecycle flips only: Active / Retired / Proposed / Pending / Reserved, and
+  promotions like ottawa ADDRTYPE SUBORD -> MAIN (owner, 2026-12-04). A type vocabulary
+  (address type, point type, site type) is not a status: leave it compared, so a mass
+  recode flags. Property class is bookkeeping: `ignore_fields`.
 - `boundary` — reassignment to a different area: ward, municipality, place, service zone.
 - `place_name` — the place or landmark *name* itself changing (hastings `Landmark_Name`,
   peterborough-county, toronto).

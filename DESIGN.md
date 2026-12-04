@@ -79,7 +79,12 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
   status, status fields, place names, and area fields as boundary changes: municipality,
   community, hamlet and **ward** (owner, 2026-12-04: always include ward; a ward change is
   a new councillor).
-- Ignored: garbage day, recycling day, neighbourhood, collection type.
+- Ignored: garbage day, recycling day, neighbourhood, collection type, property class.
+- **`[classes] status` is lifecycle only** (owner, 2026-12-04): Active / Retired /
+  Proposed / Pending / Reserved, and ottawa's SUBORD -> MAIN promotions. Type vocabularies
+  (address, point or site type) are ordinary compared fields, so a mass recode flags for
+  review instead of publishing as status changes. Open: whether a lifecycle transition
+  should read as the address arriving or leaving.
 - **A blank -> value fill in a `[classes]` boundary or status field is not a change** (`diff.class_fields`,
   2026-12-04). Publishers join the ward or place name onto a new street's points days or
   weeks later; the street showed when it was added, and the fill shows nothing. A value

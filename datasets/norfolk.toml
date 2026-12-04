@@ -68,9 +68,8 @@ full   = "CIVIC_ADD"
 # Change classes (field values sampled 2026-08-20 against the live layer): a modification
 # touching only these fields is reported in its humanized section instead of the generic
 # Updated Addresses table.
-[classes]
-# TYPE is a site-type vocabulary (RESIDENTIAL, COMMERCIAL, INDUSTRIAL, INSTITUTIONAL,
-# AGRICULTURAL, APARTMENT, CAMPSITE, BEACH ACCESS + typo "BEACH ACCES", DRY HYDRANT,
-# UTILITY, UNMAINTAINED, OTHER). Sparse — 1,725 of 35,121 non-blank (4.9%) — but a flip
-# is a genuine status-style change, the burlington PROPCODE/PROPDESC shape.
-status = ["TYPE"]
+# TYPE is a site-type vocabulary (RESIDENTIAL, COMMERCIAL, CAMPSITE, BEACH ACCESS, DRY
+# HYDRANT, ...), sparse (4.9% non-blank). It was [classes] status until 2026-12-04; status
+# is lifecycle only (owner), so it is an ordinary compared field and a mass recode flags
+# for review. No [classes] left.
+

@@ -20,6 +20,11 @@ osm_compatible = "red-review"
 # the city recorded two modifications, both real (a property reclassification and an
 # Active -> Pending flip). Both entries are pre-emptive.
 ignore_fields = [
+  # Property class, a 1:1 code/description pair (Address, Block, Park, Road, School Lease,
+  # Secondary Building, Tenant, ...): bookkeeping attached to an address, not an address
+  # change (owner 2026-12-04, as brampton PROP_CODE_DESC). Was a status class until then;
+  # stripped from the whole history with backfill_props_hash.py --reapply-ignore.
+  "PROPCODE", "PROPDESC",
   # A faithful 8 dp copy of the point geometry - across all 60,326 rows the worst
   # deviation is 1.35e-5, i.e. the geometry itself at higher precision. The tracker
   # rounds coordinates to 5 dp (~1.1 m), so these can only move on jitter *below* the
@@ -56,15 +61,9 @@ full   = "ADDRESS"
 # (place renames / status changes / boundary reassignments) instead of the
 # generic Updated Addresses table.
 [classes]
-# PROPSTATUS* is the lifecycle flip (Active / Pending, seen 2026-08-03). PROPCODE and
-# PROPDESC are a 1:1 code/description pair (10 values: Address, Block, Park, Road,
-# School Lease, Secondary Building, Tenant, ...) that only ever move together - the one
-# observed change was Tenant -> Secondary Building on 2026-07-07. They are grouped with
-# the lifecycle pair deliberately, against the usual "don't over-group" rule: a row that
-# reclassifies and changes status in the same republish is one upstream decision, and
-# reads better as a Status Change than as a generic update. Both descriptions are kept
-# rather than treated as echoes of their codes, since "20 -> 180" alone is unreadable.
-status = ["PROPSTATUSCODE", "PROPSTATUSDESC", "PROPCODE", "PROPDESC"]
+# PROPSTATUS* is the lifecycle flip (Active / Pending, seen 2026-08-03). [classes] status
+# is lifecycle only (owner 2026-12-04); PROPCODE/PROPDESC moved to ignore_fields.
+status = ["PROPSTATUSCODE", "PROPSTATUSDESC"]
 boundary = ["PROPINFOVALUE_WARD", "CITY"]
 # Subdivision, park and church names on 11,974 rows (Coronation Park, Knox Presbyterian
 # Church, Mill Brook Village Phase l). No rename has been observed yet; classed ahead of
