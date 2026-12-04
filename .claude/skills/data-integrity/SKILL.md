@@ -101,3 +101,16 @@ moving. Refusal badges and "updates paused" panels were removed from `cities.htm
 So a reader cannot tell you a city is stuck — only `addressvault report` and
 `health.py --blocks` can. That is the intended trade: the operator's problem stays the
 operator's.
+
+## Source alerts and `discover`
+
+A city down for `run.KNOWN_OUTAGE_DAYS` pull days, or byte-identical for 90 days, gets a
+`source-down` / `source-stale` issue from `tools/source_alerts.py sync`. The owner answers
+on it from a phone: `discover` queues a read-only look at the city's source (label
+`discovering`), `go` approves what the latest proposal there offers and waits for an
+interactive session (label `go`), `hold` is just acknowledged (`on-hold`). The scheduled
+pass (`review-flags.ps1`) answers each word with `source_alerts.py ack`, then after publish
+runs up to two queued discoveries headless with `discover-source.md` (this folder; also the
+brief to follow by hand), 15 minutes each, and posts each report with `post-discovery`
+(label `discovered`). The brief only reports; a `go` on a re-point is yours to carry out
+in an interactive session, through `city-tune` and the re-point rules.

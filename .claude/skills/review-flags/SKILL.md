@@ -84,10 +84,24 @@ the same flag recurring is an unfinished review.
 
 Every open flag-day is also a GitHub issue (label `flag`) on
 skfd/ontario-address-changes, opened by `tools/flag_issues.py open` with the
-brief inside it, so the operator can review from a phone. The hourly task
-`review-flags.ps1` (18:00-22:00) runs `open`, files the operator's comments
-(`apply`), launches this skill headless for what is left (`inbox`), then
-`publish` renders, commits, pushes and closes what is answered.
+brief inside it, so the operator can review from a phone. The pass
+`review-flags.ps1` (daily 07:00 and 17:00) runs `open`, files the operator's
+comments (`apply`), launches this skill headless for what is left (`inbox`),
+then `publish` renders, commits, pushes and closes what is answered.
+
+The words the operator can answer with are explained once, in
+`FLAGS-GUIDE.md` at the repo root (each issue's footer links there): the
+verdicts, `vault:`, `rule:`, `standing business|technical [until ...]` (files
+the day and rules on the same city + signature + field set for 90 days, 180
+at most), `go` (approves Claude's latest proposal on the issue), and, on
+source-alert issues, `discover`. **`go` is not headless work**: `apply`
+labels the issue `go` and replies with the next monthly discussion date;
+`inbox` leaves `go` answers out; never carry out what one approves from the
+scheduled pass. `python tools/flag_issues.py approved` lists the open `go`
+issues for the interactive session that does them. When proposing a fix that
+needs the owner's approval, end with a "Say go and I'll ..." sentence: that is
+the line the `go` reply quotes. `refresh-bodies [--dry-run]` rewrites the
+open issues' bodies to the current text.
 
 When you are working the inbox, **file through the tool, not by hand**:
 
@@ -109,6 +123,58 @@ the record: an owner who answers with the bare verdict word agrees with your
 reading, and its reasoning is filed as the note ("Owner agreed with Claude's
 reading: ..."). In headless mode skip steps 6-7: the wrapper
 renders, commits and closes.
+
+### Standing rulings
+
+A campaign that flags almost daily (simcoe's Orillia point correction, york's
+Markham point clean-up) can be answered once. The owner comments on one of
+its issues:
+
+```
+standing business [until YYYY-MM-DD]
+where MUNI=ORILLIA          (zero or more where FIELD=VALUE lines)
+The Orillia address-point correction, street by street.
+```
+
+`apply` files that issue's day as a plain verdict comment would (`standing
+technical` goes to you for the rule, as `technical` does; file it with
+`--from-comment` as usual) and appends a ruling to **`standing.toml`** at the
+repo root, one per signature and field set the day carries: id, slug,
+signature, fields, verdict, where, until, note, created, from_issue,
+from_date, from_comment_id, comment_url. `until` defaults to 90 days and may
+not pass 180, or lie in the past; `apply` refuses those with a reply, as it
+does a ruling with no note. Only the owner's comments make rulings.
+
+`flag_issues.py standing` runs in `review-flags.ps1` right after `apply`, so
+it files before you triage. For each open issue dated on or after a ruling's
+origin day, with no owner comment waiting, whose every open entry a ruling
+covers (same slug, signature and field set, not expired, not revoked), it
+measures the day (tools/standing.py):
+
+- the vault has no unanswered anomaly row for the day;
+- each `where` matches at least 95% of the flagged rows (props or canonical
+  fields, case-insensitive);
+- a business ruling on `location`: the moves are not one uniform shift
+  (resultant of the unit move vectors / moves < 0.5), and under 5% of the
+  keys moved location-only in the previous 30 snapshots;
+- the day is at most 3x the largest day already ruled business for that slug,
+  signature and field set.
+
+All pass: it files the day as "the operator's standing ruling S-<id>", with
+the ruling's note and the measured values as the note (a technical ruling
+reuses the rule its origin day was filed with). `_file` re-reads the ruling
+from standing.toml and checks it still traces to the owner's `standing`
+comment; nothing else lets anyone file `business` without a comment. One
+fails: one reply naming the check and its numbers (marked
+`<!-- standing-check -->`), and the issue stays for normal triage: triage it
+as you would any other, and never re-file it under the ruling. A day it
+cannot measure (vault down, no store) is skipped and retried next pass.
+Issues labelled `on-hold` or `go` are left alone.
+
+**To revoke a ruling**, edit standing.toml by hand: add `revoked =
+"YYYY-MM-DD"` to its block. Never delete or rewrite an entry; the file is
+append-only, like flags.toml's history. Commit it with the next publish (it
+is staged with flags.toml).
 
 ## Hard rules
 

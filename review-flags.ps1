@@ -5,7 +5,8 @@
 #
 #   open     one issue per open flag-day (ledger or vault) that has none
 #   apply    the operator's business / vault / hold answers, filed directly
-#   claude   technical/bug answers that need a config rule, and days nobody
+#   standing open days a standing ruling covers, filed if the checks pass
+#   claude  technical/bug answers that need a config rule, and days nobody
 #            has looked at -- the review-flags skill, in print mode
 #   publish  render filed cities, commit flags.toml + datasets + docs, push,
 #            reply on each issue with the commit, close it
@@ -40,6 +41,34 @@ function Log([string]$msg) {
 function Invoke-Logged([string]$commandLine) {
     cmd /c "$commandLine 2>&1" | ForEach-Object { Add-Content $logFile $_; Write-Host $_ }
 }
+
+# BEGIN Invoke-WithTimeout
+# Run $exe with stdin from $inFile, stdout/stderr to "$outBase.out.txt" and
+# "$outBase.err.txt". Returns the exit code, or -1 when it was still running
+# after $seconds and was killed with its whole process tree (Stop-Process
+# would leave claude's children behind). Prints nothing itself.
+function Invoke-WithTimeout([string]$exe, [string[]]$argList, [string]$inFile, [string]$outBase, [int]$seconds) {
+    $sp = @{
+        FilePath               = $exe
+        ArgumentList           = $argList
+        RedirectStandardOutput = "$outBase.out.txt"
+        RedirectStandardError  = "$outBase.err.txt"
+        WorkingDirectory       = (Get-Location).Path  # the brief is named by relative path
+        NoNewWindow            = $true
+        PassThru               = $true
+    }
+    if ($inFile) { $sp.RedirectStandardInput = $inFile }
+    $p = Start-Process @sp
+    $null = $p.Handle  # without it, ExitCode reads empty once the process is gone
+    if ($p.WaitForExit($seconds * 1000)) {
+        $p.WaitForExit()
+        return $p.ExitCode
+    }
+    & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null
+    $null = $p.WaitForExit(10000)
+    return -1
+}
+# END Invoke-WithTimeout
 
 function Test-Online {
     foreach ($ip in '1.1.1.1', '8.8.8.8', '9.9.9.9') {
@@ -121,9 +150,24 @@ Log "ALERTS $(Get-Date -Format o)"
 Invoke-Logged "python tools\source_alerts.py sync"
 if ($LASTEXITCODE -ne 0) { Log "FAILED alerts exit=$LASTEXITCODE (continuing)" }
 
+# The owner's discover / hold / go on those issues: labelled and replied to
+# now, so each comment is consumed in the pass that read it. A discover is
+# only queued here (label discovering); the runs happen after publish.
+Log "ALERT-ACK $(Get-Date -Format o)"
+Invoke-Logged "python tools\source_alerts.py ack"
+if ($LASTEXITCODE -ne 0) { Log "FAILED alert-ack exit=$LASTEXITCODE (continuing)" }
+
 Log "APPLY $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py apply"
 if ($LASTEXITCODE -ne 0) { Log "FAILED apply exit=$LASTEXITCODE"; Finish 'apply' 'failed' 1 }
+
+# The owner's standing rulings (standing.toml) file the open days they cover
+# when every safety check passes; a day that fails one gets a reply and stays
+# in the inbox below. Before Claude, so it does not triage what a ruling
+# files. Not fatal: a failed pass leaves those days to ordinary triage.
+Log "STANDING $(Get-Date -Format o)"
+Invoke-Logged "python tools\flag_issues.py standing"
+if ($LASTEXITCODE -ne 0) { Log "FAILED standing exit=$LASTEXITCODE (continuing)" }
 
 # Anything still in the inbox is Claude's: technical/bug answers wanting a
 # rule, and days nobody has looked at. Four per pass: a triage can mean a
@@ -135,7 +179,8 @@ Log "INBOX $count item(s) for Claude"
 if ($count -gt 0 -and -not $NoClaude) {
     $prompt = @"
 Invoke the review-flags skill (Skill tool) and follow its GitHub section.
-Run ``python tools/flag_issues.py inbox --limit 4`` and work those items in that order; leave the rest for the next hour.
+Run ``python tools/flag_issues.py inbox --limit 4`` and work those items in that order; leave the rest for the next pass.
+- Never carry out what an owner's ``go`` approves (a re-key, re-point, row filter...): ``go`` is work for an interactive session, not for you. The inbox leaves ``go`` answers out; do not go looking for them, and do not triage an issue labelled ``go``.
 
 - kind=operator: the operator already ruled technical or bug on the issue (their note, and a ``rule`` hint if they gave one, are in the inbox). Make the rule real exactly as the skill's step 5 says (config edit, backfill if ignore_fields/keep_fields changed), then file with
   ``python tools/flag_issues.py file <number> --from-comment <comment_id> --verdict <verdict> --note "<their note>" --rule "<what you changed>"`` (add ``--vault <real|schema|artifact>`` only if their comment said so).
@@ -155,5 +200,66 @@ When done, reply with one line per issue: number, what you did.
 Log "PUBLISH $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py publish"
 if ($LASTEXITCODE -ne 0) { Log "FAILED publish exit=$LASTEXITCODE"; Finish 'publish' 'failed' 1 }
+
+# Discoveries the owner asked for with `discover` on a source-alert issue
+# (queued by ALERT-ACK above): headless and read-only, two per pass, the
+# report posted on the issue. Last, so a run killed at the task's 50-minute
+# limit cannot hold up filing or publishing; each run is capped at 15 minutes
+# and none starts with less than 5 left of a 45-minute budget (one took 5-9
+# minutes interactively). The deferred ones stay queued for the next pass. A
+# run that ends without a report says so on the issue and is unqueued, so a
+# city that always times out does not eat every pass. Never fatal. Nothing
+# before 07:00 (a catch-up pass at night must not ping), as for the alerts.
+if (-not $NoClaude -and (Get-Date).Hour -ge 7) {
+    $queue = @()
+    try {
+        $queueJson = python tools\source_alerts.py discover-queue --json --limit 2 | Out-String
+        if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+        # Assigned first: Windows PowerShell's ConvertFrom-Json emits a JSON
+        # array as one object, so @(... | ConvertFrom-Json) would nest it.
+        $parsed = $queueJson | ConvertFrom-Json
+        $queue = @($parsed)
+    } catch { Log "FAILED discover-queue: $_ (continuing)" }
+    Log "DISCOVER-QUEUE $($queue.Count) item(s)"
+    $discoverTools = 'Read,Grep,Glob,Bash,WebFetch,WebSearch,Write'
+    foreach ($q in $queue) {
+        $elapsed = ((Get-Date) - $runStart).TotalMinutes
+        $minutes = [Math]::Min(15, [int][Math]::Floor(45 - $elapsed))
+        if ($minutes -lt 5) {
+            Log "DISCOVER-DEFERRED #$($q.number) $($q.slug): $([int]$elapsed) min into the pass"
+            break
+        }
+        $slug = $q.slug
+        $report = "$logDir\discover-$slug.md"
+        Remove-Item $report -ErrorAction SilentlyContinue  # a dead run must not post the last report
+        $note = if ($q.note) { "The owner's note on the issue: $($q.note)" } else { "The owner left no note." }
+        $prompt = @"
+Read .claude/skills/data-integrity/discover-source.md and follow it exactly. It is read-only: the only file you may write is the report.
+Its values: <slug> = $slug, <number> = $($q.number), <kind> = $($q.kind), <output> = $report
+$note
+"@
+        $promptFile = "$logDir\discover-prompt.txt"
+        Set-Content -Path $promptFile -Value $prompt -Encoding UTF8
+        Log "DISCOVER $(Get-Date -Format o) #$($q.number) $slug (limit $minutes min)"
+        try {
+            $code = Invoke-WithTimeout $claude @('-p', '--permission-mode', 'dontAsk', '--allowedTools', $discoverTools) `
+                $promptFile "$logDir\discover-$slug" ($minutes * 60)
+            foreach ($f in "$logDir\discover-$slug.out.txt", "$logDir\discover-$slug.err.txt") {
+                if (Test-Path $f) { Get-Content $f | ForEach-Object { Add-Content $logFile $_; Write-Host $_ } }
+            }
+            $haveReport = (Test-Path $report) -and ((Get-Item $report).Length -gt 0)
+            if ($haveReport) {
+                if ($code -ne 0) { Log "DISCOVER-PARTIAL #$($q.number) exit=$code (posting what it wrote)" }
+                Invoke-Logged "python tools\source_alerts.py post-discovery $($q.number) `"$report`""
+            } else {
+                $why = "the run ended (exit $code) without writing a report"
+                if ($code -eq -1) { $why = "the run hit its $minutes-minute limit before writing a report" }
+                Log "DISCOVER-FAILED #$($q.number) $slug`: $why"
+                Invoke-Logged "python tools\source_alerts.py post-discovery $($q.number) --failed `"$why`""
+            }
+            if ($LASTEXITCODE -ne 0) { Log "FAILED post-discovery #$($q.number) exit=$LASTEXITCODE (continuing)" }
+        } catch { Log "DISCOVER-FAILED #$($q.number) $slug`: $_ (continuing)" }
+    }
+}
 
 Finish 'publish' 'done' 0

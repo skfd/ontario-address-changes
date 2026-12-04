@@ -3,17 +3,26 @@
     python tools/flag_issues.py open       # one issue per open flag-day that has none
     python tools/flag_issues.py inbox      # what is waiting: operator verdicts, unreviewed days
     python tools/flag_issues.py apply      # file the operator's business/hold answers (no model)
+    python tools/flag_issues.py standing   # file days a standing ruling covers (tools/standing.py)
     python tools/flag_issues.py file N --verdict V --note N [--rule R] [--vault V] [--from-comment ID]
     python tools/flag_issues.py propose N --verdict V --note N
     python tools/flag_issues.py publish    # render filed cities, commit, push, close their issues
+    python tools/flag_issues.py approved   # open issues the owner answered `go` on (flag and source-alert)
+    python tools/flag_issues.py refresh-bodies [--dry-run]  # rewrite open issue bodies to today's text
 
 flags.toml (and the vault's own ledger) stay the record; the issues mirror it.
 An issue is opened for every (slug, date) holding content off the site -- or
 flagged by the vault alone -- with the review brief inside it and the links a
 reviewer needs, and it closes only once every question on it has a verdict
-filed where verdicts live. The operator answers by commenting; the hourly task
-(review-flags.ps1) reads the comment, files it, re-renders, pushes, and
-replies with the commit.
+filed where verdicts live. The operator answers by commenting; the pass at
+07:00 and 17:00 (review-flags.ps1) reads the comment, files it, re-renders,
+pushes, and replies with the commit. The words an answer can use are in
+FLAGS-GUIDE.md; every issue carries a short footer linking there.
+
+``go`` is not a verdict: it approves what Claude last proposed on the issue (a
+re-key, a re-point, a row filter...). ``apply`` labels the issue ``go`` and
+says when it will be done; the work waits for an interactive session, and the
+headless pass never sees it (``inbox`` leaves it out; ``approved`` lists it).
 
 Two things are never done from a comment by anyone but the repository owner:
 a ``business`` verdict (it publishes to the site) and a vault ``real`` (it says
@@ -37,23 +46,28 @@ import re
 import sqlite3
 import subprocess
 import sys
-from datetime import date as date_t, datetime
+from datetime import date as date_t, datetime, time as time_t, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from src import diff, flags, registry  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import standing  # noqa: E402  (tools/standing.py: standing rulings)
+
 REPO = "skfd/ontario-address-changes"
 OWNER_LOGIN = REPO.split("/")[0]
 # The bot account's token, for writes only. Unset: writes use gh's own login.
 BOT_TOKEN_ENV = "FLAG_BOT_GH_TOKEN"
 SITE = "https://skfd.github.io/ontario-address-changes"
+GUIDE = f"https://github.com/{REPO}/blob/main/FLAGS-GUIDE.md"
 BRIEF = os.path.join(ROOT, ".claude", "skills", "review-flags", "brief.py")
 
 DAY_MARK = "<!-- flag-day: {slug} {date} -->"
 DAY_RE = re.compile(r"<!-- flag-day: (\S+) (\d{4}-\d{2}-\d{2}) -->")
 BOT_MARK = "<!-- flag-bot -->"
+GO_MARK = "<!-- go-ack -->"  # the reply to a `go`; never itself a proposal to approve
 
 LEDGER_VERDICTS = ("business", "technical", "bug")
 VAULT_VERDICTS = ("real", "schema", "artifact")
@@ -68,6 +82,7 @@ LABELS = {
     "vault": ("0e8a16", "the vault flagged the same day"),
     "vault-only": ("0e8a16", "flagged by the vault alone; no site event"),
     "licence-blocked": ("e4e669", "city publishes no pages; a verdict releases nothing"),
+    "go": ("1d76db", "owner approved the proposed fix; next interactive session"),
     "verdict:business": ("0075ca", "the city really changed"),
     "verdict:technical": ("bfdadc", "the feed changed, the city did not"),
     "verdict:bug": ("d73a4a", "the data was not true of the world"),
@@ -214,13 +229,40 @@ _FIRST = re.compile(r"^\s*(?:>\s*)?" + _MD + r"(?:verdict\s*[:=]\s*)?" + _MD + r
 _VAULT = re.compile(r"^\s*vault\s*[:=]\s*(real|schema|artifact)\b" + _SEP + r"(.*)$",
                     re.IGNORECASE)
 _RULE = re.compile(r"^\s*rule\s*[:=]\s*(.+)$", re.IGNORECASE)
+_GO = re.compile(r"^\s*(?:>\s*)?" + _MD + r"go(?![A-Za-z0-9'’])" + _MD + _SEP + r"(.*)$",
+                 re.IGNORECASE)
+
+
+def parse_go(body):
+    """``go`` on the first non-blank line: the owner approves what Claude last
+    proposed. Not a verdict -- it files nothing. ``{"go": True, "note": ...}``,
+    or None. Usable on source-alert issues too, where it means the same."""
+    lines = [l.strip() for l in (body or "").splitlines() if l.strip()]
+    m = _GO.match(lines[0]) if lines else None
+    if not m:
+        return None
+    rest = m.group(1).strip()
+    note = ([rest] if re.search(r"[^\W_]", rest) else []) + lines[1:]
+    return {"go": True, "verdict": None, "vault": None, "rule": "",
+            "note": " ".join(note).strip(), "bare": False}
 
 
 def parse_verdict(body, vault_only=False):
     """A verdict comment: first non-blank line names the verdict, the rest is
     the note. Optional lines ``vault: real|schema|artifact`` and ``rule: ...``.
     Returns None when the comment is not a verdict at all (a question, a
-    remark), so ordinary conversation on an issue files nothing."""
+    remark), so ordinary conversation on an issue files nothing. A ``go``
+    comes back as ``parse_go`` returns it (``"go": True``, no verdict); a
+    ``standing ...`` ruling as ``standing.parse`` returns it."""
+    go = parse_go(body)
+    if go:
+        return go
+    st = standing.parse(body)  # `standing business|technical ...`: tools/standing.py
+    if st is not None:
+        if vault_only and "error" not in st:
+            return {"error": "this day is flagged by the vault alone; a standing ruling covers "
+                             "site events, so there is nothing here for it to cover"}
+        return st
     lines = [l.rstrip() for l in (body or "").splitlines()]
     lines = [l for l in lines if l.strip()]
     if not lines:
@@ -345,6 +387,93 @@ def unread_operator_comment(cmts):
     return None
 
 
+# ---- `go`: the owner approves Claude's proposal ----
+
+def pending_commands(cmts):
+    """``(verdict_comment, go_comment)``: the owner's newest verdict comment and
+    newest ``go`` since the bot last spoke, each or None. Apart, because the
+    owner can answer ``hold`` and ``go`` between two passes (#78 asked for just
+    that), and one reply to either would bury the other."""
+    last_bot = max((c["createdAt"] for c in cmts if is_bot(c)), default="")
+    verdict = go = None
+    for c in sorted(cmts, key=lambda c: c["createdAt"], reverse=True):
+        if is_bot(c) or c["createdAt"] <= last_bot or not is_owner(c):
+            continue
+        v = parse_verdict(c.get("body"))
+        if v is None:
+            continue
+        if v.get("go"):
+            go = go or c
+        else:
+            verdict = verdict or c
+    return verdict, go
+
+
+_SAY_GO = re.compile(r"\b(?:say|reply(?:\s+with)?|answer(?:\s+with)?)\s+[*_`\"']*go\b",
+                     re.IGNORECASE)
+_SETTLE = re.compile(r"What would settle it\s*:", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"[.!?](?=\s+[A-Z(\[`*_\"']|\s*$)")
+
+
+def _sentence_at(text, start):
+    line = text[start:].split("\n", 1)[0].strip()
+    m = _SENTENCE_END.search(line)
+    line = line[:m.end()] if m else line
+    return line if len(line) <= 400 else line[:399] + "…"
+
+
+def proposal_to_approve(cmts, before=None):
+    """What a ``go`` approves: the "Say go ..." sentence of Claude's newest
+    comment that has one (or else its "What would settle it: ..." sentence),
+    among the bot's comments older than ``before``. None when there is none.
+    The bot's own replies to an earlier ``go`` are skipped."""
+    for c in sorted(cmts, key=lambda c: c["createdAt"], reverse=True):
+        body = c.get("body") or ""
+        if not is_bot(c) or GO_MARK in body or (before and c["createdAt"] >= before):
+            continue
+        m = _SAY_GO.search(body) or _SETTLE.search(body)
+        if m:
+            said = _sentence_at(body, m.start())
+            if not _READING.search(said):  # a later bare word must never adopt the reply
+                return said
+    return None
+
+
+def next_monthly_discussion(now=None):
+    """The next monthly discussion: the last Sunday of this month at 18:30, or
+    of next month once this month's has passed (or it is past 18:30 on it)."""
+    now = now or datetime.now()
+
+    def last_sunday(y, m):
+        first_next = date_t(y + m // 12, m % 12 + 1, 1)
+        d = first_next - timedelta(days=1)
+        return d - timedelta(days=(d.weekday() + 1) % 7)  # Monday 0 .. Sunday 6
+
+    d = last_sunday(now.year, now.month)
+    if d < now.date() or (d == now.date() and now.time() > time_t(18, 30)):
+        y, m = (now.year + 1, 1) if now.month == 12 else (now.year, now.month + 1)
+        d = last_sunday(y, m)
+    return d
+
+
+def go_reply(proposal, note, now=None):
+    """The one reply to a ``go``: what was approved and when it gets done."""
+    when = next_monthly_discussion(now)
+    lines = [GO_MARK,
+             "Approved (`go`). Nothing is filed by this. The work waits for the next "
+             f"interactive session: at the latest the monthly discussion on Sunday {when:%Y-%m-%d} "
+             "at 18:30. The scheduled passes do not act on it.", ""]
+    if proposal:
+        lines += ["What was approved:", f"> {proposal}", ""]
+    else:
+        lines += ["I found no proposal on this issue saying what `go` would do; the session "
+                  "reads the thread and asks if it is unclear.", ""]
+    if note:
+        lines += [f"Your note: {note}", ""]
+    lines.append("The issue stays open until that work lands and its question has a verdict.")
+    return "\n".join(lines)
+
+
 # ---- issue bodies ----
 
 def _brief_text(slug, date):
@@ -382,46 +511,43 @@ def _vault_section(row):
     return "\n".join(lines) + "\n\n"
 
 
-_AGREE = ("Once Claude has posted its reading here, the word alone is enough to agree "
-          "with it: a bare word that matches the reading files it with Claude's reasoning "
-          "as the note. A bare word that differs from the reading, or with no reading "
-          "yet, is refused -- give your own note.\n\n")
+_PASSES = ("Only the owner's comments are read. The pass at 07:00 and 17:00 files the "
+           "answer, re-renders, pushes and replies here.\n")
+_GUIDE_LINE = f"What each word does, and what to do on a mixed day: [FLAGS-GUIDE.md]({GUIDE})\n"
 
 
 def _how_to_answer(vault_flagged, vault_only):
+    """The footer on every flag issue: the words, one line each, and the link
+    to FLAGS-GUIDE.md, which is the one place they are explained."""
+    head = ("## How to answer\n"
+            "First line of your comment, then a note (the note is the record). A bare word "
+            "agrees with Claude's reading.\n\n")
     if vault_only:
-        return (
-            "## How to answer\n"
-            "Comment with one of these words on the first line, then your reasoning "
-            "(the note is required and is the record):\n\n"
-            "- `artifact` -- what arrived is not true of the world; no address changed\n"
-            "- `schema` -- the source changed what it publishes, not the addresses\n"
-            "- `real` -- the addresses really moved (owner only)\n"
-            "- `hold` -- keep it open; say what is missing\n\n"
-            + _AGREE +
-            "Only the repository owner's comments are read. The hourly task files the "
-            "verdict in the vault and closes this issue.\n")
-    text = (
-        "## How to answer\n"
-        "Comment with one of these words on the first line, then your reasoning "
-        "(the note is required and is the record):\n\n"
-        "- `business` -- the city really changed; publish it (owner only)\n"
-        "- `technical` -- the feed changed, the city did not; Claude makes the config "
-        "rule that stops the recurrence (a `rule: ...` line tells it what you have in mind)\n"
-        "- `bug` -- the data is not true of the world; held, and the vault is told\n"
-        "- `hold` -- keep it open; say what is missing\n\n"
-        + _AGREE)
+        return (head +
+                "- `artifact` -- what arrived is not true of the world\n"
+                "- `schema` -- the source changed what it publishes, not the addresses\n"
+                "- `real` -- the addresses really moved (owner only)\n"
+                "- `hold` -- keep it open; say what is missing\n"
+                "- `go` -- approve Claude's latest proposal; done in the next interactive session\n\n"
+                + _PASSES + _GUIDE_LINE)
+    text = (head +
+            "- `business` -- the city really changed; publish it (owner only)\n"
+            "- `technical` -- the feed changed, not the city; Claude writes the config rule "
+            "(`rule: ...` to steer it)\n"
+            "- `bug` -- the data is not true of the world; held, and the vault is told\n"
+            "- `hold` -- keep it open; say what is missing, or what is real\n"
+            "- `standing business|technical [until YYYY-MM-DD]` -- this day, and the same "
+            "flag here for 90 days (180 at most)\n"
+            "- `go` -- approve Claude's latest proposal; done in the next interactive session\n")
     if vault_flagged:
-        text += ("Add a second line `vault: real|schema|artifact` to answer the vault's "
-                 "question on the same comment; until both are answered the issue "
-                 "stays open.\n\n")
-    text += ("Only the repository owner's comments are read. The hourly task (18:00 to "
-             "22:00) files the verdict, re-renders the city, pushes, and replies here "
-             "with the commit.\n")
-    return text
+        text += ("- `vault: real|schema|artifact` -- a second line answering the vault's own "
+                 "question; the issue stays open until both are answered\n")
+    return text + ("\nOne verdict covers the whole city-day.\n" + _PASSES + _GUIDE_LINE)
 
 
-def build_body(slug, date, entries, vault_row, ds):
+def build_body(slug, date, entries, vault_row, ds, brief=None):
+    """The issue body. ``brief`` reuses a brief already made (refresh-bodies)
+    instead of running brief.py again."""
     vault_only = not entries
     licence_blocked = ds is not None and not ds.publish_reports
     parts = [DAY_MARK.format(slug=slug, date=date), ""]
@@ -434,8 +560,8 @@ def build_body(slug, date, entries, vault_row, ds):
             parts.append("")
         if len(entries) > 1:
             parts.append(f"This day carries {len(entries)} held events; one verdict "
-                         "applies to all of them. If they differ, answer `hold` and "
-                         "file them apart on the laptop.")
+                         "applies to all of them. If some are real and some are noise, see "
+                         f"[mixed days]({GUIDE}#mixed-days).")
             parts.append("")
     else:
         parts.append("Flagged by the vault alone: the pull moved, but the site recorded "
@@ -464,7 +590,9 @@ def build_body(slug, date, entries, vault_row, ds):
     parts.append(_how_to_answer(bool(vault_row) and not vault_row.get("verdict"), vault_only))
     if entries:
         parts.append("<details><summary>Review brief (rows, transitions, this city's "
-                     "past flags)</summary>\n\n```\n" + _brief_text(slug, date) + "\n```\n</details>")
+                     "past flags)</summary>\n\n```\n"
+                     + (brief if brief is not None else _brief_text(slug, date))
+                     + "\n```\n</details>")
     return "\n".join(parts)
 
 
@@ -580,8 +708,11 @@ def _convert_vault_only(iss, slug, date, entries, vrow, ds):
     return True
 
 
-def _inbox(limit=0):
-    """Everything waiting on someone: operator verdicts to file, days to triage."""
+def _inbox(limit=0, go=True):
+    """Everything waiting on someone: operator verdicts to file, days to triage,
+    and the owner's ``go`` answers (kind ``go``, for ``apply`` to label and
+    acknowledge). ``go=False`` leaves those out -- before the limit, so they
+    never take a headless slot: a ``go`` is interactive work."""
     ledger_days = open_ledger_days()
     items = []
     for iss in list_issues(state="open"):
@@ -594,31 +725,56 @@ def _inbox(limit=0):
                 # A widened vault-only issue (#18) has its vault answer already.
                 "vault_answered": any(l.startswith("vault:") for l in iss["labels"])}
         cmts = comments(iss["number"])
-        c = pending_operator_comment(cmts)
+        c, g = pending_commands(cmts)
+        if g:
+            gv = parse_go(g["body"])
+            go_item = {**item, "kind": "go", "comment_id": g["id"], "comment_url": g.get("url"),
+                       "note": gv["note"],
+                       "proposal": proposal_to_approve(cmts, before=g["createdAt"])}
         if c:
             v = adopt_reading(parse_verdict(c["body"], vault_only=vault_only), cmts, c)
             item.update(kind="operator", comment_id=c["id"], comment_url=c.get("url"), **v)
+            if g and not v.get("error") and v.get("verdict") in ("technical", "bug"):
+                # Left for headless Claude, which reads it as pending: a reply
+                # to the go now would bury it. Label only; Claude's filing
+                # comment answers the thread.
+                go_item["quiet"] = True
+        elif g:
+            item = None  # a go alone; any remark beside it is answered by the go's reply
         elif unread_operator_comment(cmts):
             item["kind"] = "unread"
-        elif "needs-triage" in iss["labels"]:
+        elif "needs-triage" in iss["labels"] and "go" not in iss["labels"]:
             item["kind"] = "triage"
         else:
-            continue  # proposed, on hold, or half-filed: waiting on the operator
-        items.append(item)
+            continue  # proposed, on hold, approved or half-filed: waiting on the operator
+        if item:
+            items.append(item)
+        if g:
+            items.append(go_item)
+    if not go:
+        items = [it for it in items if it["kind"] != "go"]
     # The operator's answers first (content is waiting on them), then the
     # oldest unreviewed days.
-    items.sort(key=lambda it: (it["kind"] != "operator", it["date"], it["number"]))
+    items.sort(key=lambda it: (it["kind"] not in ("operator", "go"), it["date"], it["number"]))
     return items[:limit] if limit else items
 
 
 def cmd_inbox(args):
-    items = _inbox(args.limit)
+    """What the headless pass works: never a ``go`` (that is interactive work;
+    ``apply`` labels it and ``approved`` lists it)."""
+    everything = _inbox()
+    items = [it for it in everything if it["kind"] != "go"]
+    items = items[:args.limit] if args.limit else items
+    gos = [it for it in everything if it["kind"] == "go"]
     if args.json:
         print(json.dumps(items, indent=2))
         return
     if not items:
         print("inbox empty")
-        return
+    if gos and not args.limit:
+        print(f"  ({len(gos)} `go` answer(s) not yet acknowledged; `apply` labels them, "
+              "`approved` lists them; not headless work: "
+              + ", ".join(f"#{it['number']}" for it in gos) + ")")
     for it in items:
         if it["kind"] == "operator":
             what = it.get("error") or f"{it.get('verdict') or ''} {('vault:' + it['vault']) if it.get('vault') else ''}".strip()
@@ -630,10 +786,15 @@ def cmd_inbox(args):
             print(f"  #{it['number']} {it['slug']} {it['date']}  needs triage{done}")
 
 
-def _file(number, slug, date, verdict, vault, note, rule, vault_note, from_comment, actor):
+def _file(number, slug, date, verdict, vault, note, rule, vault_note, from_comment, actor,
+          standing_rulings=None):
     """File what can be filed, post what was done, relabel. Returns the list of
-    things filed (for the comment) and whether the issue is now fully answered."""
-    if not from_comment:
+    things filed (for the comment) and whether the issue is now fully answered.
+    ``standing_rulings`` stands in for ``from_comment``: each ruling is re-read
+    from standing.toml and traced back to the owner's comment that made it."""
+    if standing_rulings:
+        _verify_standing(slug, verdict, vault, standing_rulings)
+    elif not from_comment:
         bad = {verdict, vault} & OWNER_ONLY
         if bad:
             raise PermissionError(f"{'/'.join(sorted(bad))} may only be filed from the owner's "
@@ -664,6 +825,66 @@ def _file(number, slug, date, verdict, vault, note, rule, vault_note, from_comme
     return done, problems
 
 
+def _today():
+    return date_t.today()
+
+
+def _verify_standing(slug, verdict, vault, rulings):
+    """A standing ruling authorizes a filing only as what it was: the owner's
+    own comment, still in force. Re-read each ruling from standing.toml (so a
+    caller cannot hand in a made-up one), check it is active and says this
+    verdict for this city, and check its comment is still the owner's
+    ``standing`` comment saying so. Raises PermissionError otherwise."""
+    if vault:
+        raise PermissionError("a standing ruling files no vault answer")
+    on_disk = {int(r["id"]): r for r in standing.load()}
+    seen = {}
+    for given in rulings:
+        r = on_disk.get(int(given["id"]))
+        if r is None or r.get("from_comment_id") != given.get("from_comment_id"):
+            raise PermissionError(f"standing ruling S-{given['id']} is not in standing.toml")
+        if not standing.is_active(r, _today()):
+            raise PermissionError(f"standing ruling S-{r['id']} is revoked or expired")
+        if r["slug"] != slug or r["verdict"] != verdict:
+            raise PermissionError(f"standing ruling S-{r['id']} says {r['verdict']!r} for "
+                                  f"{r['slug']}, not {verdict!r} for {slug}")
+        n = int(r["from_issue"])
+        if n not in seen:
+            seen[n] = comments(n)
+        src = next((c for c in seen[n] if c["id"] == r["from_comment_id"]), None)
+        said = standing.parse(src["body"]) if src is not None else None
+        if src is None or not is_owner(src) or not said or said.get("verdict") != verdict:
+            raise PermissionError(f"standing ruling S-{r['id']} does not trace back to the "
+                                  f"owner's `standing {verdict}` comment on #{n}")
+
+
+def _record_standing(it):
+    """Record the ruling an owner's ``standing`` comment makes, scoped to the
+    day it was posted on. Returns the lines to add to the filing reply, or
+    None after replying with why it was refused (nothing recorded or filed)."""
+    n = it["number"]
+    until, err = standing.terms(it["standing"], _today())
+    if not err and not it.get("note"):
+        err = ("A standing ruling needs a note: it is restated on every day it files, so say "
+               "what the campaign is. Nothing was filed or recorded. " + standing.USAGE)
+    key = (it["slug"], it["date"])
+    entries = open_ledger_days().get(key) or [
+        f for f in flags.load_ledger() if (f.get("slug"), f.get("date")) == key]
+    if not err and not entries:
+        err = ("This day has no site event in the flag ledger, so there is nothing for a "
+               "standing ruling to cover. Nothing was filed or recorded.")
+    if err:
+        comment(n, err)
+        return None
+    rulings = standing.record(it["slug"], it["date"], entries, it["verdict"],
+                              it["standing"]["where"], until, it["note"], n, it["comment_id"],
+                              it.get("comment_url") or "", _today().isoformat())
+    for r in rulings:
+        print(f"  standing #{n}: S-{r['id']} {r['verdict']} {r['slug']} {r['signature']} "
+              f"{r['fields']} until {r['until']}")
+    return [standing.describe(r) for r in rulings]
+
+
 def _post_filed(number, actor, done, problems, note, hold=False, slug=None, date=None,
                 vault_answered=False):
     lines = []
@@ -679,9 +900,9 @@ def _post_filed(number, actor, done, problems, note, hold=False, slug=None, date
     if done and not hold:
         if slug and not vault_answered and _vault_question_open(slug, date):
             lines.append("\nThe vault's question about this day is still open: answer it with "
-                         "a comment whose first line is `vault: real|schema|artifact`, then "
-                         "your note. The issue stays open until then.")
-        lines.append("\nThe city re-renders and pushes on the next hourly pass; this issue "
+                         "a comment whose first line starts with `real`, `schema` or "
+                         "`artifact`, then your note. The issue stays open until then.")
+        lines.append("\nThe city re-renders and pushes on the next pass (07:00 or 17:00); this issue "
                      "closes with the commit once every question on it is answered.")
     comment(number, "\n".join(lines))
 
@@ -719,6 +940,9 @@ def cmd_file(args):
     ensure_labels()
     done, problems = _file(args.number, iss["slug"], iss["date"], args.verdict, args.vault,
                            args.note, args.rule or "", args.vault_note, args.from_comment, actor)
+    if args.from_comment:  # a `standing technical` apply recorded, now filed by Claude
+        done += [standing.describe(r) for r in standing.load()
+                 if r.get("from_comment_id") == args.from_comment]
     _post_filed(args.number, actor, done, problems, args.note, slug=iss["slug"], date=iss["date"],
                 vault_answered=bool(args.vault))
     _labels_after(args.number, args.verdict, args.vault, hold=False)
@@ -743,24 +967,38 @@ def cmd_propose(args):
 
 def cmd_apply(args):
     """The operator's answers that need no model: business, vault real/schema/
-    artifact, hold. technical/bug need a rule made real, so they are left for
-    Claude and listed."""
+    artifact, hold, and ``go`` (labelled and acknowledged, never filed).
+    technical/bug need a rule made real, so they are left for Claude and listed."""
     ensure_labels()
     left = []
     for it in _inbox():
         n = it["number"]
         if it["kind"] == "unread":
             comment(n, "I could not read a verdict in your last comment, so nothing was filed. "
-                       "Start its first line with one of: business, technical, bug, hold "
-                       "(bold is fine), then the note. If it was a question, it waits for "
-                       "an interactive session.")
+                       "Start its first line with one of: business, technical, bug, hold, "
+                       "standing, go (bold is fine), then the note. If it was a question, it "
+                       f"waits for an interactive session. The words: [FLAGS-GUIDE.md]({GUIDE})")
             print(f"  unread #{n}: owner comment is not a verdict; replied")
+            continue
+        if it["kind"] == "go":
+            relabel(n, add=["go"], remove=["needs-triage", "needs-operator"])
+            if it.get("quiet"):
+                print(f"  go #{n}: approved and labelled; no reply, a verdict beside it "
+                      "is left for Claude")
+            else:
+                comment(n, go_reply(it.get("proposal"), it.get("note")))
+                print(f"  go #{n}: approved, queued for the next interactive session")
             continue
         if it["kind"] != "operator":
             continue
         if it.get("error"):
             comment(n, it["error"])
             continue
+        made = []
+        if it.get("standing"):
+            made = _record_standing(it)
+            if made is None:
+                continue  # refused, and replied why
         verdict, vault = it.get("verdict"), it.get("vault")
         if verdict in ("technical", "bug"):
             left.append(it)  # a rule has to be made real, not just written down
@@ -777,6 +1015,7 @@ def cmd_apply(args):
             continue
         done, problems = _file(n, it["slug"], it["date"], verdict, vault, it["note"],
                                it.get("rule", ""), it.get("vault_note"), it["comment_id"], "the operator")
+        done += made
         _post_filed(n, "the operator", done, problems, it["note"], slug=it["slug"], date=it["date"],
                     vault_answered=bool(vault))
         _labels_after(n, verdict if done else None, vault if done else None, hold=False)
@@ -791,6 +1030,92 @@ def cmd_apply(args):
             print(f"  for Claude: #{it['number']} {it['slug']} {it['date']} operator says "
                   f"{it['verdict']} -- {it.get('note', '')[:80]}")
     print(f"apply: {len(left)} operator verdict(s) need a rule made real")
+
+
+STANDING_SKIP_LABELS = {"on-hold", "go", "vault-only"}
+
+
+def cmd_standing(args):
+    """File the open flag-days a standing ruling covers, when every safety
+    check passes (tools/standing.py). Runs after ``apply``, before headless
+    Claude, so Claude does not triage what a ruling files. A day that fails a
+    check gets one reply naming it and stays with a human; a day that cannot be
+    measured now (vault down, no store) is skipped quietly for the next pass."""
+    rulings = standing.active(standing.load(), _today())
+    if not rulings:
+        print("standing: no ruling in force")
+        return
+    ensure_labels()
+    ledger_days = open_ledger_days()
+    ledger = flags.load_ledger()
+    vault, filed, failed = None, 0, 0
+    for iss in list_issues(state="open"):
+        n, key = iss["number"], (iss["slug"], iss["date"])
+        if key not in ledger_days or iss["labels"] & STANDING_SKIP_LABELS:
+            continue
+        if any(l.startswith("verdict:") for l in iss["labels"]):
+            continue  # filed already, waiting for publish
+        cands = standing.cover(ledger_days[key], rulings, *key)
+        if not cands:
+            continue
+        if any(int(r["from_issue"]) == n for _, rs in cands for r in rs):
+            continue  # the ruling's own day, filed from the comment itself
+        cmts = comments(n)
+        if pending_operator_comment(cmts) or unread_operator_comment(cmts):
+            continue  # the owner has spoken on this one; apply or Claude has it
+        if any(standing.CHECK_MARK in (c.get("body") or "") for c in cmts):
+            continue  # failed a check once; it is a human's now
+        if vault is None:
+            vault = vault_changes()
+            if vault is None:
+                print("standing: vault unreachable; filing nothing this pass")
+                return
+        ds = _dataset(key[0])
+        try:
+            if ds is None:
+                raise standing.Unmeasurable(f"no dataset {key[0]}")
+            pairs, checks, ok = standing.choose(ds, key[0], key[1], cands, ledger,
+                                                vault.get(key))
+        except standing.Unmeasurable as e:
+            print(f"  #{n} {key[0]} {key[1]}: cannot measure now ({e}); next pass")
+            continue
+        if not ok:
+            comment(n, standing.failure_reply(cands, checks))
+            failed += 1
+            print(f"  #{n} {key[0]} {key[1]}: failed "
+                  + ", ".join(c["check"] for c in checks if not c["ok"]) + "; replied")
+            continue
+        if len({r["verdict"] for _, r in pairs}) > 1:
+            print(f"  #{n} {key[0]} {key[1]}: rulings disagree on the verdict; left for triage")
+            continue
+        verdict = pairs[0][1]["verdict"]
+        rule = ""
+        if verdict == "technical":
+            rules = {standing.origin_rule(r, ledger) for _, r in pairs}
+            if "" in rules:
+                print(f"  #{n} {key[0]} {key[1]}: the ruling's own day has no rule filed "
+                      "yet; next pass")
+                continue
+            rule = "; ".join(sorted(rules))
+        note = standing.filing_note(pairs, checks)
+        rs = list({r["id"]: r for _, r in pairs}.values())
+        actor = "the operator's standing ruling " + ", ".join(
+            f"S-{r['id']} ({r['comment_url']})" for r in rs)
+        try:
+            done, problems = _file(n, key[0], key[1], verdict, None, note, rule, "", "", actor,
+                                   standing_rulings=rs)
+        except PermissionError as e:
+            print(f"  #{n} {key[0]} {key[1]}: REFUSED {e}")
+            continue
+        _post_filed(n, actor, done, problems, note, slug=key[0], date=key[1],
+                    vault_answered=True)  # check (a): the vault has nothing open here
+        _labels_after(n, verdict if done else None, None, hold=False)
+        filed += bool(done)
+        for d in done:
+            print(f"  filed #{n}: {d} (standing)")
+        for p in problems:
+            print(f"  PROBLEM #{n}: {p}")
+    print(f"standing: {filed} filed, {failed} left for triage on a failed check")
 
 
 def _git(*args):
@@ -847,7 +1172,8 @@ def cmd_publish(args):
     ready = [i for i in ready if (i["slug"], i["date"]) not in still_open]
     commit_url = None
     try:
-        _git("add", "flags.toml", "datasets", "docs")
+        _git("add", "flags.toml", "datasets", "docs",
+             *(["standing.toml"] if os.path.exists(standing.LEDGER_PATH) else []))
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode:
             names = ", ".join(f"{i['slug']} {i['date']}" for i in ready if i["slug"] not in failed)
             _git("commit", "-m", f"Review flags: {names}")
@@ -861,7 +1187,8 @@ def cmd_publish(args):
     for iss in ready:
         if iss["slug"] in failed:
             comment(iss["number"], "Verdict filed, but re-rendering this city failed; the next "
-                                   "hourly pass retries. Check logs/flags-review.log on the laptop.")
+                                   "pass (07:00 or 17:00) retries. Check logs/flags-review.log "
+                                   "on the laptop.")
             continue
         body = "Answered. " + (f"Published in {commit_url}." if commit_url
                                else "Nothing on the site changed.")
@@ -875,7 +1202,7 @@ AWAITING_SITE = "<!-- awaiting-site -->"
 
 
 def _note_awaiting_site(iss):
-    """Say once, not hourly, why an answered issue is not closing."""
+    """Say once, not every pass, why an answered issue is not closing."""
     print(f"  #{iss['number']} {iss['slug']} {iss['date']}: answered, but the site has not "
           "imported this day yet; left open")
     if any(AWAITING_SITE in (c.get("body") or "") for c in comments(iss["number"])):
@@ -888,6 +1215,130 @@ def _note_awaiting_site(iss):
 
 def _reviewed_days():
     return {(f["slug"], f["date"]) for f in flags.load_ledger() if f.get("status") == "reviewed"}
+
+
+# ---- source-alert footer, approved list, body refresh ----
+
+ALERT_FOOTER_MARK = "<!-- answer-footer -->"
+
+
+def alert_footer():
+    """The footer on source-alert issues (tools/source_alerts.py): its words and
+    the guide. Starts with a marker, so refresh-bodies can swap it in place."""
+    return "\n".join([
+        ALERT_FOOTER_MARK,
+        "## How to answer",
+        "First line of your comment (only the owner's comments are read):",
+        "",
+        "- `discover` -- the next pass (07:00 or 17:00) looks for where this source went "
+        "and posts what it finds here",
+        "- `go` -- approve what the latest proposal here offers (a re-point, say); done in "
+        "the next interactive session",
+        "- `hold` -- noted; the issue stays open",
+        "",
+        f"What each word does: [FLAGS-GUIDE.md]({GUIDE})",
+    ])
+
+
+def cmd_approved(args):
+    """The open issues the owner answered ``go`` on -- flag and source-alert --
+    for the interactive session that does the work."""
+    rows = gh_json("issue", "list", "--repo", REPO, "--label", "go", "--state", "open",
+                   "--limit", "500", "--json", "number,title,url,labels") or []
+    out = []
+    for r in sorted(rows, key=lambda r: r["number"]):
+        names = {l["name"] for l in r.get("labels", [])}
+        kind = ("flag" if "flag" in names else
+                "source-alert" if any(n.startswith("source-") for n in names) else "other")
+        out.append({"number": r["number"], "title": r["title"], "url": r["url"], "kind": kind})
+    if args.json:
+        print(json.dumps(out, indent=2))
+        return
+    if not out:
+        print("no approved (`go`) issues open")
+        return
+    for it in out:
+        print(f"  #{it['number']} [{it['kind']}] {it['title']}\n      {it['url']}")
+    print(f"approved: {len(out)} issue(s) waiting for an interactive session")
+
+
+_BRIEF_RE = re.compile(r"<details><summary>Review brief[^<]*</summary>\n\n```\n(.*)\n```\n</details>",
+                       re.DOTALL)
+_MARKER_RE = re.compile(r"<!--.*?-->")
+
+
+def _same_text(a, b):
+    def norm(t):
+        return "\n".join(l.rstrip() for l in (t or "").replace("\r", "").strip().split("\n"))
+    return norm(a) == norm(b)
+
+
+def _keep_markers(old, new):
+    """Any marker the old body carried that the new one lacks (another tool's,
+    say) is kept, right after the first line."""
+    lost = [m for m in _MARKER_RE.findall(old or "") if m not in new]
+    if not lost:
+        return new
+    first, _, rest = new.partition("\n")
+    return "\n".join([first, *lost]) + ("\n" + rest if rest else "")
+
+
+def refreshed_flag_body(iss, ledger, vault):
+    """Today's ``build_body`` for an open flag issue, or None to leave it. The
+    entries are the day's whole ledger, filed or not (an issue filed but not
+    yet published is not vault-only), and the brief is the one already in the
+    body, not a fresh brief.py run."""
+    slug, date = iss["slug"], iss["date"]
+    entries = [f for f in ledger if f["slug"] == slug and f["date"] == date]
+    if entries and "vault-only" in iss["labels"]:
+        return None  # open widens these, with a comment saying so
+    old = iss.get("body") or ""
+    m = _BRIEF_RE.search(old)
+    new = build_body(slug, date, entries, vault.get((slug, date)), _dataset(slug),
+                     brief=m.group(1) if m else None)
+    return _keep_markers(old, new)
+
+
+def refreshed_alert_body(body):
+    """A source-alert body with today's footer: swapped in at its marker, or
+    added at the end of one that has none yet."""
+    head = (body or "").replace("\r", "").split(ALERT_FOOTER_MARK, 1)[0].rstrip()
+    return head + "\n\n" + alert_footer()
+
+
+def cmd_refresh_bodies(args):
+    """Rewrite the open issues' bodies to today's text -- flag issues with
+    ``build_body``, source alerts with ``alert_footer`` -- only where the text
+    differs. ``--dry-run`` writes nothing."""
+    edited = same = 0
+
+    def update(n, old, new, what):
+        nonlocal edited, same
+        if new is None or _same_text(old, new):
+            same += 1
+            return
+        edited += 1
+        print(f"  {'would edit' if args.dry_run else 'edited'} #{n} ({what})")
+        if not args.dry_run:
+            gh("issue", "edit", str(n), "--repo", REPO, "--body-file", "-", input=new,
+               write=True)
+
+    vault = vault_changes()
+    if vault is None:
+        print("refresh-bodies: vault unreachable; flag issues left as they are")
+    else:
+        ledger = flags.load_ledger()
+        for iss in list_issues(state="open"):
+            update(iss["number"], iss.get("body"), refreshed_flag_body(iss, ledger, vault),
+                   f"flag {iss['slug']} {iss['date']}")
+    for kind in ("down", "stale"):
+        rows = gh_json("issue", "list", "--repo", REPO, "--label", f"source-{kind}",
+                       "--state", "open", "--limit", "500", "--json", "number,body") or []
+        for r in rows:
+            update(r["number"], r.get("body"), refreshed_alert_body(r.get("body")),
+                   f"source-{kind}")
+    print(f"refresh-bodies: {edited} {'to edit' if args.dry_run else 'edited'}, "
+          f"{same} already current")
 
 
 def main(argv=None):
@@ -912,7 +1363,14 @@ def main(argv=None):
     sp.add_argument("--verdict", required=True, choices=LEDGER_VERDICTS + VAULT_VERDICTS)
     sp.add_argument("--note", required=True)
     sp.set_defaults(func=cmd_propose)
+    sub.add_parser("standing").set_defaults(func=cmd_standing)
     sub.add_parser("publish").set_defaults(func=cmd_publish)
+    sp = sub.add_parser("approved", help="open issues answered `go`, for the interactive session")
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(func=cmd_approved)
+    sp = sub.add_parser("refresh-bodies", help="rewrite open issue bodies to today's text")
+    sp.add_argument("--dry-run", action="store_true", help="print what would change")
+    sp.set_defaults(func=cmd_refresh_bodies)
     args = p.parse_args(argv)
     args.func(args)
 
