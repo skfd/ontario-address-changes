@@ -460,7 +460,7 @@ def test_issue_18_a_closed_vault_only_issue_takes_on_the_site_events(monkeypatch
     assert "mass-added" in edit[0][edit[0].index("--title") + 1]
     body = edit[1]
     assert "Flagged by the vault alone" not in body
-    assert "answered `schema`" in body and "Add a second line `vault:" not in body
+    assert "answered `schema`" in body and "`vault: real|schema|artifact` -- a second line" not in body
     assert "824 added in one day" in body and "`business`" in body
     (n, add, remove), = g.relabels
     assert n == 18 and remove == ["vault-only"]
@@ -586,3 +586,266 @@ def test_site_measured_reads_the_store_without_writing_it():
         conn.commit()
         conn.close()
         assert fi.site_measured(ds, "2026-09-15") is True
+
+
+# ---- `go`: the owner approves Claude's proposal (#78, haliburton 2026-11-14) ----
+
+ISSUE78_REPLY = (
+    fi.BOT_MARK + "\nAgreed: the licence block shouldn't change how a day is read.\n\n"
+    "**The fix is to make the noise not happen, rather than splitting the verdict.** Re-key "
+    "haliburton on the ARN via `tools/recanonicalize.py`, e.g. with proofs.\n\n"
+    "Suggested now: reply `hold`. Say go and I'll do the haliburton re-key (backup, "
+    "recanonicalize, verify, re-render) next.")
+
+
+def _issue78(labels=("flag", "needs-operator", "city:haliburton")):
+    return {"number": 78, "url": "u78", "slug": "haliburton", "date": "2026-11-14",
+            "state": "OPEN", "labels": set(labels), "title": "haliburton 2026-11-14 — mass-added",
+            "body": ""}
+
+
+def _go_world(monkeypatch, cmts, labels=("flag", "needs-operator", "city:haliburton")):
+    g = _GH(monkeypatch, cmts)
+    _open_world(monkeypatch, {("haliburton", "2026-11-14"): [{}]}, {}, [_issue78(labels)])
+    monkeypatch.setattr(fi.flags, "review", lambda *a, **k: (_ for _ in ()).throw(
+        AssertionError("go must file nothing")))
+    monkeypatch.setattr(fi, "vault_review", lambda *a, **k: (_ for _ in ()).throw(
+        AssertionError("go must file nothing")))
+    return g
+
+
+def test_go_is_parsed_as_a_command_not_a_verdict():
+    for body in ("go", "Go.", "**go**", "> go", " GO ", "go -- do the re-key",
+                 "go ahead\nthe ARN check first"):
+        v = fi.parse_verdict(body)
+        assert v and v["go"] is True and v["verdict"] is None and v["vault"] is None, body
+    assert fi.parse_go("go -- do the re-key")["note"] == "do the re-key"
+    assert fi.parse_go("go ahead\nthe ARN check first")["note"] == "ahead the ARN check first"
+    assert fi.parse_go("go")["note"] == ""
+    for body in ("going to look tomorrow", "good catch", "gone", "go's fine?", "business"):
+        assert fi.parse_go(body) is None, body
+    # Nothing owner-only can be filed from a go comment.
+    assert fi.parse_verdict("go", vault_only=True)["go"] is True
+
+
+def test_go_is_pending_so_nothing_buries_it_and_it_is_never_unread(monkeypatch):
+    cmts = [_c(ISSUE78_REPLY, "2026-12-04T15:22:25Z", cid="reply"),
+            _c("go", "2026-12-04T18:00:00Z", cid="go")]
+    # open's reopen / widen waits on it like any answer.
+    assert fi.pending_operator_comment(cmts)["id"] == "go"
+    assert fi.pending_commands(cmts) == (None, cmts[1])
+    _go_world(monkeypatch, cmts)
+    (item,) = fi._inbox()
+    assert item["kind"] == "go" and item["comment_id"] == "go"
+    assert item["proposal"] == ("Say go and I'll do the haliburton re-key (backup, "
+                                "recanonicalize, verify, re-render) next.")
+    assert fi._inbox(go=False) == []
+
+
+def test_go_apply_labels_replies_once_and_files_nothing(monkeypatch):
+    cmts = [_c(ISSUE78_REPLY, "2026-12-04T15:22:25Z", cid="reply"),
+            _c("**go** -- ARN check first", "2026-12-04T18:00:00Z", cid="go")]
+    g = _go_world(monkeypatch, cmts)
+    fi.cmd_apply(type("A", (), {"json": False})())
+    assert g.relabels == [(78, ["go"], ["needs-triage", "needs-operator"])]
+    (n, said), = g.comments
+    assert n == 78 and fi.GO_MARK in said
+    assert "> Say go and I'll do the haliburton re-key" in said
+    assert "Your note: ARN check first" in said
+    assert "I could not read a verdict" not in said
+    assert "Claude's reading: **" not in said  # a later bare word must not adopt it
+    when = fi.next_monthly_discussion()
+    assert f"{when:%Y-%m-%d}" in said and "18:30" in said
+    # The reply un-pends the go, and the labelled issue is not triage either.
+    g.cmts.append(_c(fi.BOT_MARK + "\n" + said, "2026-12-04T22:00:00Z", cid="ack"))
+    _open_world(monkeypatch, {("haliburton", "2026-11-14"): [{}]}, {},
+                [_issue78(("flag", "needs-triage", "go", "city:haliburton"))])
+    assert fi._inbox() == []
+    fi.cmd_apply(type("A", (), {"json": False})())
+    assert len(g.comments) == 1  # one reply, not one per pass
+
+
+def test_go_finds_no_proposal_in_its_own_reply_or_after_itself():
+    ack = _c(fi.BOT_MARK + "\n" + fi.go_reply("Say go and I'll re-key.", ""),
+             "2026-12-05T00:00:00Z", cid="ack")
+    assert fi.proposal_to_approve([ack]) is None
+    later = _c(ISSUE78_REPLY, "2026-12-06T00:00:00Z", cid="later")
+    assert fi.proposal_to_approve([later], before="2026-12-05T00:00:00Z") is None
+    # With no "Say go", the reading's "What would settle it" sentence stands.
+    assert fi.proposal_to_approve([_c(ISSUE5_READING, "2026-09-10T22:04:29Z")]) == (
+        "What would settle it: confirm this is that same re-survey stream, then it "
+        "publishes collapsed as Location Adjustments.")
+    assert "no proposal" in fi.go_reply(None, "")
+
+
+def test_hold_and_go_between_two_passes_are_both_handled(monkeypatch):
+    cmts = [_c(ISSUE78_REPLY, "2026-12-04T15:22:25Z", cid="reply"),
+            _c("hold -- the ~150 real rows must publish", "2026-12-04T18:00:00Z", cid="hold"),
+            _c("go", "2026-12-04T18:01:00Z", cid="go")]
+    g = _go_world(monkeypatch, cmts)
+    kinds = sorted(it["kind"] for it in fi._inbox())
+    assert kinds == ["go", "operator"]
+    fi.cmd_apply(type("A", (), {"json": False})())
+    said = [b for _, b in g.comments]
+    assert len(said) == 2
+    assert any(b.startswith("Held open") for b in said) and any(fi.GO_MARK in b for b in said)
+
+
+def test_go_beside_a_technical_left_for_claude_labels_without_burying_it(monkeypatch, capsys):
+    cmts = [_c(ISSUE78_REPLY, "2026-12-04T15:22:25Z", cid="reply"),
+            _c("go", "2026-12-04T18:00:00Z", cid="go"),
+            _c("technical: apostrophe restyle", "2026-12-04T18:01:00Z", cid="tech")]
+    g = _go_world(monkeypatch, cmts)
+    fi.cmd_apply(type("A", (), {"json": True})())
+    assert g.relabels == [(78, ["go"], ["needs-triage", "needs-operator"])]
+    assert g.comments == []  # Claude still reads the technical as pending
+    left = fi._inbox(go=False)
+    assert [it["kind"] for it in left] == ["operator"] and left[0]["verdict"] == "technical"
+
+
+def test_headless_inbox_never_carries_a_go(monkeypatch, capsys):
+    cmts = [_c(ISSUE78_REPLY, "2026-12-04T15:22:25Z", cid="reply"),
+            _c("go", "2026-12-04T18:00:00Z", cid="go")]
+    _go_world(monkeypatch, cmts)
+    import json
+    fi.cmd_inbox(type("A", (), {"json": True, "limit": 4})())
+    assert json.loads(capsys.readouterr().out) == []
+    fi.cmd_inbox(type("A", (), {"json": False, "limit": 4})())  # what the prompt runs
+    out = capsys.readouterr().out
+    assert "#78" not in out and "inbox empty" in out
+    fi.cmd_inbox(type("A", (), {"json": False, "limit": 0})())  # interactive: said apart
+    assert "#78" in capsys.readouterr().out
+
+
+def test_next_monthly_discussion_is_the_last_sunday_at_18_30():
+    from datetime import date, datetime
+    f = fi.next_monthly_discussion
+    assert f(datetime(2026, 12, 4, 9, 0)) == date(2026, 12, 27)
+    assert f(datetime(2026, 12, 27, 18, 0)) == date(2026, 12, 27)   # the day itself, before
+    assert f(datetime(2026, 12, 27, 18, 30)) == date(2026, 12, 27)
+    assert f(datetime(2026, 12, 27, 19, 0)) == date(2027, 1, 31)    # past 18:30: next month
+    assert f(datetime(2026, 12, 29, 9, 0)) == date(2027, 1, 31)     # across the year
+    assert f(datetime(2027, 2, 1, 9, 0)) == date(2027, 2, 28)
+    assert f(datetime(2026, 11, 30, 9, 0)) == date(2026, 12, 27)    # Nov 29 has passed
+
+
+def test_approved_lists_go_issues_of_both_kinds(monkeypatch, capsys):
+    monkeypatch.setattr(fi, "gh_json", lambda *a: [
+        {"number": 90, "title": "wps: source down", "url": "u90",
+         "labels": [{"name": "source-down"}, {"name": "go"}]},
+        {"number": 78, "title": "haliburton 2026-11-14", "url": "u78",
+         "labels": [{"name": "flag"}, {"name": "go"}]}])
+    fi.cmd_approved(type("A", (), {"json": False})())
+    out = capsys.readouterr().out
+    assert out.index("#78 [flag]") < out.index("#90 [source-alert]") and "u90" in out
+
+
+# ---- the footer, and the guide it points to ----
+
+FLAG_WORDS = ("`business`", "`technical`", "`bug`", "`hold`", "`standing", "`go`",
+              "`vault:", "`rule:")
+
+
+def test_the_footer_names_every_word_and_links_the_guide():
+    full = fi._how_to_answer(vault_flagged=True, vault_only=False)
+    for w in FLAG_WORDS:
+        assert w in full, w
+    assert fi.GUIDE in full and "07:00" in full and "17:00" in full
+    assert "hourly" not in full and "18:00" not in full
+    assert full.startswith("## How to answer")
+    assert len(full.strip().splitlines()) <= 16  # compact: the guide holds the rest
+    assert "`vault:" not in fi._how_to_answer(vault_flagged=False, vault_only=False)
+    vo = fi._how_to_answer(vault_flagged=True, vault_only=True)
+    for w in ("`artifact`", "`schema`", "`real`", "`hold`", "`go`"):
+        assert w in vo, w
+    assert "`business`" not in vo and fi.GUIDE in vo
+    alert = fi.alert_footer()
+    for w in ("`discover`", "`go`", "`hold`"):
+        assert w in alert, w
+    assert fi.GUIDE in alert and alert.startswith(fi.ALERT_FOOTER_MARK)
+
+
+def test_the_guide_explains_every_word_and_the_mixed_day():
+    text = open(os.path.join(ROOT, "FLAGS-GUIDE.md"), encoding="utf-8").read()
+    for w in FLAG_WORDS + ("`discover`", "`real`", "`schema`", "`artifact`"):
+        assert w in text, w
+    assert "## Mixed days" in text and "haliburton 2026-11-14" in text
+    assert "07:00 and 17:00" in text and "90 days" in text and "180 days" in text
+    assert "95%" in text and "last Sunday" in text
+
+
+def test_no_stale_pass_times_in_the_tools():
+    for rel in ("tools/flag_issues.py", "tools/source_alerts.py",
+                ".claude/skills/review-flags/SKILL.md"):
+        text = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        assert "18:00" not in text and "hourly" not in text.lower(), rel
+
+
+def test_a_multi_event_day_points_at_mixed_days():
+    body = fi.build_body("lambton", "2026-09-15", LAMBTON_ENTRIES, None, None, brief="(b)")
+    assert "#mixed-days" in body and "file them apart on the laptop" not in body
+
+
+# ---- refresh-bodies ----
+
+def _refresh_world(monkeypatch, flag_issues, alerts, ledger, vault=None):
+    g = _GH(monkeypatch, [])
+    monkeypatch.setattr(fi, "list_issues", lambda state="all": flag_issues)
+    monkeypatch.setattr(fi, "vault_changes", lambda days=400: {} if vault is None else vault)
+    monkeypatch.setattr(fi.flags, "load_ledger", lambda *a, **k: ledger)
+    monkeypatch.setattr(fi, "_brief_text", lambda slug, date: (_ for _ in ()).throw(
+        AssertionError("refresh reuses the brief in the body")))
+    monkeypatch.setattr(fi, "gh_json", lambda *a: [r for r in alerts if f"source-{r['kind']}" in a])
+    return g
+
+
+def _old_flag_body(entries):
+    body = fi.build_body("lambton", "2026-09-15", entries, None, None, brief="the old brief")
+    i = body.index("## How to answer")
+    j = body.index("<details>")
+    old_footer = ("## How to answer\nComment with one of these words...\n\nOnly the repository "
+                  "owner's comments are read. The hourly task (18:00 to 22:00) files it.\n")
+    return body[:i] + old_footer + "\n" + body[j:]
+
+
+def test_refresh_rewrites_only_what_differs_and_keeps_brief_and_markers(monkeypatch):
+    # Filed but not yet published: the entries are reviewed, the issue is open.
+    filed = [{**e, "status": "reviewed"} for e in LAMBTON_ENTRIES]
+    stale = {**_issue18(labels=("flag", "city:lambton")),
+             "body": _old_flag_body(LAMBTON_ENTRIES).replace(
+                 "-->", "-->\n<!-- awaiting-site -->", 1)}
+    alert_old = {"kind": "down", "number": 40,
+                 "body": "<!-- source-alert: down wps -->\n<!-- flag-bot -->\nEvery pull failed."}
+    g = _refresh_world(monkeypatch, [stale], [alert_old], filed)
+    fi.cmd_refresh_bodies(type("A", (), {"dry_run": False})())
+    edits = {a[2]: i for a, w, i in g.calls if a[:2] == ("issue", "edit") and w}
+    assert set(edits) == {"18", "40"}
+    new = edits["18"]
+    assert new.startswith("<!-- flag-day: lambton 2026-09-15 -->\n<!-- awaiting-site -->")
+    assert "Flagged by the vault alone" not in new and "824 added in one day" in new
+    assert "the old brief" in new and fi.GUIDE in new and "hourly" not in new
+    a = edits["40"]
+    assert a.startswith("<!-- source-alert: down wps -->\n<!-- flag-bot -->\nEvery pull failed.")
+    assert a.rstrip().endswith(fi.alert_footer().rstrip())
+    # A second run over what the first wrote changes nothing.
+    stale["body"], alert_old["body"] = new + "\n", a.replace("\n", "\r\n")
+    g.calls.clear()
+    fi.cmd_refresh_bodies(type("A", (), {"dry_run": False})())
+    assert not g.calls
+
+
+def test_refresh_dry_run_writes_nothing_and_an_unreachable_vault_skips_flags(monkeypatch, capsys):
+    stale = {**_issue18(labels=("flag", "city:lambton")), "body": _old_flag_body(LAMBTON_ENTRIES)}
+    g = _refresh_world(monkeypatch, [stale], [], LAMBTON_ENTRIES)
+    fi.cmd_refresh_bodies(type("A", (), {"dry_run": True})())
+    assert not g.calls and "would edit #18" in capsys.readouterr().out
+    monkeypatch.setattr(fi, "vault_changes", lambda days=400: None)
+    fi.cmd_refresh_bodies(type("A", (), {"dry_run": False})())
+    assert not g.calls and "vault unreachable" in capsys.readouterr().out
+
+
+def test_refresh_leaves_a_vault_only_issue_with_new_site_events_to_open(monkeypatch):
+    iss = {**_issue18(), "body": "<!-- flag-day: lambton 2026-09-15 -->\nold"}
+    g = _refresh_world(monkeypatch, [iss], [], LAMBTON_ENTRIES)
+    fi.cmd_refresh_bodies(type("A", (), {"dry_run": False})())
+    assert not g.calls

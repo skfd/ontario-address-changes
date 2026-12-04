@@ -135,7 +135,8 @@ Log "INBOX $count item(s) for Claude"
 if ($count -gt 0 -and -not $NoClaude) {
     $prompt = @"
 Invoke the review-flags skill (Skill tool) and follow its GitHub section.
-Run ``python tools/flag_issues.py inbox --limit 4`` and work those items in that order; leave the rest for the next hour.
+Run ``python tools/flag_issues.py inbox --limit 4`` and work those items in that order; leave the rest for the next pass.
+- Never carry out what an owner's ``go`` approves (a re-key, re-point, row filter...): ``go`` is work for an interactive session, not for you. The inbox leaves ``go`` answers out; do not go looking for them, and do not triage an issue labelled ``go``.
 
 - kind=operator: the operator already ruled technical or bug on the issue (their note, and a ``rule`` hint if they gave one, are in the inbox). Make the rule real exactly as the skill's step 5 says (config edit, backfill if ignore_fields/keep_fields changed), then file with
   ``python tools/flag_issues.py file <number> --from-comment <comment_id> --verdict <verdict> --note "<their note>" --rule "<what you changed>"`` (add ``--vault <real|schema|artifact>`` only if their comment said so).

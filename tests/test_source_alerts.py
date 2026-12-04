@@ -33,6 +33,15 @@ def test_the_marker_round_trips():
     assert list(sa._marked_slugs(body, "stale")) == []
 
 
+def test_alert_bodies_end_with_the_answer_footer():
+    for _, body in (sa._down_issue("wps", DOWN["wps"]),
+                    sa._stale_issue("peel-region", STALE["peel-region"])):
+        assert body.endswith(sa.fi.alert_footer())
+        assert "`discover`" in body and "FLAGS-GUIDE.md" in body
+        # refresh-bodies finds it current, so a fresh issue is never rewritten
+        assert sa.fi._same_text(body, sa.fi.refreshed_alert_body(body))
+
+
 def test_quiet_hours_touch_nothing(monkeypatch, capsys):
     class _Night:
         @staticmethod
