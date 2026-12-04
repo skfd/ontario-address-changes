@@ -156,3 +156,11 @@ if __name__ == "__main__":
     test_ledger_append_is_idempotent_and_survives_tomllib()
     test_holds_follow_the_verdict()
     print("\nALL ASSERTIONS PASSED")
+
+
+def test_full_riding_with_a_class_field_is_still_class_exempt():
+    classes = {"boundary": ["MU", "Community"]}
+    assert flags._class_exempt(("Community", "full"), classes)
+    assert flags._class_exempt(("Community",), classes)
+    assert not flags._class_exempt(("full",), classes)
+    assert not flags._class_exempt(("Community", "full", "street"), classes)

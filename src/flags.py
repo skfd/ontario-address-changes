@@ -90,8 +90,12 @@ def _fieldset(m):
 def _class_exempt(fs, classes):
     """Configured change classes (status, boundary, place_name) are deliberate
     per-city publish decisions; a sweep confined to one class's fields is not
-    suspicious by definition."""
+    suspicious by definition. ``full`` riding along does not break that: the
+    full address is built from the other fields, so a hamlet change rewrites it
+    too (oxford 2026-11-11 flagged [Community, full] beside [Community])."""
     fset = {f.lower() for f in fs}
+    if len(fset) > 1:
+        fset.discard("full")
     return any(fset <= {s.lower() for s in srcs} for srcs in (classes or {}).values())
 
 
