@@ -849,3 +849,32 @@ def test_refresh_leaves_a_vault_only_issue_with_new_site_events_to_open(monkeypa
     g = _refresh_world(monkeypatch, [iss], [], LAMBTON_ENTRIES)
     fi.cmd_refresh_bodies(type("A", (), {"dry_run": False})())
     assert not g.calls
+
+
+def test_a_vault_line_alone_answers_the_vault():
+    v = fi.parse_verdict("vault: real")
+    assert v["vault"] == "real" and v["verdict"] is None and v["bare"]
+    v = fi.parse_verdict("**vault: schema** fields came and went")
+    assert v["vault"] == "schema" and v["note"] == "fields came and went" and not v["bare"]
+    assert fi.parse_verdict("vault is weird today") is None
+
+
+def _reading_comment(word, when="2026-12-01T00:00:00Z"):
+    return {"body": fi.BOT_MARK + f"\nClaude's reading: **{word}**, but this verdict is yours.\n\n"
+                    "Points corrected street by street.\n\nReply `x` alone to agree.",
+            "createdAt": when, "author": {"login": "skfd"}}
+
+
+def test_a_bare_vault_word_agrees_with_its_paired_reading():
+    src = {"createdAt": "2026-12-02T00:00:00Z"}
+    v = fi.adopt_reading(fi.parse_verdict("vault: real"), [_reading_comment("business")], src)
+    assert not v.get("error") and "Points corrected" in v["note"]
+    v = fi.adopt_reading(fi.parse_verdict("real"), [_reading_comment("technical")], src)
+    assert v.get("error")
+
+
+def test_a_bare_vault_word_matching_the_filed_verdict_is_accepted():
+    src = {"createdAt": "2026-12-02T00:00:00Z"}
+    v = fi.adopt_reading(fi.parse_verdict("vault: real"), [_reading_comment("technical")], src,
+                         labels={"flag", "verdict:business"})
+    assert not v.get("error") and "business" in v["note"]

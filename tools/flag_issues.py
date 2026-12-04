@@ -269,7 +269,15 @@ def parse_verdict(body, vault_only=False):
         return None
     m = _FIRST.match(lines[0])
     if not m:
-        return None
+        # `vault: real ...` as a comment of its own: the natural way to answer
+        # the vault's question alone (the 2026-12-04 replies asked for it so).
+        mv = _VAULT.match(re.sub(r"^\s*(?:>\s*)?[*_`~]*", "", lines[0]))
+        if not mv:
+            return None
+        first = re.sub(r"^[*_`~]+\s*", "", mv.group(2).strip())
+        note = " ".join([first] + [l.strip() for l in lines[1:]]).strip()
+        return {"verdict": None, "vault": mv.group(1).lower(), "rule": "", "note": note,
+                "vault_note": note, "bare": not note}
     word = m.group(1).lower()
     out = {"verdict": None, "vault": None, "rule": "", "note": "", "bare": False}
     rest = m.group(2).strip()
@@ -339,14 +347,30 @@ def latest_reading(cmts, before=None):
     return None
 
 
-def adopt_reading(v, cmts, src):
+# The vault's word that says the same thing as each ledger verdict.
+VAULT_PAIR = {"business": "real", "technical": "schema", "bug": "artifact"}
+
+
+def adopt_reading(v, cmts, src, labels=()):
     """A bare verdict word agrees with Claude's reading: file it with that
-    reading's reasoning as the note. A bare word that has no reading to agree
+    reading's reasoning as the note. A bare vault word also agrees with a
+    reading of its paired ledger verdict (business/real, technical/schema,
+    bug/artifact), and with the owner's own ledger verdict already filed on the
+    issue (its ``verdict:*`` label). A bare word that has no reading to agree
     with, or disagrees with it, carries no note and is refused, saying which."""
     if not v or v.get("error") or v.get("verdict") == "hold" or not v.get("bare"):
         return v
     word = v.get("verdict") or v.get("vault")
+    vault_word = v.get("vault") and not v.get("verdict")
+    if vault_word:
+        filed = next((k for k in VAULT_PAIR if f"verdict:{k}" in labels), None)
+        if filed and VAULT_PAIR[filed] == word:
+            note = (f"Owner answered the vault's question to match the `{filed}` verdict "
+                    "already filed on this day.")
+            return {**v, "note": note, "vault_note": note, "adopted_reading": True}
     reading = latest_reading(cmts, before=src.get("createdAt"))
+    if vault_word and reading and VAULT_PAIR.get(reading[0]) == word:
+        reading = (word, reading[1])
     if reading is None or not reading[1]:
         return {**v, "error": (
             f"`{word}` on its own files nothing here: there is no Claude's reading on this "
@@ -732,7 +756,8 @@ def _inbox(limit=0, go=True):
                        "note": gv["note"],
                        "proposal": proposal_to_approve(cmts, before=g["createdAt"])}
         if c:
-            v = adopt_reading(parse_verdict(c["body"], vault_only=vault_only), cmts, c)
+            v = adopt_reading(parse_verdict(c["body"], vault_only=vault_only), cmts, c,
+                              labels=iss["labels"])
             item.update(kind="operator", comment_id=c["id"], comment_url=c.get("url"), **v)
             if g and not v.get("error") and v.get("verdict") in ("technical", "bug"):
                 # Left for headless Claude, which reads it as pending: a reply

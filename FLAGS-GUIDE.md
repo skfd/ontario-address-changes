@@ -90,8 +90,10 @@ Next pass: the bot acknowledges and labels the issue `on-hold`.
 ### `vault: real|schema|artifact` [note]
 
 The answer to the vault's question. Under a verdict, put it on the second
-line: `vault: schema ...`. As a comment of its own, start with the word
-itself, without `vault:` (`schema: fields came and went`). `real` is
+line: `vault: schema ...`. As a comment of its own, `vault: schema ...` or
+just `schema ...` both work. A bare `vault: real` with no note is enough when
+it matches Claude's reading (business pairs with real, technical with schema,
+bug with artifact) or the verdict you already filed on that day. `real` is
 **owner only**. Next pass: filed in the vault.
 
 ### `rule: ...`
