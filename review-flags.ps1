@@ -5,7 +5,8 @@
 #
 #   open     one issue per open flag-day (ledger or vault) that has none
 #   apply    the operator's business / vault / hold answers, filed directly
-#   claude   technical/bug answers that need a config rule, and days nobody
+#   standing open days a standing ruling covers, filed if the checks pass
+#   claude  technical/bug answers that need a config rule, and days nobody
 #            has looked at -- the review-flags skill, in print mode
 #   publish  render filed cities, commit flags.toml + datasets + docs, push,
 #            reply on each issue with the commit, close it
@@ -159,6 +160,14 @@ if ($LASTEXITCODE -ne 0) { Log "FAILED alert-ack exit=$LASTEXITCODE (continuing)
 Log "APPLY $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py apply"
 if ($LASTEXITCODE -ne 0) { Log "FAILED apply exit=$LASTEXITCODE"; Finish 'apply' 'failed' 1 }
+
+# The owner's standing rulings (standing.toml) file the open days they cover
+# when every safety check passes; a day that fails one gets a reply and stays
+# in the inbox below. Before Claude, so it does not triage what a ruling
+# files. Not fatal: a failed pass leaves those days to ordinary triage.
+Log "STANDING $(Get-Date -Format o)"
+Invoke-Logged "python tools\flag_issues.py standing"
+if ($LASTEXITCODE -ne 0) { Log "FAILED standing exit=$LASTEXITCODE (continuing)" }
 
 # Anything still in the inbox is Claude's: technical/bug answers wanting a
 # rule, and days nobody has looked at. Four per pass: a triage can mean a

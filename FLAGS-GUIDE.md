@@ -130,7 +130,18 @@ triage and are not filed by the ruling:
 - less than 95% of the flagged rows match a `where` line;
 - for a `location` flag: the points all moved the same way (a uniform shift,
   seen in the resultant of the move vectors), or they moved back and forth
-  (oscillation). Either one means something other than routine point edits.
+  (oscillation). Either one means something other than routine point edits;
+- the day is more than 3 times the biggest day you already ruled the same way,
+  or it also carries a different signature (a location ruling never files a
+  day that also has a mass add).
+
+When a day falls back, the bot says so once on that issue, with the numbers,
+and leaves it for you.
+
+A note is required: a bare `standing business` is refused. The ruling covers
+days from its own issue's date onward, so it does not sweep up older open
+days; answer those one by one. To end a ruling early, ask a session to revoke
+it (`standing.toml` keeps every ruling; revoking adds a date).
 
 Use it for a city that flags the same way every week or month, once you have
 seen a few of them and they were all the same.
