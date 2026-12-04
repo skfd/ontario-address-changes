@@ -1038,6 +1038,12 @@ def cmd_apply(args):
                        "with the verdict word and the reasoning (the word alone is enough "
                        "only to agree with Claude's reading on the issue).")
             continue
+        if made and (it["slug"], it["date"]) not in open_ledger_days():
+            # A ruling posted on a day already filed: record it, file nothing more.
+            comment(n, "Standing ruling recorded (this day itself was already filed):\n"
+                       + "\n".join(f"- {d}" for d in made) + f"\n\nNote: {it['note']}")
+            print(f"  standing #{n}: recorded on an already-filed day")
+            continue
         done, problems = _file(n, it["slug"], it["date"], verdict, vault, it["note"],
                                it.get("rule", ""), it.get("vault_note"), it["comment_id"], "the operator")
         done += made

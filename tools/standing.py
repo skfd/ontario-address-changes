@@ -366,29 +366,52 @@ def _move(m):
     return (dx, dy) if (dx or dy) else None
 
 
+def _move_key(m):
+    """The point move as (old, new) at 5 decimals: unit rows riding one
+    building's point share it, so they count as one move."""
+    old = {"latitude": m.get("latitude"), "longitude": m.get("longitude")}
+    for c in m.get("changes", []):
+        if c["field"] in ("latitude", "longitude"):
+            old[c["field"]] = c["old"]
+    try:
+        return tuple(round(float(v), 5) for v in (old["latitude"], old["longitude"],
+                                                   m["latitude"], m["longitude"]))
+    except (TypeError, ValueError):
+        return None
+
+
 def uniform_ratio(rows):
-    """Resultant length of the unit move vectors over the number of moves: 1.0
-    when every point went the same way (a datum shift, a re-projection), near 0
-    when they scatter (points re-placed lot by lot). (ratio, moves)."""
+    """Resultant length of the unit move vectors over the number of distinct
+    moves: 1.0 when every point went the same way (a datum shift, a
+    re-projection), near 0 when they scatter (points re-placed lot by lot).
+    Rows sharing one old->new point move (a building's unit rows riding its
+    point, york 11-05's 208 at 1 Clark Ave W) count once, as the owner ruled
+    2026-12-04. (ratio, distinct moves, rows moved)."""
     sx = sy = 0.0
-    n = 0
+    n = rows_moved = 0
+    seen = set()
     for m in rows:
         v = _move(m)
         if v is None:
             continue
+        rows_moved += 1
+        key = _move_key(m)
+        if key in seen:
+            continue
+        seen.add(key)
         L = math.hypot(*v)
         sx, sy, n = sx + v[0] / L, sy + v[1] / L, n + 1
-    return (math.hypot(sx, sy) / n if n else None), n
+    return (math.hypot(sx, sy) / n if n else None), n, rows_moved
 
 
 def check_uniform(rows):
-    ratio, n = uniform_ratio(rows)
+    ratio, n, rows_moved = uniform_ratio(rows)
     if ratio is None:
         return _check("uniform", False, f"uniform shift: no measurable point move among "
                                         f"{len(rows):,} rows")
     return _check("uniform", ratio < UNIFORM_MAX,
-                  f"uniform shift: resultant {ratio:.2f} over {n:,} moves (needs under "
-                  f"{UNIFORM_MAX})")
+                  f"uniform shift: resultant {ratio:.2f} over {n:,} distinct moves "
+                  f"({rows_moved:,} rows; needs under {UNIFORM_MAX})")
 
 
 def check_oscillation(keys, moved_before):

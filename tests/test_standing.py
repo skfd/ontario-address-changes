@@ -215,20 +215,29 @@ def _scatter(n, bearing=None, m=10.0):
         b = math.radians(bearing if bearing is not None else i * 360 / n)
         dlat = m * math.cos(b) / 111_320
         dlon = m * math.sin(b) / (111_320 * math.cos(math.radians(44.6)))
-        out.append(_row(f"k{i}", lat=44.6 + dlat, lon=-79.4 + dlon, olat=44.6, olon=-79.4))
+        o = 44.6 + i * 0.001  # each its own point, as in a real datum shift
+        out.append(_row(f"k{i}", lat=o + dlat, lon=-79.4 + dlon, olat=o, olon=-79.4))
     return out
 
 
 def test_uniform_shift_passes_scattered_moves_and_fails_a_datum_shift():
-    ratio, n = standing.uniform_ratio(_scatter(40))
-    assert n == 40 and ratio < 0.01
+    ratio, n, rows = standing.uniform_ratio(_scatter(40))
+    assert n == rows == 40 and ratio < 0.01
     assert standing.check_uniform(_scatter(40))["ok"]
     c = standing.check_uniform(_scatter(40, bearing=135))
-    assert not c["ok"] and "resultant 1.00 over 40 moves" in c["text"]
+    assert not c["ok"] and "resultant 1.00 over 40 distinct moves" in c["text"]
     # A latitude-only move uses the row's own longitude as the old one.
     r = _row("a", lat=44.6001, olat=44.6)
-    assert standing.uniform_ratio([r]) == (1.0, 1)
+    assert standing.uniform_ratio([r]) == (1.0, 1, 1)
     assert not standing.check_uniform([_row("b")])["ok"]  # nothing measurable
+
+
+def test_unit_rows_riding_one_building_count_as_one_move():
+    # york 11-05: one building's 208 unit rows moved together, beside a scatter.
+    building = [_row(f"u{i}", lat=44.7001, lon=-79.4, olat=44.7, olon=-79.4) for i in range(208)]
+    ratio, n, rows = standing.uniform_ratio(building + _scatter(20))
+    assert n == 21 and rows == 228 and ratio < 0.5
+    assert standing.check_uniform(building + _scatter(20))["ok"]
 
 
 def test_oscillation_check():
@@ -291,11 +300,12 @@ def _store(tmp, uniform=False, oscillating=0, muni_tay=0):
     for i, r in enumerate(_scatter(40, bearing=135 if uniform else None)):
         k = r["identity_key"]
         muni = "TAY" if i < muni_tay else "ORILLIA"
+        olat = next(c["old"] for c in r["changes"] if c["field"] == "latitude")
         if i < oscillating:
-            ins(k, 1, 2, 44.6002, -79.4, muni=muni)
-            ins(k, 3, 5, 44.6, -79.4, muni=muni)
+            ins(k, 1, 2, olat + 0.0002, -79.4, muni=muni)
+            ins(k, 3, 5, olat, -79.4, muni=muni)
         else:
-            ins(k, 1, 5, 44.6, -79.4, muni=muni)
+            ins(k, 1, 5, olat, -79.4, muni=muni)
         ins(k, 6, 6, r["latitude"], r["longitude"], muni=muni)
     ins("renamed", 1, 2, 44.7, -79.4, street="Old Rd")
     ins("renamed", 3, 6, 44.7, -79.4, street="New Rd")
