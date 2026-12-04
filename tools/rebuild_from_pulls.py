@@ -81,6 +81,23 @@ check to pass by construction (lambton: synth number|street + point in both eras
 no re-key and no history rewrite). The assignment is printed before the replay. The
 same shape is due for wps (NENA re-point) and elgin 2027.
 
+--join FIELD (repeatable) is the replay for an un-ignored field when the vault's pulls
+are not the pulls the store imported (kingston 2026-08/09: the vault fetched on its own
+schedule, so its copies caught new-address records mid-edit - 22A YONGE ST for a day,
+a unit flipping 2 -> 1 -> 2 - that the store never saw). Every snapshot is rebuilt
+from the old store's own rows (at its last non-skipped snapshot), with FIELD joined on
+by identity key from that day's pull; a day with no pull, or a key the pull lacks,
+carries the key's last known value. The old history is kept exactly and only FIELD is
+added, so the subset check passes by construction; a day where only FIELD changed
+turns from a skip into a change.
+
+An un-ignored field (in the --old-rev TOML's ignore_fields, not in today's: ward,
+2026-12-04) changes the hash of every row that carries it, so the (key, hash) check
+below compares the old store with the rebuild's rows re-hashed without those fields:
+the replay may only ADD that field's values, never change anything the old store
+recorded. A row whose value of the field changed opens a new span in the rebuild, and
+both spans project onto the one old row, so the check still holds by set.
+
 The new store is built beside the old one (data/_rebuild_<slug>/) and swapped in only
 with --swap, after a backup into --backup-dir. downloaded / remote_* timestamps are
 carried over from the old snapshots table. Checks, all printed:
@@ -142,6 +159,15 @@ Run so far:
               a skip (its stored content_hash differed from 15's with no row change),
               so the 56,897 snapshot-1 rows, all re-hashed or retired at 21, close at
               max_snapshot_id 1 instead of 16 - the only span difference.
+  2026-12-04  ward un-ignored (owner: always include ward), --old-rev d20023a95:
+              caledon 34,957, newmarket 34,958, mississauga 245,095, windsor 238,063 rows,
+              each unchanged in count (ward never moved on its own there). kingston
+              (ELECTORAL_DISTRICT_NAME) refused a plain replay: its Aug-Sep vault copies
+              are separate fetches that caught records mid-edit (27 rows over 8 days), so
+              --join ELECTORAL_DISTRICT_NAME: 80,375 -> 80,778 rows (403 ward moves),
+              3 hollow days became skips, 9 ward-only days became changes. Every one
+              verified 0/0/0 against its latest pull. Backups:
+              backups/2026-12-04-ward/<slug>.pre-rebuild.db
 
 Not part of the daily run.
 """
@@ -419,8 +445,57 @@ def _active(conn, sid):
         "WHERE min_snapshot_id <= ? AND max_snapshot_id >= ?", (sid, sid)).fetchall())
 
 
+def _active_projected(conn, sid, drop, keep):
+    """_active, each row's hash recomputed without the props in `drop` (lower-cased):
+    what the old rule, which ignored them, would have stored."""
+    out = set()
+    for key, num, st, unit, full, lon, lat, props in conn.execute(
+            "SELECT identity_key, number, street, unit, full, longitude, latitude, props "
+            "FROM addresses WHERE min_snapshot_id <= ? AND max_snapshot_id >= ?",
+            (sid, sid)):
+        p = {k: v for k, v in json.loads(props or "{}").items()
+             if k.lower() not in drop and k.lower() not in keep}
+        rec = {"number": num, "street": st, "unit": unit, "full": full,
+               "longitude": lon, "latitude": lat}
+        out.add((key, normalize._payload_hash(rec, p)))
+    return out
+
+
+def _stored_keyed(conn, sid, ds):
+    """_stored_features with each row's stored identity key: [(key, feature)]."""
+    keys = [k for (k,) in conn.execute(
+        "SELECT identity_key FROM addresses WHERE min_snapshot_id <= ? AND "
+        "max_snapshot_id >= ?", (sid, sid))]
+    return list(zip(keys, _stored_features(conn, sid, ds)))
+
+
+def _replay_joined(ds, old, snaps, paths, join, dump_dir, tmp):
+    """--join: every snapshot from the old store's rows, `join` fields from the pull."""
+    known, live, last_path, raw = {}, None, None, None
+    for sid, fn, sk in snaps:
+        live = live if sk else sid
+        if paths[fn] and paths[fn] != last_path:
+            raw = features(ds, paths[fn], dump_dir)
+            last_path = paths[fn]
+            for f in raw:
+                rec = normalize.canonical(ds, f)
+                if rec is not None:
+                    known[rec["identity_key"]] = {k: f["properties"].get(k) for k in join}
+        feats, hits = [], 0
+        for key, f in _stored_keyed(old, live, ds):
+            vals = known.get(key)
+            if vals:
+                f["properties"].update(vals)
+                hits += 1
+            feats.append(f)
+        print(f"  {sid:>3} {fn}  (stored at {live}, {', '.join(join)} joined on "
+              f"{hits:,} of {len(feats):,})")
+        _next_snapshot_id(tmp, sid)
+        db.import_snapshot(dataclasses.replace(ds, slug=tmp.slug), fn, feats)
+
+
 def rebuild(ds, old_ds, gap_dates=None, tiebreak=False, dump_dir=None, stored_days=(),
-            eras=()):
+            eras=(), join=()):
     """`eras`: [(until filename, dataset)] from --map-rev / --map-until (era_dataset)."""
     tmp = dataclasses.replace(ds, slug=f"_rebuild_{ds.slug}")
     shutil.rmtree(tmp.data_dir, ignore_errors=True)
@@ -444,7 +519,11 @@ def rebuild(ds, old_ds, gap_dates=None, tiebreak=False, dump_dir=None, stored_da
         if not before or not after:
             sys.exit(f"{fn}: no raw pull on one side of the gap - cannot bracket it")
         bracket[sid] = (before[-1], after[0])
-    inject, kept, flips = _plan_gaps(ds, old_ds, snaps, paths, bracket, gap_dates, dump_dir,
+    if join:
+        inject, kept, flips = {}, {}, set()
+        _replay_joined(ds, old, snaps, paths, join, dump_dir, tmp)
+    else:
+        inject, kept, flips = _plan_gaps(ds, old_ds, snaps, paths, bracket, gap_dates, dump_dir,
                                      eras)
     groups_at = {}
     if tiebreak and bracket:            # two passes: contested anywhere, then those rows
@@ -457,7 +536,7 @@ def rebuild(ds, old_ds, gap_dates=None, tiebreak=False, dump_dir=None, stored_da
 
     contested = {}                       # sid -> {key: candidate hashes}, --tiebreak
     last_features, last_path = None, None
-    for sid, fn, sk in snaps:
+    for sid, fn, sk in ([] if join else snaps):         # --join replayed above
         dse, olde = rules(fn)
         if paths[fn] and paths[fn] == last_path:
             # the same file as the previous day (the vault resolves a run of unchanged
@@ -513,8 +592,19 @@ def rebuild(ds, old_ds, gap_dates=None, tiebreak=False, dump_dir=None, stored_da
     got = dict((sid, sk) for sid, _, sk in new_snaps)
     # --tiebreak: either way, on any day - the kept row of a contested key is a
     # different row now, so a day can gain a change or lose one; printed below
+    # A recorded change with no row change in the old store (no span starts or ends on
+    # it: its only changes were in fields a later --reapply-ignore backfill stripped,
+    # kingston 06-14/06-16/08-03) is a skip under replay. Allowed only for such hollow days.
+    prev, hollow = None, set()
+    for sid, fn, sk in snaps:
+        if not sk:
+            if (prev is not None and got.get(sid) == 1
+                    and _active(old, sid) == _active(old, prev)):
+                hollow.add(sid)
+            prev = sid
     expect = [(sid, fn, got.get(sid, sk) if tiebreak else
-               0 if sid in flips or (sid in raw and got.get(sid) == 0) else sk)
+               0 if sid in flips or (sid in raw and got.get(sid) == 0) else
+               1 if sid in hollow else sk)
               for sid, fn, sk in snaps]
     if new_snaps != expect:
         diff = [(a, b) for a, b in zip(expect, new_snaps) if a != b][:5]
@@ -528,6 +618,9 @@ def rebuild(ds, old_ds, gap_dates=None, tiebreak=False, dump_dir=None, stored_da
             print(f"snapshot {sid} ({fn}): skip -> change, as --gap-dates dates rows to it")
         elif sk:
             print(f"snapshot {sid} ({fn}): skip -> change, a hidden or tied row changed")
+        elif sid in hollow:
+            print(f"snapshot {sid} ({fn}): change -> skip, the old store recorded no row "
+                  "change on it")
         else:
             print(f"snapshot {sid} ({fn}): change -> skip, only a tied row's pick moved")
     for sid, dl, lm, cl in old.execute("SELECT id, downloaded, remote_last_modified, "
@@ -545,9 +638,17 @@ def rebuild(ds, old_ds, gap_dates=None, tiebreak=False, dump_dir=None, stored_da
             out[sid] = last
         return out
     live_old, live_new = live(snaps), live(new_snaps)
+    unignored = ({f.lower() for f in old_ds.ignore_fields}
+                 - {f.lower() for f in ds.ignore_fields})
+    if unignored:
+        print(f"un-ignored {sorted(unignored)}: comparing the rebuild re-hashed without them")
+        keep = {k.lower() for k in ds.keep_fields}
+        active_new = lambda sid: _active_projected(new, sid, unignored, keep)
+    else:
+        active_new = lambda sid: _active(new, sid)
     added_total, swapped = 0, set()
     for sid, fn, sk in snaps:
-        o, n = _active(old, live_old[sid]), _active(new, live_new[sid])
+        o, n = _active(old, live_old[sid]), active_new(live_new[sid])
         missing = o - n
         if tiebreak and missing:
             nkeys = {k for k, _ in n}
@@ -610,6 +711,9 @@ def main():
                     help="rebuild this recorded day from the old store, as if it had no "
                          "raw pull: its vault copy is not the pull the store imported "
                          "(frontenac-2026-07-16.geojson, re-fetched after the import)")
+    ap.add_argument("--join", action="append", default=[], metavar="FIELD",
+                    help="rebuild every snapshot from the old store's rows, with FIELD "
+                         "joined on by key from that day's pull (see above)")
     ap.add_argument("--dump-dir",
                     help="stream cold pulls out of the archive into this directory, "
                          "one at a time, instead of thawing them")
@@ -631,7 +735,7 @@ def main():
     eras = [(until, old_dataset(ds.slug, rev))
             for rev, until in zip(args.map_rev, args.map_until)]
     tmp = rebuild(ds, old_dataset(ds.slug, args.old_rev), gap_dates, args.tiebreak,
-                  args.dump_dir, args.stored_day, eras)
+                  args.dump_dir, args.stored_day, eras, args.join)
     if args.swap:
         if not args.backup_dir:
             sys.exit("--swap needs --backup-dir")
