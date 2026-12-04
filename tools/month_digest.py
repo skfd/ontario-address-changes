@@ -220,7 +220,7 @@ def _held_diff(ds, ledger, prev, cur):
     """compute_diff for one consecutive pair, with the site's flag holds applied."""
     d = diff.compute_diff(ds, prev["id"], cur["id"])
     held = flags.holds_for(ledger, ds.slug, diff.snap_date(cur))
-    d, notes = flags.apply_holds(d, held)
+    d, notes = flags.apply_holds(d, held, diff.area_fields(ds))
     return d, [t for _, t in notes]
 
 

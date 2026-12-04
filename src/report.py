@@ -589,7 +589,7 @@ def generate_all(datasets):
         held_diffs = [diffs[0]]
         for snap, d, _ in diffs[1:]:
             held = flags.holds_for(ledger, ds.slug, diff.snap_date(snap))
-            d, notes = flags.apply_holds(d, held)
+            d, notes = flags.apply_holds(d, held, diff.area_fields(ds))
             for sig, text in notes:
                 print(f"  {ds.slug} {diff.snap_date(snap)}: {text}")
                 if sig == "mass-added":

@@ -140,6 +140,18 @@ def test_holds_follow_the_verdict():
     d4, _ = flags.apply_holds(d, flags.holds_for(base, "x", "2026-01-02"))
     assert d4["added"] == []
 
+    # a boundary field riding along does not take a row out of a held field set
+    held = [{"signature": "mass-modified", "fields": ["Legal1", "street"], "status": "open"}]
+    dm = {"added": [], "removed": [], "modified": [
+        {"changes": [{"field": "Legal1"}, {"field": "street"}]},
+        {"changes": [{"field": "Legal1"}, {"field": "Ward"}, {"field": "street"}]},
+        {"changes": [{"field": "Ward"}]},
+        {"changes": [{"field": "unit"}, {"field": "Ward"}]}]}
+    out, _ = flags.apply_holds(dm, held, {"ward"})
+    assert [flags._fieldset(m) for m in out["modified"]] == [("Ward",), ("Ward", "unit")]
+    out, _ = flags.apply_holds(dm, held)               # without area: exact sets only
+    assert len(out["modified"]) == 3
+
     # other cities and days are untouched
     assert flags.holds_for(base, "y", "2026-01-02") == []
     assert flags.holds_for(base, "x", "2026-01-03") == []

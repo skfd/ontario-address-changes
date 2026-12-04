@@ -373,10 +373,22 @@ def holds_for(ledger, slug, date):
             if f.get("slug") == slug and f.get("date") == date and is_held(f)]
 
 
-def apply_holds(d, held):
+def _without(fs, area):
+    """A field set minus boundary fields, or unchanged when nothing else is left."""
+    rest = tuple(f for f in fs if f.lower() not in area)
+    return rest or tuple(fs)
+
+
+def apply_holds(d, held, area=()):
     """Filtered copy of a diff with each held flag's rows removed, plus
     (signature, text) operator notes saying what was held (console/log only,
-    never the site)."""
+    never the site).
+
+    ``area`` (diff.area_fields): a held mass-modified field set also holds the rows
+    whose set differs from it only by boundary fields riding along. Tracking ward
+    split windsor 2026-11-26's held [Legal1, Zoning, full, street, street_suffix]
+    into a [.., Ward, ..] twin that would otherwise have reached the site unreviewed."""
+    area = {f.lower() for f in area}
     if not held:
         return d, []
     d = {"added": d["added"], "removed": d["removed"], "modified": d["modified"]}
@@ -392,7 +404,9 @@ def apply_holds(d, held):
             d["removed"] = []
         elif sig == "mass-modified":
             fs = tuple(sorted(fl.get("fields", [])))
-            keep = [m for m in d["modified"] if _fieldset(m) != fs]
+            target = _without(fs, area)
+            keep = [m for m in d["modified"] if _fieldset(m) != fs
+                    and _without(_fieldset(m), area) != target]
             n = len(d["modified"]) - len(keep)
             if n:
                 notes.append((sig, f"held {n:,} modified [{', '.join(fs)}] "
