@@ -4,6 +4,7 @@
     python tools/flag_issues.py inbox      # what is waiting: operator verdicts, unreviewed days
     python tools/flag_issues.py apply      # file the operator's business/hold answers (no model)
     python tools/flag_issues.py standing   # file days a standing ruling covers (tools/standing.py)
+    python tools/flag_issues.py auto [--dry-run]  # file business on the four auto classes
     python tools/flag_issues.py file N --verdict V --note N [--rule R] [--vault V] [--from-comment ID]
     python tools/flag_issues.py propose N --verdict V --note N
     python tools/flag_issues.py publish    # render filed cities, commit, push, close their issues
@@ -31,6 +32,14 @@ and headless Claude is refused those two verdicts outright -- ``file`` demands
 the owner's comment id for them. The owner is the login that owns REPO, named
 explicitly, never "whoever gh is signed in as".
 
+Two paths file ``business`` without a comment of that day, both re-checking
+their own authority: a standing ruling (``_verify_standing`` traces it back to
+the owner's comment) and the automatic pass (``auto``, tools/auto_business.py:
+``_file_auto`` measures the day itself and files only when every check of one
+of the four classes passes). The owner reverses an automatic filing with
+``technical``, ``bug`` or ``hold`` (``flags.override``); ``publish`` keeps such
+an issue open 7 days for that.
+
 Every write (issues, comments, labels, close/reopen) goes out under the bot
 account's token in FLAG_BOT_GH_TOKEN when it is set, so GitHub notifies the
 owner of what the bot says; reads, and anything else, use gh's own login. With
@@ -46,6 +55,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import tomllib
 from datetime import date as date_t, datetime, time as time_t, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -55,6 +65,7 @@ from src import diff, flags, registry  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import standing  # noqa: E402  (tools/standing.py: standing rulings)
+import auto_business  # noqa: E402  (tools/auto_business.py: the four auto classes)
 
 REPO = "skfd/ontario-address-changes"
 OWNER_LOGIN = REPO.split("/")[0]
@@ -83,6 +94,7 @@ LABELS = {
     "vault-only": ("0e8a16", "flagged by the vault alone; no site event"),
     "licence-blocked": ("e4e669", "city publishes no pages; a verdict releases nothing"),
     "go": ("1d76db", "owner approved the proposed fix; next interactive session"),
+    "auto-business": ("0075ca", "filed business by the tool's own checks; owner can reverse"),
     "verdict:business": ("0075ca", "the city really changed"),
     "verdict:technical": ("bfdadc", "the feed changed, the city did not"),
     "verdict:bug": ("d73a4a", "the data was not true of the world"),
@@ -562,7 +574,9 @@ def _how_to_answer(vault_flagged, vault_only):
             "- `hold` -- keep it open; say what is missing, or what is real\n"
             "- `standing business|technical [until YYYY-MM-DD]` -- this day, and the same "
             "flag here for 90 days (180 at most)\n"
-            "- `go` -- approve Claude's latest proposal; done in the next interactive session\n")
+            "- `go` -- approve Claude's latest proposal; done in the next interactive session\n"
+            "- labelled `auto-business`: the pass filed `business` itself; `technical`, `bug` "
+            "or `hold` with a note undoes it (open 7 days)\n")
     if vault_flagged:
         text += ("- `vault: real|schema|artifact` -- a second line answering the vault's own "
                  "question; the issue stays open until both are answered\n")
@@ -747,7 +761,10 @@ def _inbox(limit=0, go=True):
                 "vault_only": vault_only, "vault_flagged": vault_only or "vault" in iss["labels"],
                 "ledger_open": key in ledger_days,
                 # A widened vault-only issue (#18) has its vault answer already.
-                "vault_answered": any(l.startswith("vault:") for l in iss["labels"])}
+                "vault_answered": any(l.startswith("vault:") for l in iss["labels"]),
+                # Filed business by the auto pass: a technical/bug here reverses
+                # that filing (``file`` uses flags.override for it).
+                "override": "auto-business" in iss["labels"]}
         cmts = comments(iss["number"])
         c, g = pending_commands(cmts)
         if g:
@@ -756,8 +773,12 @@ def _inbox(limit=0, go=True):
                        "note": gv["note"],
                        "proposal": proposal_to_approve(cmts, before=g["createdAt"])}
         if c:
-            v = adopt_reading(parse_verdict(c["body"], vault_only=vault_only), cmts, c,
-                              labels=iss["labels"])
+            v = parse_verdict(c["body"], vault_only=vault_only)
+            if (item["override"] and v and not v.get("error") and v.get("bare")
+                    and v.get("verdict") == "business"):
+                # A bare `business` on an automatic filing just confirms it.
+                v = {**v, "bare": False, "note": "Owner confirmed the automatic filing."}
+            v = adopt_reading(v, cmts, c, labels=iss["labels"])
             item.update(kind="operator", comment_id=c["id"], comment_url=c.get("url"), **v)
             if g and not v.get("error") and v.get("verdict") in ("technical", "bug"):
                 # Left for headless Claude, which reads it as pending: a reply
@@ -812,11 +833,20 @@ def cmd_inbox(args):
 
 
 def _file(number, slug, date, verdict, vault, note, rule, vault_note, from_comment, actor,
-          standing_rulings=None):
+          standing_rulings=None, override=False):
     """File what can be filed, post what was done, relabel. Returns the list of
     things filed (for the comment) and whether the issue is now fully answered.
     ``standing_rulings`` stands in for ``from_comment``: each ruling is re-read
-    from standing.toml and traced back to the owner's comment that made it."""
+    from standing.toml and traced back to the owner's comment that made it.
+    ``override`` reverses an automatic business filing (flags.override) with
+    ``technical`` or ``bug``, and only on the owner's comment saying that word.
+    The automatic filing itself never comes through here: ``_file_auto``."""
+    if override and (verdict not in ("technical", "bug") or standing_rulings):
+        raise PermissionError("an automatic filing is reversed only with technical or bug, "
+                              "from the owner's comment")
+    if override and not from_comment:
+        raise PermissionError("an automatic business filing is reversed only on the owner's "
+                              "comment (pass --from-comment)")
     if standing_rulings:
         _verify_standing(slug, verdict, vault, standing_rulings)
     elif not from_comment:
@@ -833,11 +863,18 @@ def _file(number, slug, date, verdict, vault, note, rule, vault_note, from_comme
         for want, key in ((verdict, "verdict"), (vault, "vault")):
             if want in OWNER_ONLY and said.get(key) != want:
                 raise PermissionError(f"the owner's comment does not say {want!r}")
+        if override and said.get("verdict") != verdict:
+            raise PermissionError(f"the owner's comment does not say {verdict!r}, so it does not "
+                                  "reverse the automatic filing")
     done, problems = [], []
     if verdict and verdict != "hold":
         try:
-            keys = flags.review(slug, date, verdict, note, rule=rule)
+            if override:
+                keys = flags.override(slug, date, verdict, note, rule=rule)
+            else:
+                keys = flags.review(slug, date, verdict, note, rule=rule)
             done.append(f"ledger: `{verdict}` on {len(keys)} entr{'y' if len(keys) == 1 else 'ies'}"
+                        + (", reversing the automatic `business`" if override else "")
                         + (f"; rule: {rule}" if rule else ""))
         except (LookupError, ValueError) as e:
             problems.append(f"ledger: {e}")
@@ -940,8 +977,10 @@ def _vault_question_open(slug, date):
     return row is not None and row.get("verdict") is None
 
 
-def _labels_after(number, verdict, vault, hold):
+def _labels_after(number, verdict, vault, hold, override=False):
     add, remove = [], ["needs-triage", "needs-operator", "on-hold"]
+    if override:  # the automatic business filing is gone; standing and the inbox read verdict:*
+        remove += ["auto-business", "verdict:business"]
     if hold:
         add.append("on-hold")
     if verdict and verdict != "hold":
@@ -962,15 +1001,23 @@ def cmd_file(args):
     if not (args.verdict or args.vault):
         sys.exit("nothing to file: give --verdict and/or --vault")
     actor = "Claude, on the operator's verdict" if args.from_comment else "Claude (headless triage)"
+    # An automatic business filing (label from GitHub, not from the caller):
+    # a technical/bug verdict here reverses it, and only from the owner's comment.
+    override = "auto-business" in iss["labels"] and args.verdict in ("technical", "bug")
+    if override and not args.from_comment:
+        sys.exit(f"#{args.number} was filed business automatically; only the owner's "
+                 "technical/bug comment reverses it (pass --from-comment)")
     ensure_labels()
     done, problems = _file(args.number, iss["slug"], iss["date"], args.verdict, args.vault,
-                           args.note, args.rule or "", args.vault_note, args.from_comment, actor)
+                           args.note, args.rule or "", args.vault_note, args.from_comment,
+                           actor, override=override)
     if args.from_comment:  # a `standing technical` apply recorded, now filed by Claude
         done += [standing.describe(r) for r in standing.load()
                  if r.get("from_comment_id") == args.from_comment]
     _post_filed(args.number, actor, done, problems, args.note, slug=iss["slug"], date=iss["date"],
                 vault_answered=bool(args.vault))
-    _labels_after(args.number, args.verdict, args.vault, hold=False)
+    reversed_ = override and any(d.startswith("ledger:") for d in done)
+    _labels_after(args.number, args.verdict, args.vault, hold=False, override=reversed_)
     for d in done:
         print(f"  filed #{args.number}: {d}")
     for p in problems:
@@ -1027,6 +1074,9 @@ def cmd_apply(args):
         verdict, vault = it.get("verdict"), it.get("vault")
         if verdict in ("technical", "bug"):
             left.append(it)  # a rule has to be made real, not just written down
+            continue           # (on an auto-business day it carries override: true)
+        if verdict == "hold" and it.get("override"):
+            _undo_auto_hold(it)
             continue
         if verdict == "hold":
             _post_filed(n, "the operator", [], [], it.get("note") or "(no note)", hold=True)
@@ -1037,6 +1087,9 @@ def cmd_apply(args):
             comment(n, "A verdict needs a note: one line saying what this was. Comment again "
                        "with the verdict word and the reasoning (the word alone is enough "
                        "only to agree with Claude's reading on the issue).")
+            continue
+        if verdict == "business" and it.get("override"):
+            _confirm_auto(it, made)
             continue
         if made and (it["slug"], it["date"]) not in open_ledger_days():
             # A ruling posted on a day already filed: record it, file nothing more.
@@ -1149,6 +1202,219 @@ def cmd_standing(args):
     print(f"standing: {filed} filed, {failed} left for triage on a failed check")
 
 
+# ---- auto: the tool files business on four classes (tools/auto_business.py) ----
+
+AUTO_SKIP_LABELS = {"on-hold", "go", "vault-only"}
+AUTO_PUBLISHED_MARK = "<!-- auto-published -->"  # publish said so; the 7-day wait runs
+AUTO_CONFIRMED_MARK = "<!-- auto-confirmed -->"  # the owner's `business`: close at publish
+AUTO_UNDONE_MARK = "<!-- auto-undone -->"
+
+
+def _file_auto(number, slug, date, ds, vault_rows):
+    """The one path that files ``business`` with no comment behind it. It
+    takes no verdict and no result from its caller: it reads the day's open
+    entries from the ledger and measures the day itself (auto_business.
+    evaluate_day), and files only when every entry is covered by one class
+    whose checks all pass. The vault's ``real`` goes the same way, only in
+    the growth case. Returns (result, done, problems); nothing is filed when
+    result["ok"] is false. Raises auto_business.Unmeasurable."""
+    entries = open_ledger_days().get((slug, date)) or []
+    if not entries:
+        raise auto_business.Unmeasurable(f"no open ledger entry for {slug} {date}")
+    res = auto_business.evaluate_day(ds, slug, date, entries, flags.load_ledger(),
+                                     (vault_rows or {}).get((slug, date)))
+    if not res["ok"]:
+        return res, [], []
+    done, problems = [], []
+    try:
+        keys = flags.review(slug, date, "business", res["note"])
+        done.append(f"ledger: `business` on {len(keys)} entr{'y' if len(keys) == 1 else 'ies'}")
+    except (LookupError, ValueError) as e:
+        problems.append(f"ledger: {e}")
+        return res, done, problems
+    if res["vault_real"]:
+        vnote = (f"{auto_business.NOTE_PREFIX}{res['cls']}] pure growth: "
+                 + next(c["text"] for c in res["day_checks"] if c["check"] == "vault"))
+        try:
+            vault_review(slug, date, "real", vnote)
+            done.append("vault: `real` (pure growth)")
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"vault: {str(e).splitlines()[-1] if str(e) else e}")
+    return res, done, problems
+
+
+def _auto_reply(res, done, problems):
+    cls = auto_business.NAMES[res["cls"]]
+    lines = [f"Filed `business` automatically (class {cls}): {auto_business.reading(res)} "
+             "Publishes at the next render. To reverse, reply `technical`, `bug` or `hold` "
+             f"with a note; this issue stays open {auto_business.HOLD_DAYS} days for that."]
+    if any(d.startswith("vault:") for d in done):
+        lines.append("\nThe vault's question was answered `real` with it: the vault saw the "
+                     "same growth, with almost nothing rewritten.")
+    if problems:
+        lines.append("\nCould not file:")
+        lines += [f"- {p}" for p in problems]
+    lines.append(f"\nThe words: [FLAGS-GUIDE.md]({GUIDE}#claude-files-some-business-days-itself)")
+    return "\n".join(lines)
+
+
+def cmd_auto(args):
+    """File ``business`` on the open flag-days of the four auto classes when
+    every check passes (tools/auto_business.py). Runs after ``apply`` and
+    ``standing``, before headless Claude. A day it looked at and did not file
+    gets one reply naming the checks (marked, never repeated) and goes on to
+    normal triage; a day it cannot measure now is skipped quietly.
+    ``--dry-run`` measures and prints, and writes nothing anywhere."""
+    dry = bool(getattr(args, "dry_run", False))
+    ledger_days = open_ledger_days()
+    rulings = standing.active(standing.load(), _today())
+    vault, filed, failed = None, 0, 0
+    labelled = dry
+    for iss in list_issues(state="open"):
+        n, key = iss["number"], (iss["slug"], iss["date"])
+        if key not in ledger_days or iss["labels"] & AUTO_SKIP_LABELS:
+            continue
+        if any(l.startswith("verdict:") for l in iss["labels"]):
+            continue  # filed already, waiting for publish
+        entries = ledger_days[key]
+        if any(e.get("overrode") for e in entries):
+            continue  # the owner reversed an automatic filing here; theirs now
+        if rulings and standing.cover(entries, rulings, *key):
+            continue  # a standing ruling governs this day, filed or failed
+        cmts = comments(n)
+        if pending_operator_comment(cmts) or unread_operator_comment(cmts):
+            continue  # the owner has spoken on this one; apply or Claude has it
+        if any(auto_business.CHECK_MARK in (c.get("body") or "")
+               or standing.CHECK_MARK in (c.get("body") or "") for c in cmts):
+            continue  # not filed once (or a ruling's check failed): a human's now
+        if vault is None:
+            vault = vault_changes()
+            if vault is None:
+                print("auto: vault unreachable; filing nothing this pass")
+                return
+        ds = _dataset(key[0])
+        if ds is None:
+            print(f"  #{n} {key[0]} {key[1]}: no dataset; skipped")
+            continue
+        try:
+            if dry:
+                res = auto_business.evaluate_day(ds, key[0], key[1], entries,
+                                                 flags.load_ledger(), vault.get(key))
+                done, problems = [], []
+            else:
+                res, done, problems = _file_auto(n, key[0], key[1], ds, vault)
+        except auto_business.Unmeasurable as e:
+            print(f"  #{n} {key[0]} {key[1]}: cannot measure now ({e}); next pass")
+            continue
+        if not res["ok"]:
+            failed += 1
+            print(f"  #{n} {key[0]} {key[1]}: {'would not file' if dry else 'not filed'}: "
+                  + " | ".join(res["failed"]))
+            if not dry:
+                comment(n, auto_business.not_filed_reply(res))
+            continue
+        if dry:
+            filed += 1
+            print(f"  #{n} {key[0]} {key[1]}: would file business ({res['cls']}"
+                  + (", and vault real" if res["vault_real"] else "") + f"): {res['note']}")
+            continue
+        if not labelled:
+            ensure_labels()
+            labelled = True
+        comment(n, _auto_reply(res, done, problems))
+        if any(d.startswith("ledger:") for d in done):
+            filed += 1
+            add = ["auto-business", "verdict:business"]
+            if any(d.startswith("vault:") for d in done):
+                add.append("vault:real")
+            relabel(n, add=add, remove=["needs-triage", "needs-operator"])
+        for d in done:
+            print(f"  filed #{n}: {d} (auto {res['cls']})")
+        for p in problems:
+            print(f"  PROBLEM #{n}: {p}")
+    if dry:
+        print(f"auto (dry run): {filed} would be filed, {failed} would be left for triage")
+    else:
+        print(f"auto: {filed} filed, {failed} left for triage on a failed check")
+
+
+def _undo_auto_hold(it):
+    """The owner's ``hold`` on an automatic filing: the day is open again
+    (flags.override), held off the site from the next render, labelled
+    on-hold. ``publish`` re-renders the city because its ledger changed."""
+    n, note = it["number"], it.get("note") or "(no note)"
+    try:
+        keys = flags.override(it["slug"], it["date"], "open")
+    except (LookupError, ValueError) as e:
+        comment(n, f"Could not reverse the automatic filing: {e}")
+        print(f"  PROBLEM #{n}: {e}")
+        return
+    comment(n, AUTO_UNDONE_MARK + "\nAutomatic `business` reversed at the owner's `hold`: "
+               f"{len(keys)} entr{'y is' if len(keys) == 1 else 'ies are'} open again, and the "
+               "day leaves the site at the next render (this pass). The issue stays open, "
+               f"on hold, for a verdict.\n\nNote: {note}")
+    relabel(n, add=["on-hold"], remove=["auto-business", "verdict:business", "needs-triage",
+                                        "needs-operator"])
+    print(f"  held #{n}: automatic business reversed, day open again")
+
+
+def _confirm_auto(it, made=()):
+    """The owner's ``business`` on an automatic filing: nothing to file (it is
+    filed), just confirmed, so publish closes it without the 7-day wait. A
+    ``vault:`` line beside it is filed as usual."""
+    n = it["number"]
+    done, problems = [], []
+    if it.get("vault"):
+        done, problems = _file(n, it["slug"], it["date"], None, it["vault"], it.get("note", ""),
+                               "", it.get("vault_note"), it["comment_id"], "the operator")
+        _labels_after(n, None, it["vault"] if done else None, hold=False)
+    lines = [AUTO_CONFIRMED_MARK, "Confirmed: the automatic `business` stands. This issue "
+             "closes at the next publish."]
+    lines += [f"- {d}" for d in list(done) + list(made or [])]
+    if problems:
+        lines += ["Could not file:"] + [f"- {p}" for p in problems]
+    lines.append(f"\nNote: {it.get('note', '')}")
+    comment(n, "\n".join(lines))
+    print(f"  confirmed #{n}: automatic business")
+
+
+def _auto_filed_on(ledger, slug, date):
+    """The date the auto pass filed this day (the [auto: entries' reviewed
+    date), or None."""
+    ds = [str(f.get("reviewed")) for f in ledger
+          if f.get("slug") == slug and f.get("date") == date and f.get("verdict") == "business"
+          and auto_business.is_auto_note(f.get("note")) and f.get("reviewed")]
+    return min(ds) if ds else None
+
+
+def _auto_due(iss, ledger, cmts):
+    """Whether an auto-business issue may close: the owner confirmed it, or
+    HOLD_DAYS have passed since the filing. A label with no automatic entry
+    behind it (edited by hand) closes as any answered issue would."""
+    if any(AUTO_CONFIRMED_MARK in (c.get("body") or "") for c in cmts if is_bot(c)):
+        return True
+    on = _auto_filed_on(ledger, iss["slug"], iss["date"])
+    if on is None:
+        return True
+    return _today() >= date_t.fromisoformat(on) + timedelta(days=auto_business.HOLD_DAYS)
+
+
+def _uncommitted_ledger_slugs():
+    """Cities with an override (an entry carrying ``overrode``) that differs
+    from the last commit, i.e. not yet rendered. An owner's ``hold`` on an
+    automatic filing re-opens a day, so no issue is "answered" by it, but the
+    city must still re-render for its events to leave the site. Nothing else
+    counts: a new open flag the daily run left uncommitted is not a reason to
+    render, commit and push."""
+    try:
+        head = tomllib.loads(_git("show", "HEAD:flags.toml")).get("flag", [])
+    except Exception:  # noqa: BLE001  (no commit, no file, a test's fake git)
+        return set()
+    was = {flags.flag_key(f): f for f in head}
+    return {f["slug"] for f in flags.load_ledger()
+            if "overrode" in f and was.get(flags.flag_key(f)) != f}
+
+
 def _git(*args):
     proc = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     if proc.returncode:
@@ -1158,14 +1424,23 @@ def _git(*args):
 
 def cmd_publish(args):
     """Close what is answered: render each city whose ledger verdicts are all
-    filed, commit ledger + config + docs once, push, reply with the commit."""
+    filed, commit ledger + config + docs once, push, reply with the commit.
+
+    An issue the auto pass filed (label ``auto-business``) is rendered and
+    published the same way, once, but stays open HOLD_DAYS (7) after its
+    filing so the owner's undo can still be read there; the first pass after
+    that closes it, as does the first pass after the owner confirms it with
+    ``business``. A city whose ledger changed with no issue answered (the
+    owner's ``hold`` re-opening an automatic filing) is re-rendered too, so
+    its events leave the site."""
     ledger_days = open_ledger_days()
     vault = vault_changes()
     if vault is None:
         print("publish: vault unreachable; closing nothing this pass")
         return
     reviewed = _reviewed_days()
-    ready = []
+    ledger = flags.load_ledger()
+    ready, auto_new, auto_close = [], [], []
     for iss in list_issues(state="open"):
         key = (iss["slug"], iss["date"])
         if key in ledger_days:
@@ -1181,11 +1456,22 @@ def cmd_publish(args):
         if ds is not None and not site_measured(ds, iss["date"]):
             _note_awaiting_site(iss)
             continue
+        if "auto-business" in iss["labels"]:
+            cmts = comments(iss["number"])
+            if not any(AUTO_PUBLISHED_MARK in (c.get("body") or "") for c in cmts if is_bot(c)):
+                iss["_due"] = _auto_due(iss, ledger, cmts)
+                auto_new.append(iss)  # render and say so; close only when due
+            elif _auto_due(iss, ledger, cmts):
+                auto_close.append(iss)  # published already; nothing to render
+            continue  # else published and inside its undo window: nothing to do
         ready.append(iss)
-    if not ready:
+    rerender = _uncommitted_ledger_slugs()
+    if not (ready or auto_new or auto_close or rerender):
         print("publish: nothing answered since last pass")
         return
-    slugs = sorted({i["slug"] for i in ready if (i["slug"], i["date"]) in _reviewed_days()})
+    reviewed = _reviewed_days()
+    slugs = sorted({i["slug"] for i in ready + auto_new if (i["slug"], i["date"]) in reviewed}
+                   | rerender)
     failed = set()
     for slug in slugs:
         print(f"  rendering {slug}")
@@ -1197,17 +1483,27 @@ def cmd_publish(args):
     # A render re-runs flag detection over the city's whole history and can
     # record new ledger entries; nothing whose day is open now is answered.
     still_open = open_ledger_days()
-    for iss in [i for i in ready if (i["slug"], i["date"]) in still_open]:
+    for iss in [i for i in ready + auto_new if (i["slug"], i["date"]) in still_open]:
         print(f"  #{iss['number']} {iss['slug']} {iss['date']}: the render recorded new "
               "events for this day; left open")
     ready = [i for i in ready if (i["slug"], i["date"]) not in still_open]
+    auto_new = [i for i in auto_new if (i["slug"], i["date"]) not in still_open]
+    if failed & rerender:
+        # Committing now would bury the override's diff, and nothing would
+        # re-render the city: the reversed day would stay on the site.
+        print(f"  RENDER FAILED for a reversed day ({', '.join(sorted(failed & rerender))}); "
+              "committing nothing, the next pass retries")
+        return
     commit_url = None
     try:
         _git("add", "flags.toml", "datasets", "docs",
              *(["standing.toml"] if os.path.exists(standing.LEDGER_PATH) else []))
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode:
-            names = ", ".join(f"{i['slug']} {i['date']}" for i in ready if i["slug"] not in failed)
-            _git("commit", "-m", f"Review flags: {names}")
+            named = [f"{i['slug']} {i['date']}" for i in ready + auto_new
+                     if i["slug"] not in failed]
+            named += [f"{s} (re-rendered)" for s in sorted(rerender)
+                      if s not in failed and not any(x.startswith(s + " ") for x in named)]
+            _git("commit", "-m", f"Review flags: {', '.join(named)}")
             sha = _git("rev-parse", "HEAD")
             _git("push")
             commit_url = f"https://github.com/{REPO}/commit/{sha}"
@@ -1215,18 +1511,38 @@ def cmd_publish(args):
     except RuntimeError as e:
         print(f"  GIT FAILED: {e}")
         return  # leave every issue open; the next pass retries
-    for iss in ready:
+    for iss in ready + auto_new:
         if iss["slug"] in failed:
             comment(iss["number"], "Verdict filed, but re-rendering this city failed; the next "
                                    "pass (07:00 or 17:00) retries. Check logs/flags-review.log "
                                    "on the laptop.")
             continue
-        body = "Answered. " + (f"Published in {commit_url}." if commit_url
-                               else "Nothing on the site changed.")
-        comment(iss["number"], body)
-        gh("issue", "close", str(iss["number"]), "--repo", REPO, "--reason", "completed",
-           write=True)
-        print(f"  closed #{iss['number']} {iss['slug']} {iss['date']}")
+        published = (f"Published in {commit_url}." if commit_url
+                     else "Nothing on the site changed.")
+        if any(i is iss for i in auto_new):
+            if not iss.get("_due"):
+                on = _auto_filed_on(ledger, iss["slug"], iss["date"])
+                until = date_t.fromisoformat(on) + timedelta(days=auto_business.HOLD_DAYS)
+                comment(iss["number"], f"{AUTO_PUBLISHED_MARK}\n{published} Filed automatically "
+                        f"on {on}; this issue stays open until {until} so it can be reversed: "
+                        "reply `technical`, `bug` or `hold` with a note.")
+                print(f"  #{iss['number']} {iss['slug']} {iss['date']}: published; open until "
+                      f"{until} for an undo")
+                continue
+            comment(iss["number"], f"{AUTO_PUBLISHED_MARK}\nAnswered. {published}")
+        else:
+            comment(iss["number"], f"Answered. {published}")
+        _close(iss)
+    for iss in auto_close:
+        comment(iss["number"], "Closed: the automatic `business` stands (confirmed by the owner, "
+                               f"or {auto_business.HOLD_DAYS} days passed with no undo).")
+        _close(iss)
+
+
+def _close(iss):
+    gh("issue", "close", str(iss["number"]), "--repo", REPO, "--reason", "completed",
+       write=True)
+    print(f"  closed #{iss['number']} {iss['slug']} {iss['date']}")
 
 
 AWAITING_SITE = "<!-- awaiting-site -->"
@@ -1395,6 +1711,9 @@ def main(argv=None):
     sp.add_argument("--note", required=True)
     sp.set_defaults(func=cmd_propose)
     sub.add_parser("standing").set_defaults(func=cmd_standing)
+    sp = sub.add_parser("auto", help="file business on the four auto classes (auto_business.py)")
+    sp.add_argument("--dry-run", action="store_true", help="measure and print; write nothing")
+    sp.set_defaults(func=cmd_auto)
     sub.add_parser("publish").set_defaults(func=cmd_publish)
     sp = sub.add_parser("approved", help="open issues answered `go`, for the interactive session")
     sp.add_argument("--json", action="store_true")

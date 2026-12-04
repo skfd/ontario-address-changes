@@ -59,7 +59,12 @@ pushes, and replies on the issue. Expect a reply by the next pass.
 ### `business` [note]
 
 The city really changed; publish it. **Owner only**: Claude can never file
-it, even when it is sure.
+it by hand, even when it is sure. The one exception is the pass's own checks
+on four kinds of day (see [Claude files some business days
+itself](#claude-files-some-business-days-itself)).
+
+On an issue labelled `auto-business`, `business` just confirms the automatic
+filing: the issue closes at the next pass instead of waiting 7 days.
 
 Next pass: filed in `flags.toml`, the city's pages re-render with the day
 shown, the bot pushes and replies with the commit. The issue closes once the
@@ -180,6 +185,69 @@ reading**. It files that verdict with Claude's reasoning as the note.
 
 It is refused if the word differs from Claude's reading, or if Claude has
 not posted a reading yet. Then give your own note.
+
+## Claude files some business days itself
+
+Since 2026-12-04, four kinds of day are filed `business` by the pass
+itself: **publish now, undo after**. The checks are plain arithmetic in
+`tools/auto_business.py`, never a model's judgement. The day must pass
+**every** check of one kind, and **every** held event of the day must be of
+that kind. Anything else is triaged as before: Claude proposes, you decide.
+
+- **Point corrections** (`mass-modified [location]`): points re-placed lot
+  by lot.
+  - The moves do not all point one way (resultant under 0.5, buildings'
+    unit rows counted once).
+  - Under 5% of the points also moved in the previous 30 snapshots.
+  - At most 3x the biggest location day you already ruled business here. A
+    city's **first** business location day is always yours.
+  - No location day here was ever ruled technical or bug.
+  - Under 80% of the rows are units spread out from one shared point (that
+    is unit de-stacking, which you ruled technical for mississauga).
+- **Units listed** (`mass-added`): the register listing units.
+  - At least 90% of the added rows carry a unit.
+  - Every one of them sits on a number and street already listed.
+  - Removals that day are under 10% of the adds.
+  - Under 5% of the adds reappear among the removals (that would be a
+    re-key, not new addresses).
+- **Subdivision adds** (`mass-added`): a new subdivision.
+  - Few streets: at most 5, or one per 20 adds.
+  - At least half the adds are on streets that were new, or had at most 10
+    addresses.
+  - The same removals and re-key limits as units listed.
+- **Area reassignment** (`mass-modified [FIELD]` or `[FIELD, full]`):
+  addresses moving between hamlets or communities.
+  - At least 3 different old-to-new changes, including value-to-empty and
+    another direction.
+  - Under 50% are restyles (case, spacing, word order).
+  - At most 5% of the city.
+  - Number, street and unit unchanged.
+  - The values do not look like ids (mostly digits, 6+ characters), so a
+    roll-number recode never counts.
+
+The vault: an answered vault question is fine, and an unanswered one blocks
+the filing, with one exception. On an add day, a vault `features` row that
+shows the same growth (within 5% of the site's adds, under 2% rewritten) is
+answered `real` along with it.
+
+**What you see.** The issue gets the labels `auto-business` and
+`verdict:business` and one comment with the measured numbers. The day
+publishes at that pass. A day the pass looked at and did not file gets one
+comment, `auto: not filed: ...`, naming the checks that failed, and goes on to
+normal triage. It is never retried.
+
+**To undo**, comment on the issue within 7 days (it stays open that long):
+
+- `hold` + note: the day is held off the site again from that pass, and the
+  issue stays open, on hold.
+- `technical` or `bug` + note: as usual; Claude writes the rule and the
+  automatic filing is replaced. The day leaves the site at the next render.
+- `business`: confirms it; the issue closes at the next pass.
+
+The ledger keeps the reversed filing as `overrode = "business [auto:<class>]
+<date>"`. A reversed day is never filed automatically again. The monthly
+discussion reports filings and reversals per kind, and proposes dropping a
+kind that you reverse more than 1 time in 20.
 
 ## A verdict covers the whole city-day
 

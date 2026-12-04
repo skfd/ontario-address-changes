@@ -91,6 +91,17 @@ def test_alert_answers_are_acked_right_after_sync_and_discoveries_run_after_publ
     assert ".claude/skills/data-integrity/discover-source.md" in t
 
 
+def test_the_auto_pass_runs_after_standing_before_claude_and_is_not_fatal():
+    t = _text()
+    apply = t.index("flag_issues.py apply")
+    standing = t.index("flag_issues.py standing")
+    auto = t.index("flag_issues.py auto")
+    inbox = t.index("flag_issues.py inbox --json")
+    assert apply < standing < auto < inbox
+    assert re.search(r"FAILED auto exit=\$LASTEXITCODE \(continuing\)", t)
+    assert "flag_issues.py auto --dry-run" not in t  # the real pass, not a rehearsal
+
+
 def test_the_brief_exists_and_is_read_only():
     brief = open(os.path.join(ROOT, ".claude", "skills", "data-integrity", "discover-source.md"),
                  encoding="utf-8").read()

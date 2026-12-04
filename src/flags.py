@@ -18,7 +18,9 @@ was homogeneous; no genuine one was.
 Detection runs inside report generation, so a full re-render retroactively
 flags historical days too. The ledger is append-only from this side: reviews
 edit flags.toml by hand (or via the review-flags skill), the pipeline never
-rewrites an existing entry.
+rewrites an existing entry -- with one exception: ``override`` reverses a
+business verdict the auto pass filed (note ``[auto:<class>]``, see
+tools/auto_business.py) at the owner's word, keeping it as ``overrode``.
 """
 
 import json
@@ -282,6 +284,74 @@ def review(slug, date, verdict, note, rule="", reviewed=None, path=LEDGER_PATH):
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write("".join(parts))
     return closed
+
+
+AUTO_NOTE_PREFIX = "[auto:"
+_REVIEW_LINE = re.compile(r'(?m)^(status|verdict|reviewed|rule|note)[ \t]*=.*(?:\r?\n|$)')
+
+
+def override(slug, date, verdict, note="", rule="", reviewed=None, path=LEDGER_PATH):
+    """Reverse an automatic ``business`` filing (tools/auto_business.py) on
+    every entry for ``slug``/``date`` that carries one, by the same in-place
+    text edit as ``review``. The one exception to "never rewrite a verdict
+    from code": it touches ONLY entries whose verdict is business and whose
+    note starts ``[auto:``, so no verdict a person filed can be rewritten.
+
+    ``verdict`` is ``technical`` or ``bug`` (with note and rule, as review
+    asks), or ``open`` for the owner's ``hold``: the entry is open again and
+    holds its event at the next render. Either way the old filing is kept as
+    ``overrode = "business [auto:<class>] <reviewed date>"``. Returns the keys
+    it rewrote; raises LookupError when the day has no automatic filing."""
+    if verdict not in ("open", "technical", "bug"):
+        raise ValueError(f"override verdict must be open, technical or bug, not {verdict!r}")
+    note = " ".join(str(note or "").split())
+    if verdict != "open":
+        if not note:
+            raise ValueError("a verdict needs a note: one line of evidence")
+        if not str(rule or "").strip():
+            raise ValueError(f"a {verdict} verdict needs a rule that stops the recurrence")
+    reviewed = reviewed or datetime.now().strftime("%Y-%m-%d")
+
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        text = f.read()
+    parts = re.split(r"(?m)^(\[\[flag\]\][ \t]*\r?\n)", text)
+    changed = []
+    for i in range(1, len(parts), 2):
+        body = parts[i + 1]
+        try:
+            entry = tomllib.loads(body)
+        except tomllib.TOMLDecodeError:
+            continue
+        if entry.get("slug") != slug or entry.get("date") != date:
+            continue
+        if not (entry.get("status") == "reviewed" and entry.get("verdict") == "business"
+                and str(entry.get("note", "")).startswith(AUTO_NOTE_PREFIX)):
+            continue
+        if "overrode" in entry:
+            continue  # reversed once already; a person edits it from here
+        m_cls = re.match(r"\[auto:([^\]]*)\]", entry["note"])
+        was = f"business [auto:{m_cls.group(1) if m_cls else '?'}] {entry.get('reviewed', '')}"
+        nl = "\r\n" if "\r\n" in body else "\n"
+        first = _REVIEW_LINE.search(body)
+        if not first:
+            continue
+        if verdict == "open":
+            fields = ['status = "open"']
+        else:
+            fields = ['status = "reviewed"',
+                      f"verdict = {_toml_str(verdict)}",
+                      f"reviewed = {_toml_str(reviewed)}",
+                      f"rule = {_toml_str(' '.join(str(rule or '').split()))}",
+                      f"note = {_toml_str(note)}"]
+        fields.append(f"overrode = {_toml_str(was)}")
+        head, tail = body[:first.start()], _REVIEW_LINE.sub("", body[first.start():])
+        parts[i + 1] = head + nl.join(fields) + nl + tail
+        changed.append(flag_key(entry))
+    if not changed:
+        raise LookupError(f"no automatic business filing for {slug} {date}; nothing to override")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("".join(parts))
+    return changed
 
 
 # ---- holds ----

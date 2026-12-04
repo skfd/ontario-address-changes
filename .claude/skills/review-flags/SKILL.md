@@ -176,9 +176,52 @@ Issues labelled `on-hold` or `go` are left alone.
 append-only, like flags.toml's history. Commit it with the next publish (it
 is staged with flags.toml).
 
+### Automatic business (owner's decision, 2026-12-04)
+
+`flag_issues.py auto [--dry-run]` runs after `standing`, before you. It
+files `business` itself on four classes of day (`tools/auto_business.py`,
+thresholds at its top): **point corrections** (`mass-modified [location]`),
+**units listed** and **subdivision adds** (`mass-added`), **area
+reassignment** (`mass-modified [F]` or `[F, full]`, F not an id). Every open
+entry of the day must fall in one class and pass all its checks; a mixed day,
+a `mass-removed`, or any failed check is not filed. It skips issues with an
+owner comment waiting, labelled `on-hold`/`go`/`vault-only`, covered by a
+standing ruling, or already answered once by it or by `standing`.
+
+- Filed: the ledger note starts `[auto:<class>]` with the measured values;
+  labels `auto-business` and `verdict:business`; one comment with the
+  numbers. An unanswered vault row blocks it, except pure growth on an add
+  day (vault `features`, net within 5% of the adds, under 2% rewritten),
+  which is answered `real` with it.
+- Not filed: one comment `auto: not filed: <checks, numbers>` (marked
+  `<!-- auto-check -->`, never repeated), and the day is yours to triage as
+  usual.
+- `_file_auto` is the only path: it measures the day itself and takes no
+  verdict or result from a caller. `file` has no flag for it.
+
+**Undo.** The owner reverses an automatic filing on the issue:
+
+- `hold`: `apply` calls `flags.override(slug, date, "open")`; the day is
+  open and held again, labelled `on-hold`.
+- `technical` / `bug`: the inbox item carries `override: true`. Make the
+  rule real as usual and file with `file <n> --from-comment <id> ...`; on an
+  `auto-business` issue `file` uses `flags.override`, which rewrites only
+  entries whose verdict is business and whose note starts `[auto:`, and keeps
+  `overrode = "business [auto:<class>] <date>"`. It refuses without the
+  owner's comment saying that word.
+- `business`: a confirmation; the issue closes at the next publish.
+
+An override removes `auto-business` and `verdict:business`. `publish`
+re-renders any city whose ledger changed, so the events leave the site, and
+keeps an `auto-business` issue open 7 days after its filing.
+
 ## Hard rules
 
 
+- Headless Claude never files `business` by hand. The only automatic
+  `business` comes from the `auto` step's own checks; never run it to get a
+  day filed, never edit flags.toml to the same effect, and never copy an
+  `[auto:` note into a filing of your own.
 - Never delete or rewrite a ledger entry's identity fields; reviewed history
   is the calibration record for the signatures.
 - Never weaken thresholds in `src/flags.py` to make a queue go away; a city

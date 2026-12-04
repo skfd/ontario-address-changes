@@ -6,6 +6,8 @@
 #   open     one issue per open flag-day (ledger or vault) that has none
 #   apply    the operator's business / vault / hold answers, filed directly
 #   standing open days a standing ruling covers, filed if the checks pass
+#   auto     business filed by the tool itself on four classes of day
+#            (tools/auto_business.py), when every check passes
 #   claude  technical/bug answers that need a config rule, and days nobody
 #            has looked at -- the review-flags skill, in print mode
 #   publish  render filed cities, commit flags.toml + datasets + docs, push,
@@ -169,6 +171,15 @@ Log "STANDING $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py standing"
 if ($LASTEXITCODE -ne 0) { Log "FAILED standing exit=$LASTEXITCODE (continuing)" }
 
+# The owner's 2026-12-04 decision: point corrections, units listed,
+# subdivision adds and area reassignment are filed business by the tool
+# itself when every deterministic check passes (publish now, undo after). A
+# day it does not file gets one reply and stays in the inbox below. After
+# standing, before Claude. Not fatal: a failed pass leaves the days to triage.
+Log "AUTO $(Get-Date -Format o)"
+Invoke-Logged "python tools\flag_issues.py auto"
+if ($LASTEXITCODE -ne 0) { Log "FAILED auto exit=$LASTEXITCODE (continuing)" }
+
 # Anything still in the inbox is Claude's: technical/bug answers wanting a
 # rule, and days nobody has looked at. Four per pass: a triage can mean a
 # config edit plus a store backfill on a large city, and a pass killed at its
@@ -184,8 +195,9 @@ Run ``python tools/flag_issues.py inbox --limit 4`` and work those items in that
 
 - kind=operator: the operator already ruled technical or bug on the issue (their note, and a ``rule`` hint if they gave one, are in the inbox). Make the rule real exactly as the skill's step 5 says (config edit, backfill if ignore_fields/keep_fields changed), then file with
   ``python tools/flag_issues.py file <number> --from-comment <comment_id> --verdict <verdict> --note "<their note>" --rule "<what you changed>"`` (add ``--vault <real|schema|artifact>`` only if their comment said so).
+  When the item says ``override: true``, the day was filed business automatically and the owner is reversing it: the same ``file --from-comment`` command does it (the tool rewrites the automatic entry); never edit flags.toml by hand.
 - kind=triage: run ``python .claude/skills/review-flags/brief.py <slug> <date>`` and decide per the skill's table. If it is plainly technical or bug (one field recoded 1:1, a value-preserving restyle, a field appearing or vanishing everywhere, a replayed batch the vault also called artifact), make the rule real and file it with ``file --verdict ... --rule ... --note ...``; add ``--vault schema`` or ``--vault artifact`` when the vault flagged the same day and the brief supports it (never when the inbox line says ``vault already answered``; that answer is filed). If it could be business, or you are not sure, do NOT file: post ``python tools/flag_issues.py propose <number> --verdict <your reading> --note "<evidence, and the one thing that would settle it>"``. For a vault-only item, the same with ``--vault`` instead of ``--verdict``; never file ``real``.
-- You cannot file ``business`` or vault ``real``; the tool refuses them without the owner's comment. Never edit flags.toml by hand; ``file`` edits it.
+- You cannot file ``business`` or vault ``real``; the tool refuses them without the owner's comment. The automatic filings come only from the ``auto`` step before you, which measures each day itself; do not run it. Never edit flags.toml by hand; ``file`` edits it.
 - Do NOT run ``run.py report``, and do NOT git commit or push: the script that launched you renders, commits and closes the issues afterwards.
 - Keep every note to the point: what it was, which rows, why that verdict.
 When done, reply with one line per issue: number, what you did.

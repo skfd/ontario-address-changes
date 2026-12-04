@@ -33,6 +33,12 @@ what the issues have in common.
 6. **Write the summary** to `discussions/<yyyy-mm>.md` (commit it), and post it in chat:
    - **What happened**: verdicts filed this month (counts by verdict and city), auto-filed
      standing rulings (and any that fell back to triage, with why), and discoveries run.
+   - **Automatic business** (`tools/auto_business.py`): per class, the days filed this
+     month (flags.toml entries whose note starts `[auto:<class>]`) and the ones the owner
+     reversed (entries with `overrode = "business [auto:<class>] ..."`), with the
+     `auto: not filed` replies counted by failed check. If a class was reversed more than
+     1 time in 20 over its whole record, propose demoting it (taking it out of
+     `auto_business.candidates`), with the reversed days as evidence.
    - **What the issues have in common**: recurring signatures and campaigns, places
      where the owner's verdict differed from Claude's reading (calibration; update the
      memory note `flag-verdict-calibration` if the line moved), gaps in the tooling
