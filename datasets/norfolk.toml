@@ -32,7 +32,10 @@ osm_compatible = "yellow-review"
 # ones). Here they are DMS *strings* with mojibake degree signs, and the labels are
 # swapped: LONG holds the latitude ("42° 59' 37.843\" N") and LAT holds the longitude
 # ("80° 19' 1.765\" W"). Sampled 2026-08-20.
-ignore_fields = ["LONG", "LAT"]
+# ROLLNUM (assessment roll number) added 2026-12-04 by the owner's technical verdict on
+# 2026-11-22 (issue #89): 56 rows re-rolled as a parent roll fanned out to per-lot rolls
+# (Wild Rose Lane subdivision) with no address change. Roll bookkeeping, not an address.
+ignore_fields = ["LONG", "LAT", "ROLLNUM"]
 
 [identity]
 # No usable source key (probed live 2026-08-20, 35,121 rows):
