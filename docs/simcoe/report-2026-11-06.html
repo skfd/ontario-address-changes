@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>County of Simcoe Address Changes — Friday, Nov 06, 2026</title>
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --surface2: #f5f5f5; --surface3: #ebebeb;
+      --border: #e0e0e0; --border-strong: #d1d1d1; --text: #242424;
+      --text-secondary: #424242; --text-dim: #616161; --accent: #0078d4;
+      --accent-hover: #106ebe; --accent-bg: #eff6fc; --green: #107c10;
+      --green-bg: #f1faf1; --green-tint: #9fd89f; --red: #c50f1f; --red-bg: #fdf3f4;
+      --red-tint: #eeacb2; --yellow: #eaa300; --yellow-bg: #fefbf4; --yellow-tint: #f9e2ae;
+      --purple: #881798; --purple-bg: #f9f3fb; --teal: #038387; --teal-bg: #f0fafa;
+      --shadow-4: 0 2px 4px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --shadow-8: 0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --card-bg: #ffffff; --card-hover: #f5f5f5; color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1f1f1f; --surface: #292929; --surface2: #333333; --surface3: #3d3d3d;
+        --border: #525252; --border-strong: #666666; --text: #ffffff;
+        --text-secondary: #d6d6d6; --text-dim: #adadad; --accent: #2899f5;
+        --accent-hover: #3aa0f3; --accent-bg: #002848; --green: #54b054;
+        --green-bg: #052505; --green-tint: #107c10; --red: #dc626d; --red-bg: #3b0509;
+        --red-tint: #c50f1f; --yellow: #f2c661; --yellow-bg: #463100; --yellow-tint: #eaa300;
+        --purple: #d29ddb; --purple-bg: #3a1040; --teal: #58c0c4; --teal-bg: #013638;
+        --shadow-4: 0 2px 4px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --shadow-8: 0 4px 8px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --card-bg: #333333; --card-hover: #3d3d3d; color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 2rem;
+      max-width: 1100px; margin: 0 auto; font-size: 14px; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; color: var(--accent-hover); }
+    .back-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 12px;
+      color: var(--text-dim); margin-bottom: 1.5rem; transition: color 0.1s; }
+    .back-link:hover { color: var(--accent); text-decoration: none; }
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+    .explainer { color: var(--text-secondary); font-size: 13px; line-height: 1.5;
+      margin-bottom: 24px; padding: 12px 16px; background: var(--surface);
+      border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; box-shadow: var(--shadow-4); transition: box-shadow 0.1s; }
+    .card:hover { box-shadow: var(--shadow-8); }
+    .card .label { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .card .value { font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .card .value.green { color: var(--green); } .card .value.red { color: var(--red); }
+    .card .value.yellow { color: var(--yellow); } .card .value.accent { color: var(--accent); }
+    .card .value.purple { color: var(--purple); }
+    .card .value.teal { color: var(--teal); }
+    .sparkline { display: block; margin-top: 6px; overflow: visible; opacity: 0.9; }
+    .sparkline-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .section { margin-bottom: 24px; }
+    .section h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-accent { background: var(--accent-bg); color: var(--accent); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-teal { background: var(--teal-bg); color: var(--teal); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface);
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    thead { background: var(--surface2); }
+    th { text-align: left; padding: 8px 12px; font-weight: 600; color: var(--text-dim);
+      font-size: 12px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--border); }
+    th:hover { color: var(--accent); }
+    td { padding: 8px 12px; border-top: 1px solid var(--border); }
+    tr:hover td { background: var(--surface2); }
+    .old-val { color: var(--red); text-decoration: line-through; }
+    .new-val { color: var(--green); }
+    .arrow-val { color: var(--text-dim); text-align: center; white-space: nowrap; }
+    .map-link { display: inline-flex; align-items: center; margin-left: 0.4em;
+      color: var(--accent); vertical-align: middle; white-space: nowrap; font-size: 12px; }
+    .map-link:hover { color: var(--accent-hover); }
+    .map-link svg { width: 14px; height: 14px; }
+    .change-field { color: var(--yellow); font-weight: 600; }
+    .bar-chart { margin-top: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .bar-label { width: 180px; text-align: right; color: var(--text-secondary); flex-shrink: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px;
+      overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.15s ease; }
+    .bar-fill.green { background: var(--green); } .bar-fill.red { background: var(--red); }
+    .bar-count { width: 40px; font-size: 12px; color: var(--text-dim); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .empty { color: var(--text-dim); font-style: italic; padding: 16px; }
+    .truncated { color: var(--text-dim); font-size: 12px; margin-top: 8px; }
+    .collapsible-toggle { background: transparent; border: 1px solid var(--border);
+      color: var(--accent); padding: 5px 12px; border-radius: 4px; cursor: pointer;
+      font-size: 12px; font-family: inherit; margin-bottom: 12px; transition: background 0.1s; }
+    .collapsible-toggle:hover { background: var(--surface2); }
+    details.rename-group { background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; box-shadow: var(--shadow-4); }
+    details.rename-group summary { padding: 10px 14px; cursor: pointer; font-size: 13px; }
+    details.rename-group[open] summary { border-bottom: 1px solid var(--border); }
+    details.rename-group table { border: none; box-shadow: none; border-radius: 0; }
+    details.rename-group .truncated { padding: 0 14px 10px; margin-top: 0; }
+    .rename-count { color: var(--text-dim); font-size: 12px; margin-left: 6px; }
+    .no-changes-banner { background: var(--green-bg); border: 1px solid var(--green-tint);
+      color: var(--green); padding: 16px; border-radius: 8px; margin-bottom: 24px;
+      text-align: center; font-weight: 600; font-size: 14px; }
+    .baseline-banner { background: var(--accent-bg); border: 1px solid var(--accent);
+      color: var(--accent); padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; }
+    .generated-at { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-dim); }
+    .history { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; }
+    .history .a { color: var(--green); font-weight: 500; }
+    .history .r { color: var(--red); font-weight: 500; }
+    .history .dot { color: var(--text-dim); margin: 0 4px; }
+    .history-none { color: var(--text-dim); font-style: italic; font-size: 12.5px; }
+    .info-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+    .info-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 18px; padding: 0 8px 0 7px; border-radius: 999px; border: none;
+      color: #fff; background: var(--accent); cursor: help; font-size: 11px; font-weight: 600;
+      font-style: normal; font-family: inherit; line-height: 1; white-space: nowrap; }
+    .info-btn .glyph { font-style: italic; font-weight: 700;
+      font-family: Georgia, 'Times New Roman', serif; }
+    .info-wrap:hover .info-btn, .info-wrap:focus-within .info-btn,
+    .info-wrap:focus .info-btn { background: var(--accent-hover); }
+    .info-pop { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+      width: 320px; max-width: 80vw; padding: 12px 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-8);
+      font-size: 12.5px; font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
+    .info-wrap:hover .info-pop, .info-wrap:focus-within .info-pop,
+    .info-wrap:focus .info-pop { display: block; }
+    .info-pop strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 4px; }
+    .info-pop ul { list-style: none; margin: 0 0 10px; padding: 0; }
+    .info-pop li { padding: 1px 0 1px 14px; position: relative; }
+    .info-pop li::before { content: "·"; position: absolute; left: 4px; color: var(--text-dim); }
+    .info-pop .note { color: var(--text-dim); font-size: 11.5px; margin: 0 0 10px; }
+    .info-pop .muted { color: var(--text-dim); font-style: italic; }
+  </style>
+<script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<body>
+
+  <a class="back-link" href="index.html">← Back to County of Simcoe reports</a>
+
+  <h1>County of Simcoe — Address Changes</h1>
+  <p class="subtitle">
+    Changes between  and Friday, Nov 06, 2026
+    · 190,559 total addresses
+  </p>
+
+  
+
+  <div class="cards">
+    <div class="card"><div class="label">Total Addresses</div>
+      <div class="value accent">190,559</div></div>
+    <div class="card"><div class="label">New Addresses</div>
+      <div class="value green">+0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#107c10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,15.3 19.7,17.7 37.3,2.0 55.0,16.1 72.7,17.2 90.3,15.6 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#107c10"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Retired Addresses</div>
+      <div class="value red">−0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#c50f1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,2.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#c50f1f"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Updated Addresses <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (STNUM)</li><li>Street name (FULLNAME)</li><li>Unit (Unit)</li><li>Full address (FULL_ADDRESS)</li><li>Coordinates (latitude, longitude)</li><li>ADDRESSID</li><li>DIR</li><li>DIRPREF</li><li>MUNI</li><li>PREFIX</li><li>STNAME</li><li>SUFFIX</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>ARN</li><li>ChildARN</li><li>X_COORD</li><li>Y_COORD</li></ul>
+      
+    </span>
+  </span></div>
+      <div class="value yellow">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#eaa300" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,2.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#eaa300"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Renumbered</div>
+      <div class="value accent">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#0078d4"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Street Renames</div>
+      <div class="value purple">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#9141ac" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#9141ac"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    
+    <div class="card"><div class="label">Boundary Changes</div>
+      <div class="value teal">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    <div class="card"><div class="label">Location Adjustments</div>
+      <div class="value" style="color: var(--text-dim)">117</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#808080" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,11.8 19.7,18.0 37.3,18.0 55.0,12.6 72.7,2.0 90.3,18.0 108.0,14.3"/><circle cx="108.0" cy="14.3" r="2" fill="#808080"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+  </div>
+
+  
+  <div class="section">
+    <h2>Change Breakdown</h2>
+    <div class="stats-grid">
+      
+      
+      
+      <div class="card"><div class="label">Most Frequently Updated Fields</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">Location</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">117</span></div>
+      </div></div>
+    </div>
+  </div>
+  
+
+  <div class="section">
+    <h2>New Addresses <span class="badge badge-green">0</span></h2>
+    
+    <p class="empty">No new addresses.</p>
+  </div>
+
+  <div class="section">
+    <h2>Retired Addresses <span class="badge badge-red">0</span></h2>
+    <p class="empty">No addresses retired.</p>
+  </div>
+
+  <div class="section">
+    <h2>Updated Addresses <span class="badge badge-yellow">0</span>
+      <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (STNUM)</li><li>Street name (FULLNAME)</li><li>Unit (Unit)</li><li>Full address (FULL_ADDRESS)</li><li>Coordinates (latitude, longitude)</li><li>ADDRESSID</li><li>DIR</li><li>DIRPREF</li><li>MUNI</li><li>PREFIX</li><li>STNAME</li><li>SUFFIX</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>ARN</li><li>ChildARN</li><li>X_COORD</li><li>Y_COORD</li></ul>
+      
+    </span>
+  </span></h2>
+    
+    <p class="empty">No addresses updated.</p>
+  </div>
+
+  <div class="section">
+    <h2>Renumbered Addresses <span class="badge badge-accent">0</span></h2>
+    
+    <p class="empty">No addresses renumbered.</p>
+  </div>
+
+  <div class="section">
+    <h2>Street Renames <span class="badge badge-purple">0</span></h2>
+    <p class="empty">No street renames.</p>
+  </div>
+
+  
+
+  
+
+  
+  <div class="section">
+    <h2>Boundary Changes <span class="badge badge-teal">0</span></h2>
+    <p class="empty">No ward or municipality reassignments.</p>
+  </div>
+  
+
+  <div class="section">
+    <h2>Location Adjustments <span class="badge" style="background: var(--surface2); color: var(--text-dim)">117</span></h2>
+    
+    <p class="explainer">117 addresses had only their map position adjusted — median shift 10.8&nbsp;m, largest 21.2&nbsp;m. The street addresses themselves did not change.</p>
+    
+    
+    <details class="rename-group">
+      <summary>Per-address detail<span class="rename-count">117 addresses</span></summary>
+    <table>
+      <thead><tr><th>Address</th><th>Before</th><th></th><th>After</th></tr></thead>
+      <tbody>
+        
+        <tr><td>344 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60617, -79.43815<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60617&mlon=-79.43815#map=19/44.60617/-79.43815" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 14.5m</td>
+          <td class="new-val">44.60605, -79.43808<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60605&mlon=-79.43808#map=19/44.60605/-79.43808" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>345 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60563, -79.43770<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60563&mlon=-79.43770#map=19/44.60563/-79.43770" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 13.4m</td>
+          <td class="new-val">44.60574, -79.43777<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60574&mlon=-79.43777#map=19/44.60574/-79.43777" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>346 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60610, -79.43832<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60610&mlon=-79.43832#map=19/44.60610/-79.43832" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 15.5m</td>
+          <td class="new-val">44.60599, -79.43820<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60599&mlon=-79.43820#map=19/44.60599/-79.43820" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>347 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60556, -79.43787<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60556&mlon=-79.43787#map=19/44.60556/-79.43787" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 12.3m</td>
+          <td class="new-val">44.60565, -79.43796<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60565&mlon=-79.43796#map=19/44.60565/-79.43796" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>348 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60603, -79.43848<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60603&mlon=-79.43848#map=19/44.60603/-79.43848" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 15.2m</td>
+          <td class="new-val">44.60590, -79.43842<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60590&mlon=-79.43842#map=19/44.60590/-79.43842" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>349 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60549, -79.43803<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60549&mlon=-79.43803#map=19/44.60549/-79.43803" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 7.4m</td>
+          <td class="new-val">44.60555, -79.43807<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60555&mlon=-79.43807#map=19/44.60555/-79.43807" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>350 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60596, -79.43865<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60596&mlon=-79.43865#map=19/44.60596/-79.43865" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 16.5m</td>
+          <td class="new-val">44.60583, -79.43855<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60583&mlon=-79.43855#map=19/44.60583/-79.43855" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>351 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60542, -79.43820<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60542&mlon=-79.43820#map=19/44.60542/-79.43820" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 12.9m</td>
+          <td class="new-val">44.60553, -79.43825<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60553&mlon=-79.43825#map=19/44.60553/-79.43825" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>352 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60589, -79.43881<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60589&mlon=-79.43881#map=19/44.60589/-79.43881" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 13.3m</td>
+          <td class="new-val">44.60580, -79.43870<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60580&mlon=-79.43870#map=19/44.60580/-79.43870" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>353 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60535, -79.43836<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60535&mlon=-79.43836#map=19/44.60535/-79.43836" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 13.2m</td>
+          <td class="new-val">44.60545, -79.43845<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60545&mlon=-79.43845#map=19/44.60545/-79.43845" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>354 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60582, -79.43898<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60582&mlon=-79.43898#map=19/44.60582/-79.43898" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 13.8m</td>
+          <td class="new-val">44.60571, -79.43890<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60571&mlon=-79.43890#map=19/44.60571/-79.43890" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>355 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60528, -79.43853<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60528&mlon=-79.43853#map=19/44.60528/-79.43853" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 12.3m</td>
+          <td class="new-val">44.60537, -79.43862<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60537&mlon=-79.43862#map=19/44.60537/-79.43862" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>357 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60522, -79.43869<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60522&mlon=-79.43869#map=19/44.60522/-79.43869" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 9.2m</td>
+          <td class="new-val">44.60528, -79.43877<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60528&mlon=-79.43877#map=19/44.60528/-79.43877" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>358 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60568, -79.43931<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60568&mlon=-79.43931#map=19/44.60568/-79.43931" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 10.8m</td>
+          <td class="new-val">44.60559, -79.43926<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60559&mlon=-79.43926#map=19/44.60559/-79.43926" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>359 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60515, -79.43886<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60515&mlon=-79.43886#map=19/44.60515/-79.43886" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 9.7m</td>
+          <td class="new-val">44.60523, -79.43891<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60523&mlon=-79.43891#map=19/44.60523/-79.43891" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>360 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60561, -79.43947<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60561&mlon=-79.43947#map=19/44.60561/-79.43947" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 12.4m</td>
+          <td class="new-val">44.60551, -79.43940<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60551&mlon=-79.43940#map=19/44.60551/-79.43940" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>361 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60508, -79.43902<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60508&mlon=-79.43902#map=19/44.60508/-79.43902" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.5m</td>
+          <td class="new-val">44.60517, -79.43909<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60517&mlon=-79.43909#map=19/44.60517/-79.43909" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>362 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60554, -79.43964<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60554&mlon=-79.43964#map=19/44.60554/-79.43964" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 12.8m</td>
+          <td class="new-val">44.60544, -79.43956<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60544&mlon=-79.43956#map=19/44.60544/-79.43956" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>363 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60501, -79.43919<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60501&mlon=-79.43919#map=19/44.60501/-79.43919" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 13.8m</td>
+          <td class="new-val">44.60512, -79.43927<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60512&mlon=-79.43927#map=19/44.60512/-79.43927" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>364 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60547, -79.43981<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60547&mlon=-79.43981#map=19/44.60547/-79.43981" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 15.2m</td>
+          <td class="new-val">44.60534, -79.43975<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60534&mlon=-79.43975#map=19/44.60534/-79.43975" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>365 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60494, -79.43936<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60494&mlon=-79.43936#map=19/44.60494/-79.43936" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 14.6m</td>
+          <td class="new-val">44.60507, -79.43938<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60507&mlon=-79.43938#map=19/44.60507/-79.43938" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>366 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60538, -79.44002<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60538&mlon=-79.44002#map=19/44.60538/-79.44002" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 13.8m</td>
+          <td class="new-val">44.60529, -79.43990<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60529&mlon=-79.43990#map=19/44.60529/-79.43990" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>369 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60484, -79.43960<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60484&mlon=-79.43960#map=19/44.60484/-79.43960" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 14.2m</td>
+          <td class="new-val">44.60488, -79.43977<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60488&mlon=-79.43977#map=19/44.60488/-79.43977" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>370 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60528, -79.44026<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60528&mlon=-79.44026#map=19/44.60528/-79.44026" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 17.6m</td>
+          <td class="new-val">44.60513, -79.44019<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60513&mlon=-79.44019#map=19/44.60513/-79.44019" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>371 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60473, -79.43985<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60473&mlon=-79.43985#map=19/44.60473/-79.43985" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.9m</td>
+          <td class="new-val">44.60482, -79.43993<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60482&mlon=-79.43993#map=19/44.60482/-79.43993" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>372 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60520, -79.44047<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60520&mlon=-79.44047#map=19/44.60520/-79.44047" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 13.2m</td>
+          <td class="new-val">44.60510, -79.44038<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60510&mlon=-79.44038#map=19/44.60510/-79.44038" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>373 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60466, -79.44002<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60466&mlon=-79.44002#map=19/44.60466/-79.44002" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.9m</td>
+          <td class="new-val">44.60475, -79.44010<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60475&mlon=-79.44010#map=19/44.60475/-79.44010" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>375 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60459, -79.44018<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60459&mlon=-79.44018#map=19/44.60459/-79.44018" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 12.5m</td>
+          <td class="new-val">44.60467, -79.44029<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60467&mlon=-79.44029#map=19/44.60467/-79.44029" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>376 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60506, -79.44080<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60506&mlon=-79.44080#map=19/44.60506/-79.44080" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 7.1m</td>
+          <td class="new-val">44.60500, -79.44077<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60500&mlon=-79.44077#map=19/44.60500/-79.44077" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>377 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60452, -79.44035<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60452&mlon=-79.44035#map=19/44.60452/-79.44035" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.1m</td>
+          <td class="new-val">44.60461, -79.44041<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60461&mlon=-79.44041#map=19/44.60461/-79.44041" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>378 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60499, -79.44097<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60499&mlon=-79.44097#map=19/44.60499/-79.44097" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 21.2m</td>
+          <td class="new-val">44.60516, -79.44109<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60516&mlon=-79.44109#map=19/44.60516/-79.44109" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>379 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60446, -79.44051<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60446&mlon=-79.44051#map=19/44.60446/-79.44051" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.7m</td>
+          <td class="new-val">44.60453, -79.44062<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60453&mlon=-79.44062#map=19/44.60453/-79.44062" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>380 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60492, -79.44113<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60492&mlon=-79.44113#map=19/44.60492/-79.44113" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 11.9m</td>
+          <td class="new-val">44.60483, -79.44105<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60483&mlon=-79.44105#map=19/44.60483/-79.44105" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>381 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60439, -79.44068<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60439&mlon=-79.44068#map=19/44.60439/-79.44068" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.5m</td>
+          <td class="new-val">44.60448, -79.44075<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60448&mlon=-79.44075#map=19/44.60448/-79.44075" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>382 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60485, -79.44130<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60485&mlon=-79.44130#map=19/44.60485/-79.44130" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 13.7m</td>
+          <td class="new-val">44.60475, -79.44120<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60475&mlon=-79.44120#map=19/44.60475/-79.44120" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>384 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60478, -79.44146<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60478&mlon=-79.44146#map=19/44.60478/-79.44146" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 14.6m</td>
+          <td class="new-val">44.60467, -79.44136<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60467&mlon=-79.44136#map=19/44.60467/-79.44136" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>385 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60431, -79.44087<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60431&mlon=-79.44087#map=19/44.60431/-79.44087" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.9m</td>
+          <td class="new-val">44.60440, -79.44095<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60440&mlon=-79.44095#map=19/44.60440/-79.44095" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>386 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60472, -79.44163<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60472&mlon=-79.44163#map=19/44.60472/-79.44163" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 14.6m</td>
+          <td class="new-val">44.60461, -79.44153<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60461&mlon=-79.44153#map=19/44.60461/-79.44153" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>387 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60421, -79.44110<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60421&mlon=-79.44110#map=19/44.60421/-79.44110" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 10.8m</td>
+          <td class="new-val">44.60430, -79.44115<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60430&mlon=-79.44115#map=19/44.60430/-79.44115" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>389 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60412, -79.44132<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60412&mlon=-79.44132#map=19/44.60412/-79.44132" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.1m</td>
+          <td class="new-val">44.60421, -79.44138<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60421&mlon=-79.44138#map=19/44.60421/-79.44138" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>390 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60458, -79.44196<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60458&mlon=-79.44196#map=19/44.60458/-79.44196" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 15.5m</td>
+          <td class="new-val">44.60447, -79.44184<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60447&mlon=-79.44184#map=19/44.60447/-79.44184" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>391 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60404, -79.44151<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60404&mlon=-79.44151#map=19/44.60404/-79.44151" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 7.8m</td>
+          <td class="new-val">44.60410, -79.44156<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60410&mlon=-79.44156#map=19/44.60410/-79.44156" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>392 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60451, -79.44213<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60451&mlon=-79.44213#map=19/44.60451/-79.44213" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 15.7m</td>
+          <td class="new-val">44.60441, -79.44199<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60441&mlon=-79.44199#map=19/44.60441/-79.44199" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>393 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60397, -79.44168<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60397&mlon=-79.44168#map=19/44.60397/-79.44168" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 9.7m</td>
+          <td class="new-val">44.60405, -79.44173<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60405&mlon=-79.44173#map=19/44.60405/-79.44173" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>394 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60444, -79.44229<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60444&mlon=-79.44229#map=19/44.60444/-79.44229" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 13.8m</td>
+          <td class="new-val">44.60435, -79.44217<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60435&mlon=-79.44217#map=19/44.60435/-79.44217" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>395 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60390, -79.44184<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60390&mlon=-79.44184#map=19/44.60390/-79.44184" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 14.6m</td>
+          <td class="new-val">44.60400, -79.44196<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60400&mlon=-79.44196#map=19/44.60400/-79.44196" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>396 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60437, -79.44246<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60437&mlon=-79.44246#map=19/44.60437/-79.44246" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 12.1m</td>
+          <td class="new-val">44.60427, -79.44240<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60427&mlon=-79.44240#map=19/44.60427/-79.44240" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>397 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60384, -79.44201<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60384&mlon=-79.44201#map=19/44.60384/-79.44201" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 12.5m</td>
+          <td class="new-val">44.60392, -79.44212<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60392&mlon=-79.44212#map=19/44.60392/-79.44212" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>398 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60429, -79.44266<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60429&mlon=-79.44266#map=19/44.60429/-79.44266" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 11.8m</td>
+          <td class="new-val">44.60419, -79.44261<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60419&mlon=-79.44261#map=19/44.60419/-79.44261" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>399 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60377, -79.44217<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60377&mlon=-79.44217#map=19/44.60377/-79.44217" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.9m</td>
+          <td class="new-val">44.60385, -79.44227<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60385&mlon=-79.44227#map=19/44.60385/-79.44227" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>402 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60418, -79.44291<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60418&mlon=-79.44291#map=19/44.60418/-79.44291" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 11.4m</td>
+          <td class="new-val">44.60408, -79.44288<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60408&mlon=-79.44288#map=19/44.60408/-79.44288" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>403 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60366, -79.44242<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60366&mlon=-79.44242#map=19/44.60366/-79.44242" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 14.4m</td>
+          <td class="new-val">44.60375, -79.44255<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60375&mlon=-79.44255#map=19/44.60375/-79.44255" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>404 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60408, -79.44316<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60408&mlon=-79.44316#map=19/44.60408/-79.44316" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 12.1m</td>
+          <td class="new-val">44.60398, -79.44310<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60398&mlon=-79.44310#map=19/44.60398/-79.44310" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>405 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60354, -79.44271<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60354&mlon=-79.44271#map=19/44.60354/-79.44271" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 12.6m</td>
+          <td class="new-val">44.60365, -79.44275<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60365&mlon=-79.44275#map=19/44.60365/-79.44275" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>408 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60398, -79.44341<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60398&mlon=-79.44341#map=19/44.60398/-79.44341" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 11.5m</td>
+          <td class="new-val">44.60389, -79.44334<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60389&mlon=-79.44334#map=19/44.60389/-79.44334" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>409 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60344, -79.44296<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60344&mlon=-79.44296#map=19/44.60344/-79.44296" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 11.9m</td>
+          <td class="new-val">44.60352, -79.44306<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60352&mlon=-79.44306#map=19/44.60352/-79.44306" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>410 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60388, -79.44363<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60388&mlon=-79.44363#map=19/44.60388/-79.44363" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 8.1m</td>
+          <td class="new-val">44.60381, -79.44360<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60381&mlon=-79.44360#map=19/44.60381/-79.44360" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>411 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60334, -79.44321<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60334&mlon=-79.44321#map=19/44.60334/-79.44321" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 7.8m</td>
+          <td class="new-val">44.60340, -79.44326<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60340&mlon=-79.44326#map=19/44.60340/-79.44326" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>414 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60380, -79.44383<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60380&mlon=-79.44383#map=19/44.60380/-79.44383" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 9.5m</td>
+          <td class="new-val">44.60372, -79.44379<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60372&mlon=-79.44379#map=19/44.60372/-79.44379" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>415 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60323, -79.44346<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60323&mlon=-79.44346#map=19/44.60323/-79.44346" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 9.1m</td>
+          <td class="new-val">44.60330, -79.44352<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60330&mlon=-79.44352#map=19/44.60330/-79.44352" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>416 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60372, -79.44403<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60372&mlon=-79.44403#map=19/44.60372/-79.44403" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 10.5m</td>
+          <td class="new-val">44.60363, -79.44399<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60363&mlon=-79.44399#map=19/44.60363/-79.44399" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>417 ARTHUR STREET UNIT A</td>
+          
+          <td class="old-val">44.60315, -79.44367<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60315&mlon=-79.44367#map=19/44.60315/-79.44367" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 8.0m</td>
+          <td class="new-val">44.60322, -79.44369<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60322&mlon=-79.44369#map=19/44.60322/-79.44369" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>417 ARTHUR STREET UNIT B</td>
+          
+          <td class="old-val">44.60312, -79.44363<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60312&mlon=-79.44363#map=19/44.60312/-79.44363" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 12.3m</td>
+          <td class="new-val">44.60319, -79.44375<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60319&mlon=-79.44375#map=19/44.60319/-79.44375" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>418 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60363, -79.44423<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60363&mlon=-79.44423#map=19/44.60363/-79.44423" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 9.7m</td>
+          <td class="new-val">44.60355, -79.44418<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60355&mlon=-79.44418#map=19/44.60355/-79.44418" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>419 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60308, -79.44383<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60308&mlon=-79.44383#map=19/44.60308/-79.44383" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 8.4m</td>
+          <td class="new-val">44.60313, -79.44391<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60313&mlon=-79.44391#map=19/44.60313/-79.44391" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>420 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60355, -79.44443<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60355&mlon=-79.44443#map=19/44.60355/-79.44443" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 10.8m</td>
+          <td class="new-val">44.60346, -79.44438<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60346&mlon=-79.44438#map=19/44.60346/-79.44438" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>421 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60301, -79.44400<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60301&mlon=-79.44400#map=19/44.60301/-79.44400" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 7.8m</td>
+          <td class="new-val">44.60307, -79.44405<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60307&mlon=-79.44405#map=19/44.60307/-79.44405" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>422 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60348, -79.44461<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60348&mlon=-79.44461#map=19/44.60348/-79.44461" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 8.4m</td>
+          <td class="new-val">44.60341, -79.44457<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60341&mlon=-79.44457#map=19/44.60341/-79.44457" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>423 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60292, -79.44420<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60292&mlon=-79.44420#map=19/44.60292/-79.44420" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 9.6m</td>
+          <td class="new-val">44.60299, -79.44427<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60299&mlon=-79.44427#map=19/44.60299/-79.44427" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>424 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60340, -79.44477<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60340&mlon=-79.44477#map=19/44.60340/-79.44477" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 7.9m</td>
+          <td class="new-val">44.60335, -79.44470<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60335&mlon=-79.44470#map=19/44.60335/-79.44470" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>426 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60335, -79.44495<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60335&mlon=-79.44495#map=19/44.60335/-79.44495" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 9.2m</td>
+          <td class="new-val">44.60327, -79.44492<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60327&mlon=-79.44492#map=19/44.60327/-79.44492" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>427 ARTHUR STREET</td>
+          
+          <td class="old-val">44.60282, -79.44445<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60282&mlon=-79.44445#map=19/44.60282/-79.44445" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 9.6m</td>
+          <td class="new-val">44.60289, -79.44452<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60289&mlon=-79.44452#map=19/44.60289/-79.44452" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>6 CHELSEA COURT</td>
+          
+          <td class="old-val">44.60006, -79.44659<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60006&mlon=-79.44659#map=19/44.60006/-79.44659" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 7.1m</td>
+          <td class="new-val">44.60012, -79.44656<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60012&mlon=-79.44656#map=19/44.60012/-79.44656" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>7 CHELSEA COURT</td>
+          
+          <td class="old-val">44.59979, -79.44627<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.59979&mlon=-79.44627#map=19/44.59979/-79.44627" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↗ 6.4m</td>
+          <td class="new-val">44.59984, -79.44623<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.59984&mlon=-79.44623#map=19/44.59984/-79.44623" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>8 CHELSEA COURT</td>
+          
+          <td class="old-val">44.59978, -79.44655<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.59978&mlon=-79.44655#map=19/44.59978/-79.44655" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↗ 15.1m</td>
+          <td class="new-val">44.59990, -79.44646<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.59990&mlon=-79.44646#map=19/44.59990/-79.44646" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>2 CHESTNUT PLACE</td>
+          
+          <td class="old-val">44.60101, -79.44458<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60101&mlon=-79.44458#map=19/44.60101/-79.44458" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 7.5m</td>
+          <td class="new-val">44.60099, -79.44467<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60099&mlon=-79.44467#map=19/44.60099/-79.44467" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>6 CHESTNUT PLACE</td>
+          
+          <td class="old-val">44.60130, -79.44479<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60130&mlon=-79.44479#map=19/44.60130/-79.44479" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 5.6m</td>
+          <td class="new-val">44.60125, -79.44480<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60125&mlon=-79.44480#map=19/44.60125/-79.44480" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>7 CHESTNUT PLACE</td>
+          
+          <td class="old-val">44.60125, -79.44545<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60125&mlon=-79.44545#map=19/44.60125/-79.44545" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 6.0m</td>
+          <td class="new-val">44.60121, -79.44540<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60121&mlon=-79.44540#map=19/44.60121/-79.44540" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>8 CHESTNUT PLACE</td>
+          
+          <td class="old-val">44.60142, -79.44499<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60142&mlon=-79.44499#map=19/44.60142/-79.44499" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 7.8m</td>
+          <td class="new-val">44.60135, -79.44500<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60135&mlon=-79.44500#map=19/44.60135/-79.44500" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>10 CHESTNUT PLACE</td>
+          
+          <td class="old-val">44.60139, -79.44526<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60139&mlon=-79.44526#map=19/44.60139/-79.44526" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 7.1m</td>
+          <td class="new-val">44.60133, -79.44523<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60133&mlon=-79.44523#map=19/44.60133/-79.44523" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>5 LAURENTIAN LANE</td>
+          
+          <td class="old-val">44.60082, -79.44395<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60082&mlon=-79.44395#map=19/44.60082/-79.44395" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 7.1m</td>
+          <td class="new-val">44.60086, -79.44402<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60086&mlon=-79.44402#map=19/44.60086/-79.44402" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>30 LAURENTIAN LANE</td>
+          
+          <td class="old-val">44.60069, -79.44573<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60069&mlon=-79.44573#map=19/44.60069/-79.44573" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 6.0m</td>
+          <td class="new-val">44.60067, -79.44580<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60067&mlon=-79.44580#map=19/44.60067/-79.44580" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>44 LAURENTIAN LANE</td>
+          
+          <td class="old-val">44.60148, -79.44571<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60148&mlon=-79.44571#map=19/44.60148/-79.44571" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 5.5m</td>
+          <td class="new-val">44.60148, -79.44578<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60148&mlon=-79.44578#map=19/44.60148/-79.44578" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>46 LAURENTIAN LANE</td>
+          
+          <td class="old-val">44.60159, -79.44561<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60159&mlon=-79.44561#map=19/44.60159/-79.44561" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 11.3m</td>
+          <td class="new-val">44.60161, -79.44575<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60161&mlon=-79.44575#map=19/44.60161/-79.44575" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>48 LAURENTIAN LANE</td>
+          
+          <td class="old-val">44.60172, -79.44560<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60172&mlon=-79.44560#map=19/44.60172/-79.44560" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 12.9m</td>
+          <td class="new-val">44.60174, -79.44576<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60174&mlon=-79.44576#map=19/44.60174/-79.44576" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>50 LAURENTIAN LANE</td>
+          
+          <td class="old-val">44.60186, -79.44560<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60186&mlon=-79.44560#map=19/44.60186/-79.44560" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 8.8m</td>
+          <td class="new-val">44.60187, -79.44571<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60187&mlon=-79.44571#map=19/44.60187/-79.44571" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>58 LAURENTIAN LANE UNIT A</td>
+          
+          <td class="old-val">44.60241, -79.44550<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60241&mlon=-79.44550#map=19/44.60241/-79.44550" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 7.8m</td>
+          <td class="new-val">44.60248, -79.44551<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60248&mlon=-79.44551#map=19/44.60248/-79.44551" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>63 LAURENTIAN LANE</td>
+          
+          <td class="old-val">44.60277, -79.44608<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60277&mlon=-79.44608#map=19/44.60277/-79.44608" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 5.3m</td>
+          <td class="new-val">44.60275, -79.44602<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60275&mlon=-79.44602#map=19/44.60275/-79.44602" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>5 ROSEMARY ROAD</td>
+          
+          <td class="old-val">44.60662, -79.43927<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60662&mlon=-79.43927#map=19/44.60662/-79.43927" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">→ 9.0m</td>
+          <td class="new-val">44.60664, -79.43916<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60664&mlon=-79.43916#map=19/44.60664/-79.43916" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>8 ROSEMARY ROAD</td>
+          
+          <td class="old-val">44.60751, -79.43969<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60751&mlon=-79.43969#map=19/44.60751/-79.43969" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 8.9m</td>
+          <td class="new-val">44.60743, -79.43968<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60743&mlon=-79.43968#map=19/44.60743/-79.43968" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>12 ROSEMARY ROAD</td>
+          
+          <td class="old-val">44.60737, -79.44003<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60737&mlon=-79.44003#map=19/44.60737/-79.44003" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 7.1m</td>
+          <td class="new-val">44.60733, -79.43996<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60733&mlon=-79.43996#map=19/44.60733/-79.43996" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>53 ROSEMARY ROAD</td>
+          
+          <td class="old-val">44.60536, -79.44316<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60536&mlon=-79.44316#map=19/44.60536/-79.44316" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 5.6m</td>
+          <td class="new-val">44.60541, -79.44317<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60541&mlon=-79.44317#map=19/44.60541/-79.44317" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>9 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60575, -79.44091<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60575&mlon=-79.44091#map=19/44.60575/-79.44091" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 9.0m</td>
+          <td class="new-val">44.60577, -79.44102<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60577&mlon=-79.44102#map=19/44.60577/-79.44102" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>11 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60552, -79.44085<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60552&mlon=-79.44085#map=19/44.60552/-79.44085" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 14.2m</td>
+          <td class="new-val">44.60559, -79.44100<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60559&mlon=-79.44100#map=19/44.60559/-79.44100" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>15 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60540, -79.44106<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60540&mlon=-79.44106#map=19/44.60540/-79.44106" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 5.5m</td>
+          <td class="new-val">44.60544, -79.44110<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60544&mlon=-79.44110#map=19/44.60544/-79.44110" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>19 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60524, -79.44141<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60524&mlon=-79.44141#map=19/44.60524/-79.44141" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 5.0m</td>
+          <td class="new-val">44.60528, -79.44144<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60528&mlon=-79.44144#map=19/44.60528/-79.44144" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>21 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60517, -79.44158<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60517&mlon=-79.44158#map=19/44.60517/-79.44158" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 5.8m</td>
+          <td class="new-val">44.60522, -79.44160<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60522&mlon=-79.44160#map=19/44.60522/-79.44160" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>23 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60510, -79.44174<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60510&mlon=-79.44174#map=19/44.60510/-79.44174" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 6.1m</td>
+          <td class="new-val">44.60515, -79.44177<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60515&mlon=-79.44177#map=19/44.60515/-79.44177" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>25 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60503, -79.44191<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60503&mlon=-79.44191#map=19/44.60503/-79.44191" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 5.8m</td>
+          <td class="new-val">44.60508, -79.44193<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60508&mlon=-79.44193#map=19/44.60508/-79.44193" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>29 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60490, -79.44224<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60490&mlon=-79.44224#map=19/44.60490/-79.44224" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 5.0m</td>
+          <td class="new-val">44.60494, -79.44227<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60494&mlon=-79.44227#map=19/44.60494/-79.44227" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>31 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60483, -79.44241<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60483&mlon=-79.44241#map=19/44.60483/-79.44241" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 5.0m</td>
+          <td class="new-val">44.60487, -79.44244<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60487&mlon=-79.44244#map=19/44.60487/-79.44244" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>33 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60476, -79.44257<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60476&mlon=-79.44257#map=19/44.60476/-79.44257" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 5.5m</td>
+          <td class="new-val">44.60480, -79.44261<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60480&mlon=-79.44261#map=19/44.60480/-79.44261" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>37 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60462, -79.44291<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60462&mlon=-79.44291#map=19/44.60462/-79.44291" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 5.5m</td>
+          <td class="new-val">44.60466, -79.44295<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60466&mlon=-79.44295#map=19/44.60466/-79.44295" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>43 TOBOGGAN HILL DRIVE</td>
+          
+          <td class="old-val">44.60441, -79.44340<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60441&mlon=-79.44340#map=19/44.60441/-79.44340" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 5.5m</td>
+          <td class="new-val">44.60445, -79.44344<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60445&mlon=-79.44344#map=19/44.60445/-79.44344" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>57 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60061, -79.44222<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60061&mlon=-79.44222#map=19/44.60061/-79.44222" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">→ 14.6m</td>
+          <td class="new-val">44.60066, -79.44205<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60066&mlon=-79.44205#map=19/44.60066/-79.44205" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>59 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60071, -79.44233<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60071&mlon=-79.44233#map=19/44.60071/-79.44233" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↗ 5.8m</td>
+          <td class="new-val">44.60074, -79.44227<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60074&mlon=-79.44227#map=19/44.60074/-79.44227" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>63 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60090, -79.44257<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60090&mlon=-79.44257#map=19/44.60090/-79.44257" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↙ 10.3m</td>
+          <td class="new-val">44.60085, -79.44268<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60085&mlon=-79.44268#map=19/44.60085/-79.44268" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>70 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60158, -79.44319<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60158&mlon=-79.44319#map=19/44.60158/-79.44319" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↓ 8.1m</td>
+          <td class="new-val">44.60151, -79.44316<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60151&mlon=-79.44316#map=19/44.60151/-79.44316" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>72 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60154, -79.44340<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60154&mlon=-79.44340#map=19/44.60154/-79.44340" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 6.0m</td>
+          <td class="new-val">44.60150, -79.44335<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60150&mlon=-79.44335#map=19/44.60150/-79.44335" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>79 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60123, -79.44428<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60123&mlon=-79.44428#map=19/44.60123/-79.44428" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↑ 5.8m</td>
+          <td class="new-val">44.60128, -79.44426<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60128&mlon=-79.44426#map=19/44.60128/-79.44426" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>80 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60155, -79.44371<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60155&mlon=-79.44371#map=19/44.60155/-79.44371" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 13.0m</td>
+          <td class="new-val">44.60163, -79.44383<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60163&mlon=-79.44383#map=19/44.60163/-79.44383" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>87 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60167, -79.44488<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60167&mlon=-79.44488#map=19/44.60167/-79.44488" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">→ 9.3m</td>
+          <td class="new-val">44.60170, -79.44477<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60170&mlon=-79.44477#map=19/44.60170/-79.44477" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>89 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60177, -79.44499<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60177&mlon=-79.44499#map=19/44.60177/-79.44499" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↗ 11.7m</td>
+          <td class="new-val">44.60182, -79.44486<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60182&mlon=-79.44486#map=19/44.60182/-79.44486" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>91 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60191, -79.44506<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60191&mlon=-79.44506#map=19/44.60191/-79.44506" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">→ 9.3m</td>
+          <td class="new-val">44.60194, -79.44495<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60194&mlon=-79.44495#map=19/44.60194/-79.44495" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>93 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60205, -79.44513<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60205&mlon=-79.44513#map=19/44.60205/-79.44513" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↗ 9.7m</td>
+          <td class="new-val">44.60210, -79.44503<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60210&mlon=-79.44503#map=19/44.60210/-79.44503" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>95 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60218, -79.44520<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60218&mlon=-79.44520#map=19/44.60218/-79.44520" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↗ 7.7m</td>
+          <td class="new-val">44.60222, -79.44512<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60222&mlon=-79.44512#map=19/44.60222/-79.44512" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>201 WOODSIDE DRIVE</td>
+          
+          <td class="old-val">44.60890, -79.44200<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60890&mlon=-79.44200#map=19/44.60890/-79.44200" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">→ 18.2m</td>
+          <td class="new-val">44.60890, -79.44177<a class="map-link" href="https://www.openstreetmap.org/?mlat=44.60890&mlon=-79.44177#map=19/44.60890/-79.44177" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    </details>
+    
+  </div>
+
+  <div class="generated-at">Data pulled Nov 06, 2026 at 11:08 AM · source licence: Open Government Licence - Simcoe County</div>
+
+  <script>
+    function sortTable(tbodyId, col) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      const rows = Array.from(tbody.rows);
+      const dir = tbody.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+      tbody.dataset.sortDir = dir;
+      rows.sort((a, b) => {
+        const av = a.cells[col]?.textContent.trim() || '';
+        const bv = b.cells[col]?.textContent.trim() || '';
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+  </script>
+</body>
+
+</html>
