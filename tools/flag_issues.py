@@ -824,8 +824,8 @@ def _post_filed(number, actor, done, problems, note, hold=False, slug=None, date
     if done and not hold:
         if slug and not vault_answered and _vault_question_open(slug, date):
             lines.append("\nThe vault's question about this day is still open: answer it with "
-                         "a comment whose first line is `vault: real|schema|artifact`, then "
-                         "your note. The issue stays open until then.")
+                         "a comment whose first line starts with `real`, `schema` or "
+                         "`artifact`, then your note. The issue stays open until then.")
         lines.append("\nThe city re-renders and pushes on the next pass (07:00 or 17:00); this issue "
                      "closes with the commit once every question on it is answered.")
     comment(number, "\n".join(lines))

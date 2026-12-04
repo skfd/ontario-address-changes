@@ -44,6 +44,9 @@ Comment on the issue. The **first line** starts with one word. Bold or
 italics are fine. Put your reasoning after the word or on the next lines.
 That note is the record.
 
+One word per comment. `hold` and `go` are two comments: in one comment, the
+second word is only read as part of the note.
+
 Only the repository owner's comments are read. Anyone else's are ignored:
 the repo is public.
 
@@ -86,9 +89,10 @@ Next pass: the bot acknowledges and labels the issue `on-hold`.
 
 ### `vault: real|schema|artifact` [note]
 
-The answer to the vault's question. Write it as its own comment, or as a
-second line under a verdict. `real` is **owner only**. Next pass: filed in
-the vault.
+The answer to the vault's question. Under a verdict, put it on the second
+line: `vault: schema ...`. As a comment of its own, start with the word
+itself, without `vault:` (`schema: fields came and went`). `real` is
+**owner only**. Next pass: filed in the vault.
 
 ### `rule: ...`
 
@@ -113,9 +117,11 @@ Narrow it with optional lines `where FIELD=VALUE` (zero or more), then a note:
 
 ```
 standing technical until 2027-03-01
-where SOURCE=parcel-fabric
+where FIELD=VALUE
 roll numbers re-issued every month; not a reader's change
 ```
+
+(`FIELD` and `VALUE` stand for a real field of that city and its value.)
 
 Some days look the same but are not routine. Those days fall back to normal
 triage and are not filed by the ruling:
@@ -187,7 +193,7 @@ happening. Claude proposes it on the issue; reply `go` to approve it. Once
 the noise is gone, the real rows publish without a flag.
 
 **Example: haliburton 2026-11-14.** About 1,750 adds and 1,750 removals.
-Haliburton's identity key was number + street + township + coordinates, so
+Haliburton's identity key is number + street + township + coordinates, so
 any respelling or parcel-centroid edit retires one row and adds another:
 
 - 925 were the same address with the apostrophe dropped from the street
@@ -200,5 +206,5 @@ The proposal: re-key haliburton on the roll number (ARN) with a full-history
 replay. Then the apostrophes become one-time street modifications, the
 centroid moves become location modifications a floor can absorb, and the
 ~150 real changes would publish unflagged. (It is licence-blocked, which
-does not change how the day is read.) The answer to give: `hold`, then `go`
-to approve the re-key.
+does not change how the day is read.) The answer to give: a `hold` comment,
+then a separate `go` comment to approve the re-key.
