@@ -10,6 +10,12 @@ Valid class names (`registry._VALID_CLASSES`, anything else raises):
 - `place_name` — the place or landmark *name* itself changing (hastings `Landmark_Name`,
   peterborough-county, toronto).
 
+A boundary or status field going from blank to a value is a fill, not a change (`diff.class_fields`,
+2026-12-04): a ward or place name joined onto a new street's points weeks later shows
+nothing; a boundary field blanked with nothing else changing is not a change either.
+Value to another value still reports, and place names are not covered. Ward is always a `boundary`
+class, never `ignore_fields` (owner, 2026-12-04).
+
 The built-in categories need no config: Location Adjustments (`{latitude, longitude}`),
 Renumbered (`{number, full}`), Street Renames (`{street, full}`).
 

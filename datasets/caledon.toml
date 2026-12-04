@@ -14,13 +14,13 @@ osm_compatible = "unknown-review"
 # No licence published on the service, item or portal (2026-10-16): tracked, not published.
 publish_reports = false
 
-ignore_fields = [
-  # Overlay field (overlay-fields policy: ward is vault-only).
-  "WARD",
-]
-
 # No street-name field: derive it from FULL_ADDRESS_NAME (tools/derive_street_from_full.py logic).
 street_from_full = true
+
+# Ward is reported as a boundary change (owner 2026-12-04: always include ward); its
+# blank -> value fills are not changes (diff.class_fields).
+[classes]
+boundary = ["WARD"]
 
 [identity]
 # No id column and no street-name field (street only inside FULL_ADDRESS_NAME). 2,409 rows

@@ -19,9 +19,12 @@ ignore_fields = [
   # GIS edit stamps: change on any touch.
   "CRTDT_GIS",
   "UPDDT_GIS",
-  # Overlay field (overlay-fields policy).
-  "WARD",
 ]
+
+# Ward is reported as a boundary change (owner 2026-12-04: always include ward); its
+# blank -> value fills are not changes (diff.class_fields).
+[classes]
+boundary = ["WARD"]
 
 [identity]
 # ADDR_ID: 100% populated, unique, range 5..510,138 (not an FID shadow).

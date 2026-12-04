@@ -76,9 +76,21 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
 ### 6. Fields
 
 - Tracked and shown: number, street, unit, full address, location, postal code, heritage
-  status, status fields, place names, municipality/community/hamlet (as boundary changes).
-- Ignored: garbage day, recycling day, neighbourhood, collection type (kingston).
-- **Ward: open.** The owner leans to always showing it (2026-12-04, to be discussed).
-  Today it is a boundary class in brampton, burlington, cambridge, guelph, kitchener, london,
-  milton, peel-region, quinte-west, toronto and waterloo, and ignored in caledon, kingston
-  (`ELECTORAL_DISTRICT_NAME`), mississauga, newmarket and windsor.
+  status, status fields, place names, and area fields as boundary changes: municipality,
+  community, hamlet and **ward** (owner, 2026-12-04: always include ward; a ward change is
+  a new councillor).
+- Ignored: garbage day, recycling day, neighbourhood, collection type.
+- **A blank -> value fill in a `[classes]` boundary or status field is not a change** (`diff.class_fields`,
+  2026-12-04). Publishers join the ward or place name onto a new street's points days or
+  weeks later; the street showed when it was added, and the fill shows nothing. A value
+  replaced or cleared still reports. Place names are not covered: a landmark name
+  attached to an address (toronto "St. Clair Ravine") still reports, and so does a postal
+  code arriving.
+- **A boundary field going blank, with nothing else on the row changing, is not a change**
+  (`diff.area_fields`): a ward blanked alone is a record mid-edit (kingston, Aug 2026).
+  A clear that comes with the address changing still reports (oxford's hamlets leaving
+  the full address, 2026-11-11).
+- Ward was ignored in caledon, kingston, mississauga, newmarket and windsor until
+  2026-12-04; their stores were rebuilt from the vault's pulls with ward tracked
+  (`tools/rebuild_from_pulls.py`, un-ignored fields), so their history reads as if it
+  always had been.

@@ -12,8 +12,7 @@ osm_compatible = "unknown-review"
 ignore_fields = [
   # Edit stamp.
   "EDIT_WHEN",
-  # Overlay fields (overlay-fields policy).
-  "WARD",
+  # Overlay field (overlay-fields policy): collection day.
   "COLL_DAY",
 ]
 
@@ -28,5 +27,8 @@ street = "STREET_NAME"
 unit   = "STREET_UNIT"
 full   = "MUN_ADD"
 
+# Ward is reported as a boundary change (owner 2026-12-04: always include ward); its
+# blank -> value fills are not changes (diff.class_fields).
 [classes]
 status = ["STATUS"]
+boundary = ["WARD"]

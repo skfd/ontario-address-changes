@@ -58,11 +58,12 @@ ignore_fields = [
   # Parcel attributes, not address data. One address point carries several parcel records
   # (14,490 duplicate-key rows on 12,127 keys, 2026-10-23 dedupe audit), and these are what
   # differ between them, so which parcel's values got stored depended on file order.
-  # Ward is vault-only by the overlay policy too; with all five ignored the duplicates are
-  # hash-identical and the store no longer depends on file order. Removed from the whole
-  # history with backfill_props_hash.py --reapply-ignore the same day. This retires the
-  # [classes] boundary = ["Ward"] line: an ignored field never reaches the diff.
-  "propertyrsn", "Frontage", "Depth", "AmandaArea", "Ward",
+  # With these four ignored the duplicates are hash-identical and the store no longer
+  # depends on file order. Removed from the whole history with backfill_props_hash.py
+  # --reapply-ignore the same day. Ward was ignored with them until 2026-12-04, when it
+  # became a boundary class again (owner: always include ward); where duplicate parcel
+  # records disagree on it, db.tiebreak_rank picks by content, not file order.
+  "propertyrsn", "Frontage", "Depth", "AmandaArea",
 ]
 
 [identity]
@@ -84,4 +85,7 @@ street = "street_name"                          # street_suffix/street_direction
 unit   = "unit_number"
 full   = "Address"
 
-# No [classes]: the one it had, boundary = ["Ward"], went when Ward was ignored (2026-10-23).
+# Ward is reported as a boundary change (owner 2026-12-04: always include ward); its
+# blank -> value fills are not changes (diff.class_fields).
+[classes]
+boundary = ["Ward"]
