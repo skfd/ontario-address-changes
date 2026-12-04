@@ -3,6 +3,7 @@
     python tools/flag_issues.py open       # one issue per open flag-day that has none
     python tools/flag_issues.py inbox      # what is waiting: operator verdicts, unreviewed days
     python tools/flag_issues.py apply      # file the operator's business/hold answers (no model)
+    python tools/flag_issues.py standing   # file days a standing ruling covers (tools/standing.py)
     python tools/flag_issues.py file N --verdict V --note N [--rule R] [--vault V] [--from-comment ID]
     python tools/flag_issues.py propose N --verdict V --note N
     python tools/flag_issues.py publish    # render filed cities, commit, push, close their issues
@@ -43,6 +44,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from src import diff, flags, registry  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import standing  # noqa: E402  (tools/standing.py: standing rulings)
 
 REPO = "skfd/ontario-address-changes"
 OWNER_LOGIN = REPO.split("/")[0]
@@ -221,6 +225,12 @@ def parse_verdict(body, vault_only=False):
     the note. Optional lines ``vault: real|schema|artifact`` and ``rule: ...``.
     Returns None when the comment is not a verdict at all (a question, a
     remark), so ordinary conversation on an issue files nothing."""
+    st = standing.parse(body)  # `standing business|technical ...`: tools/standing.py
+    if st is not None:
+        if vault_only and "error" not in st:
+            return {"error": "this day is flagged by the vault alone; a standing ruling covers "
+                             "site events, so there is nothing here for it to cover"}
+        return st
     lines = [l.rstrip() for l in (body or "").splitlines()]
     lines = [l for l in lines if l.strip()]
     if not lines:
@@ -630,10 +640,15 @@ def cmd_inbox(args):
             print(f"  #{it['number']} {it['slug']} {it['date']}  needs triage{done}")
 
 
-def _file(number, slug, date, verdict, vault, note, rule, vault_note, from_comment, actor):
+def _file(number, slug, date, verdict, vault, note, rule, vault_note, from_comment, actor,
+          standing_rulings=None):
     """File what can be filed, post what was done, relabel. Returns the list of
-    things filed (for the comment) and whether the issue is now fully answered."""
-    if not from_comment:
+    things filed (for the comment) and whether the issue is now fully answered.
+    ``standing_rulings`` stands in for ``from_comment``: each ruling is re-read
+    from standing.toml and traced back to the owner's comment that made it."""
+    if standing_rulings:
+        _verify_standing(slug, verdict, vault, standing_rulings)
+    elif not from_comment:
         bad = {verdict, vault} & OWNER_ONLY
         if bad:
             raise PermissionError(f"{'/'.join(sorted(bad))} may only be filed from the owner's "
@@ -662,6 +677,66 @@ def _file(number, slug, date, verdict, vault, note, rule, vault_note, from_comme
         except Exception as e:  # noqa: BLE001
             problems.append(f"vault: {str(e).splitlines()[-1] if str(e) else e}")
     return done, problems
+
+
+def _today():
+    return date_t.today()
+
+
+def _verify_standing(slug, verdict, vault, rulings):
+    """A standing ruling authorizes a filing only as what it was: the owner's
+    own comment, still in force. Re-read each ruling from standing.toml (so a
+    caller cannot hand in a made-up one), check it is active and says this
+    verdict for this city, and check its comment is still the owner's
+    ``standing`` comment saying so. Raises PermissionError otherwise."""
+    if vault:
+        raise PermissionError("a standing ruling files no vault answer")
+    on_disk = {int(r["id"]): r for r in standing.load()}
+    seen = {}
+    for given in rulings:
+        r = on_disk.get(int(given["id"]))
+        if r is None or r.get("from_comment_id") != given.get("from_comment_id"):
+            raise PermissionError(f"standing ruling S-{given['id']} is not in standing.toml")
+        if not standing.is_active(r, _today()):
+            raise PermissionError(f"standing ruling S-{r['id']} is revoked or expired")
+        if r["slug"] != slug or r["verdict"] != verdict:
+            raise PermissionError(f"standing ruling S-{r['id']} says {r['verdict']!r} for "
+                                  f"{r['slug']}, not {verdict!r} for {slug}")
+        n = int(r["from_issue"])
+        if n not in seen:
+            seen[n] = comments(n)
+        src = next((c for c in seen[n] if c["id"] == r["from_comment_id"]), None)
+        said = standing.parse(src["body"]) if src is not None else None
+        if src is None or not is_owner(src) or not said or said.get("verdict") != verdict:
+            raise PermissionError(f"standing ruling S-{r['id']} does not trace back to the "
+                                  f"owner's `standing {verdict}` comment on #{n}")
+
+
+def _record_standing(it):
+    """Record the ruling an owner's ``standing`` comment makes, scoped to the
+    day it was posted on. Returns the lines to add to the filing reply, or
+    None after replying with why it was refused (nothing recorded or filed)."""
+    n = it["number"]
+    until, err = standing.terms(it["standing"], _today())
+    if not err and not it.get("note"):
+        err = ("A standing ruling needs a note: it is restated on every day it files, so say "
+               "what the campaign is. Nothing was filed or recorded. " + standing.USAGE)
+    key = (it["slug"], it["date"])
+    entries = open_ledger_days().get(key) or [
+        f for f in flags.load_ledger() if (f.get("slug"), f.get("date")) == key]
+    if not err and not entries:
+        err = ("This day has no site event in the flag ledger, so there is nothing for a "
+               "standing ruling to cover. Nothing was filed or recorded.")
+    if err:
+        comment(n, err)
+        return None
+    rulings = standing.record(it["slug"], it["date"], entries, it["verdict"],
+                              it["standing"]["where"], until, it["note"], n, it["comment_id"],
+                              it.get("comment_url") or "", _today().isoformat())
+    for r in rulings:
+        print(f"  standing #{n}: S-{r['id']} {r['verdict']} {r['slug']} {r['signature']} "
+              f"{r['fields']} until {r['until']}")
+    return [standing.describe(r) for r in rulings]
 
 
 def _post_filed(number, actor, done, problems, note, hold=False, slug=None, date=None,
@@ -719,6 +794,9 @@ def cmd_file(args):
     ensure_labels()
     done, problems = _file(args.number, iss["slug"], iss["date"], args.verdict, args.vault,
                            args.note, args.rule or "", args.vault_note, args.from_comment, actor)
+    if args.from_comment:  # a `standing technical` apply recorded, now filed by Claude
+        done += [standing.describe(r) for r in standing.load()
+                 if r.get("from_comment_id") == args.from_comment]
     _post_filed(args.number, actor, done, problems, args.note, slug=iss["slug"], date=iss["date"],
                 vault_answered=bool(args.vault))
     _labels_after(args.number, args.verdict, args.vault, hold=False)
@@ -761,6 +839,11 @@ def cmd_apply(args):
         if it.get("error"):
             comment(n, it["error"])
             continue
+        made = []
+        if it.get("standing"):
+            made = _record_standing(it)
+            if made is None:
+                continue  # refused, and replied why
         verdict, vault = it.get("verdict"), it.get("vault")
         if verdict in ("technical", "bug"):
             left.append(it)  # a rule has to be made real, not just written down
@@ -777,6 +860,7 @@ def cmd_apply(args):
             continue
         done, problems = _file(n, it["slug"], it["date"], verdict, vault, it["note"],
                                it.get("rule", ""), it.get("vault_note"), it["comment_id"], "the operator")
+        done += made
         _post_filed(n, "the operator", done, problems, it["note"], slug=it["slug"], date=it["date"],
                     vault_answered=bool(vault))
         _labels_after(n, verdict if done else None, vault if done else None, hold=False)
@@ -791,6 +875,91 @@ def cmd_apply(args):
             print(f"  for Claude: #{it['number']} {it['slug']} {it['date']} operator says "
                   f"{it['verdict']} -- {it.get('note', '')[:80]}")
     print(f"apply: {len(left)} operator verdict(s) need a rule made real")
+
+
+STANDING_SKIP_LABELS = {"on-hold", "go", "vault-only"}
+
+
+def cmd_standing(args):
+    """File the open flag-days a standing ruling covers, when every safety
+    check passes (tools/standing.py). Runs after ``apply``, before headless
+    Claude, so Claude does not triage what a ruling files. A day that fails a
+    check gets one reply naming it and stays with a human; a day that cannot be
+    measured now (vault down, no store) is skipped quietly for the next pass."""
+    rulings = standing.active(standing.load(), _today())
+    if not rulings:
+        print("standing: no ruling in force")
+        return
+    ensure_labels()
+    ledger_days = open_ledger_days()
+    ledger = flags.load_ledger()
+    vault, filed, failed = None, 0, 0
+    for iss in list_issues(state="open"):
+        n, key = iss["number"], (iss["slug"], iss["date"])
+        if key not in ledger_days or iss["labels"] & STANDING_SKIP_LABELS:
+            continue
+        if any(l.startswith("verdict:") for l in iss["labels"]):
+            continue  # filed already, waiting for publish
+        pairs = standing.cover(ledger_days[key], rulings, *key)
+        if not pairs:
+            continue
+        if len({r["verdict"] for _, r in pairs}) > 1:
+            print(f"  #{n} {key[0]} {key[1]}: rulings disagree on the verdict; left for triage")
+            continue
+        if any(int(r["from_issue"]) == n for _, r in pairs):
+            continue  # the ruling's own day, filed from the comment itself
+        cmts = comments(n)
+        if pending_operator_comment(cmts) or unread_operator_comment(cmts):
+            continue  # the owner has spoken on this one; apply or Claude has it
+        if any(standing.CHECK_MARK in (c.get("body") or "") for c in cmts):
+            continue  # failed a check once; it is a human's now
+        if vault is None:
+            vault = vault_changes()
+            if vault is None:
+                print("standing: vault unreachable; filing nothing this pass")
+                return
+        ds = _dataset(key[0])
+        try:
+            if ds is None:
+                raise standing.Unmeasurable(f"no dataset {key[0]}")
+            checks = standing.measure(ds, key[0], key[1], pairs, ledger, vault.get(key))
+        except standing.Unmeasurable as e:
+            print(f"  #{n} {key[0]} {key[1]}: cannot measure now ({e}); next pass")
+            continue
+        if not all(c["ok"] for c in checks):
+            comment(n, standing.failure_reply(pairs, checks))
+            failed += 1
+            print(f"  #{n} {key[0]} {key[1]}: failed "
+                  + ", ".join(c["check"] for c in checks if not c["ok"]) + "; replied")
+            continue
+        verdict = pairs[0][1]["verdict"]
+        rule = ""
+        if verdict == "technical":
+            rules = {standing.origin_rule(r, ledger) for _, r in pairs}
+            if "" in rules:
+                print(f"  #{n} {key[0]} {key[1]}: the ruling's own day has no rule filed "
+                      "yet; next pass")
+                continue
+            rule = "; ".join(sorted(rules))
+        note = standing.filing_note(pairs, checks)
+        rs = list({r["id"]: r for _, r in pairs}.values())
+        actor = "the operator's standing ruling " + ", ".join(
+            f"S-{r['id']} ({r['comment_url']})" for r in rs)
+        try:
+            done, problems = _file(n, key[0], key[1], verdict, None, note, rule, "", "", actor,
+                                   standing_rulings=rs)
+        except PermissionError as e:
+            print(f"  #{n} {key[0]} {key[1]}: REFUSED {e}")
+            continue
+        _post_filed(n, actor, done, problems, note, slug=key[0], date=key[1],
+                    vault_answered=True)  # check (a): the vault has nothing open here
+        _labels_after(n, verdict if done else None, None, hold=False)
+        filed += bool(done)
+        for d in done:
+            print(f"  filed #{n}: {d} (standing)")
+        for p in problems:
+            print(f"  PROBLEM #{n}: {p}")
+    print(f"standing: {filed} filed, {failed} left for triage on a failed check")
 
 
 def _git(*args):
@@ -847,7 +1016,8 @@ def cmd_publish(args):
     ready = [i for i in ready if (i["slug"], i["date"]) not in still_open]
     commit_url = None
     try:
-        _git("add", "flags.toml", "datasets", "docs")
+        _git("add", "flags.toml", "datasets", "docs",
+             *(["standing.toml"] if os.path.exists(standing.LEDGER_PATH) else []))
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode:
             names = ", ".join(f"{i['slug']} {i['date']}" for i in ready if i["slug"] not in failed)
             _git("commit", "-m", f"Review flags: {names}")
@@ -912,6 +1082,7 @@ def main(argv=None):
     sp.add_argument("--verdict", required=True, choices=LEDGER_VERDICTS + VAULT_VERDICTS)
     sp.add_argument("--note", required=True)
     sp.set_defaults(func=cmd_propose)
+    sub.add_parser("standing").set_defaults(func=cmd_standing)
     sub.add_parser("publish").set_defaults(func=cmd_publish)
     args = p.parse_args(argv)
     args.func(args)
