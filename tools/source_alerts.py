@@ -29,7 +29,6 @@ the next pass (07:00 or 17:00) picks it up.
 """
 
 import argparse
-import calendar
 import json
 import os
 import re
@@ -301,26 +300,8 @@ def inbox():
     return items
 
 
-def _last_sunday(year, month):
-    d = date(year, month, calendar.monthrange(year, month)[1])
-    return d - timedelta(days=(d.weekday() - 6) % 7)
-
-
-def _own_next_discussion(now=None):
-    """The next monthly discussion: the last Sunday of the month, 18:30 local.
-    Still this month's on the day itself until 18:30."""
-    now = now or datetime.now()
-    d = _last_sunday(now.year, now.month)
-    at = datetime(d.year, d.month, d.day, 18, 30)
-    if now < at:
-        return at
-    y, m = (now.year + 1, 1) if now.month == 12 else (now.year, now.month + 1)
-    d = _last_sunday(y, m)
-    return datetime(d.year, d.month, d.day, 18, 30)
-
-
-# One date for both kinds of issue: flag_issues' helper when it has one.
-next_discussion = getattr(fi, "next_discussion_date", None) or _own_next_discussion
+# One date for both kinds of issue: flag_issues owns the helper.
+next_discussion = fi.next_monthly_discussion
 
 
 def _when(v):

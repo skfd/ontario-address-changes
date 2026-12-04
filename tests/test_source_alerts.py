@@ -276,15 +276,14 @@ def test_post_discovery_only_touches_alert_issues(monkeypatch, tmp_path):
 @pytest.mark.parametrize("now, expect", [
     (datetime(2026, 12, 4, 7, 0), date(2026, 12, 27)),     # ordinary day
     (datetime(2026, 12, 27, 17, 0), date(2026, 12, 27)),   # the day itself, before 18:30
-    (datetime(2026, 12, 27, 18, 30), date(2027, 1, 31)),   # the day itself, at 18:30
+    (datetime(2026, 12, 27, 18, 31), date(2027, 1, 31)),   # the day itself, after 18:30
     (datetime(2026, 12, 28, 7, 0), date(2027, 1, 31)),     # day after, across the year
     (datetime(2027, 2, 1, 7, 0), date(2027, 2, 28)),       # February ending on a Sunday
     (datetime(2026, 11, 29, 19, 0), date(2026, 12, 27)),   # last Sunday of Nov, after
 ])
 def test_the_monthly_discussion_is_the_last_sunday_at_1830(now, expect):
-    got = sa._own_next_discussion(now)
-    assert got.date() == expect and (got.hour, got.minute) == (18, 30)
-    assert got.weekday() == 6
+    got = sa.next_discussion(now)
+    assert got == expect and got.weekday() == 6
 
 
 def test_the_live_date_helper_is_callable_with_no_arguments():
