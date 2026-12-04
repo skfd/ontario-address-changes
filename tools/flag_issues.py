@@ -161,7 +161,13 @@ def comments(number):
     return gh_json("issue", "view", str(number), "--repo", REPO, "--json", "comments")["comments"]
 
 
-def comment(number, body):
+def comment(number, body, mention=False):
+    """Post as the bot. ``mention`` @-mentions the owner: only for a decision
+    waiting on them or a reply to their own comment. The owner watches the repo
+    at "participating and @mentions" with the issue threads muted (2026-12-04),
+    so everything else the bot says is silent."""
+    if mention:
+        body = f"@{OWNER_LOGIN} " + body
     gh("issue", "comment", str(number), "--repo", REPO, "--body", BOT_MARK + "\n" + body,
        write=True)
 
@@ -936,7 +942,7 @@ def _record_standing(it):
         err = ("This day has no site event in the flag ledger, so there is nothing for a "
                "standing ruling to cover. Nothing was filed or recorded.")
     if err:
-        comment(n, err)
+        comment(n, err, mention=True)
         return None
     rulings = standing.record(it["slug"], it["date"], entries, it["verdict"],
                               it["standing"]["where"], until, it["note"], n, it["comment_id"],
@@ -950,6 +956,7 @@ def _record_standing(it):
 def _post_filed(number, actor, done, problems, note, hold=False, slug=None, date=None,
                 vault_answered=False):
     lines = []
+    mention = bool(problems)  # a refusal answers the owner's comment
     if hold:
         lines.append(f"Held open at the operator's request. Note: {note}")
     if done:
@@ -961,12 +968,13 @@ def _post_filed(number, actor, done, problems, note, hold=False, slug=None, date
         lines += [f"- {p}" for p in problems]
     if done and not hold:
         if slug and not vault_answered and _vault_question_open(slug, date):
+            mention = True  # a decision still waiting on the owner
             lines.append("\nThe vault's question about this day is still open: answer it with "
                          "a comment whose first line starts with `real`, `schema` or "
                          "`artifact`, then your note. The issue stays open until then.")
         lines.append("\nThe city re-renders and pushes on the next pass (07:00 or 17:00); this issue "
                      "closes with the commit once every question on it is answered.")
-    comment(number, "\n".join(lines))
+    comment(number, "\n".join(lines), mention=mention)
 
 
 def _vault_question_open(slug, date):
@@ -1032,7 +1040,7 @@ def cmd_propose(args):
             f"{args.note}\n\n"
             f"Reply `{args.verdict}` alone to agree (the reasoning above becomes the note), "
             "another verdict word with your note, or `hold` with what is missing.")
-    comment(args.number, body)
+    comment(args.number, body, mention=True)
     relabel(args.number, add=["needs-operator"], remove=["needs-triage"])
     print(f"  proposed {args.verdict} on #{args.number}")
 
@@ -1046,7 +1054,7 @@ def cmd_apply(args):
     for it in _inbox():
         n = it["number"]
         if it["kind"] == "unread":
-            comment(n, "I could not read a verdict in your last comment, so nothing was filed. "
+            comment(n, mention=True, body="I could not read a verdict in your last comment, so nothing was filed. "
                        "Start its first line with one of: business, technical, bug, hold, "
                        "standing, go (bold is fine), then the note. If it was a question, it "
                        f"waits for an interactive session. The words: [FLAGS-GUIDE.md]({GUIDE})")
@@ -1064,7 +1072,7 @@ def cmd_apply(args):
         if it["kind"] != "operator":
             continue
         if it.get("error"):
-            comment(n, it["error"])
+            comment(n, it["error"], mention=True)
             continue
         made = []
         if it.get("standing"):
@@ -1084,7 +1092,7 @@ def cmd_apply(args):
             print(f"  held #{n}")
             continue
         if not it.get("note"):
-            comment(n, "A verdict needs a note: one line saying what this was. Comment again "
+            comment(n, mention=True, body="A verdict needs a note: one line saying what this was. Comment again "
                        "with the verdict word and the reasoning (the word alone is enough "
                        "only to agree with Claude's reading on the issue).")
             continue
@@ -1350,7 +1358,7 @@ def _undo_auto_hold(it):
     try:
         keys = flags.override(it["slug"], it["date"], "open")
     except (LookupError, ValueError) as e:
-        comment(n, f"Could not reverse the automatic filing: {e}")
+        comment(n, f"Could not reverse the automatic filing: {e}", mention=True)
         print(f"  PROBLEM #{n}: {e}")
         return
     comment(n, AUTO_UNDONE_MARK + "\nAutomatic `business` reversed at the owner's `hold`: "
@@ -1417,6 +1425,29 @@ def _uncommitted_ledger_slugs():
     was = {flags.flag_key(f): f for f in head}
     return {f["slug"] for f in flags.load_ledger()
             if "overrode" in f and was.get(flags.flag_key(f)) != f}
+
+
+def cmd_quiet(args):
+    """Re-mute the owner's notification threads on this repo. Commenting on an
+    issue re-subscribes you to it, so after the pass has read the owner's
+    comments, mute again: later bot chatter (filed, published, closed) stays
+    silent, and an @mention still gets through. Runs under gh's own login (the
+    owner): it is the owner's subscription, not the bot's."""
+    rows = gh_json("api", f"notifications?all=true&per_page=100&since={args.since}",
+                   "--paginate") or []
+    muted = 0
+    for t in rows:
+        if (t.get("repository") or {}).get("full_name") != REPO:
+            continue
+        sub = gh_json("api", f"notifications/threads/{t['id']}/subscription") or {}
+        if sub.get("ignored"):
+            continue
+        if args.dry_run:
+            print(f"  would mute {t['subject'].get('title')}")
+        else:
+            gh("api", "-X", "DELETE", f"notifications/threads/{t['id']}/subscription")
+        muted += 1
+    print(f"quiet: {muted} thread(s) {'to mute' if args.dry_run else 'muted'}")
 
 
 def _git(*args):
@@ -1719,6 +1750,11 @@ def main(argv=None):
     sp.add_argument("--dry-run", action="store_true", help="measure and print; write nothing")
     sp.set_defaults(func=cmd_auto)
     sub.add_parser("publish").set_defaults(func=cmd_publish)
+    sp = sub.add_parser("quiet", help="re-mute the owner's issue threads (mentions still notify)")
+    sp.add_argument("--since", default=(datetime.now() - timedelta(days=3)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"), help="notification threads updated since (ISO, default 3 days)")
+    sp.add_argument("--dry-run", action="store_true")
+    sp.set_defaults(func=cmd_quiet)
     sp = sub.add_parser("approved", help="open issues answered `go`, for the interactive session")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(func=cmd_approved)

@@ -181,6 +181,15 @@ Log "AUTO $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py auto"
 if ($LASTEXITCODE -ne 0) { Log "FAILED auto exit=$LASTEXITCODE (continuing)" }
 
+# The owner watches this repo at "participating and @mentions", and a comment
+# of theirs re-subscribes them to that issue. Their comments are read by now,
+# so mute the threads again: later bot chatter (filed, published, closed)
+# stays silent and only an @mention gets through. Runs under gh's own login
+# (the owner's subscription, not the bot's). Not fatal.
+Log "QUIET $(Get-Date -Format o)"
+Invoke-Logged "python tools\flag_issues.py quiet"
+if ($LASTEXITCODE -ne 0) { Log "FAILED quiet exit=$LASTEXITCODE (continuing)" }
+
 # Anything still in the inbox is Claude's: technical/bug answers wanting a
 # rule, and days nobody has looked at. Four per pass: a triage can mean a
 # config edit plus a store backfill on a large city, and a pass killed at its

@@ -25,7 +25,8 @@ what the issues have in common.
    cannot make, leave it, and add it to the summary as a question.
 5. **Reply on every open issue that has an owner comment newer than the last bot
    comment** (flag issues and source alerts). Post only through
-   `tools/flag_issues.py`'s `comment()` (the bot marker plus the bot token). A plain
+   `tools/flag_issues.py`'s `comment(n, body, mention=True)` (the bot marker plus the bot
+   token; `mention=True` @-mentions the owner, who only gets notified on a mention). A plain
    `gh issue comment` posts as the owner and can be read as their verdict. Answer
    the question with measured facts (store, vault, live layer). Mark inference as
    inference. Where a verdict word would settle the issue, end with a

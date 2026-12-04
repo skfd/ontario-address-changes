@@ -418,7 +418,7 @@ def world(tmp_path, monkeypatch):
     w.measured = []
     w.result = dict(PASSING)
     monkeypatch.setattr(fi, "comments", lambda n: w.cmts.get(n, []))
-    monkeypatch.setattr(fi, "comment", lambda n, b: w.comments.append((n, b)))
+    monkeypatch.setattr(fi, "comment", lambda n, b, mention=False: w.comments.append((n, b)))
     monkeypatch.setattr(fi, "relabel", lambda n, add=(), remove=(): w.relabels.append(
         (n, list(add), list(remove))))
     monkeypatch.setattr(fi, "ensure_labels", lambda *a, **k: None)

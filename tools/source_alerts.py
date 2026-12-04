@@ -125,7 +125,7 @@ def _stale_issue(slug, info):
     title = f"{slug}: source unchanged since {info['since']}"
     body = "\n".join([
         MARK.format(kind="stale", slug=slug), fi.BOT_MARK,
-        f"**{slug}** has served byte-identical data on every pull since "
+        f"@{fi.OWNER_LOGIN} **{slug}** has served byte-identical data on every pull since "
         f"**{info['since']}** ({info['days']} days, {info['pulls']} pulls).",
         "",
         "The pulls themselves succeed, so nothing else reports this. Usually it means "
@@ -411,7 +411,7 @@ def post_discovery(number, report=None, failed=None):
                 "Reply `discover` to try again.")
         add = []
     ensure_labels()
-    fi.comment(number, body)
+    fi.comment(number, body, mention=True)  # the answer to the owner's `discover`
     fi.relabel(number, add=add, remove=[l for l in ("discovering",) if l in labels])
     print(f"  #{number} {slug}: {'report posted' if failed is None else 'failure noted'}")
 

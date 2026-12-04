@@ -389,7 +389,7 @@ def world(tmp_path, monkeypatch):
     w.path, w.comments, w.relabels, w.filed = p, [], [], []
     w.cmts = {104: [ORIGIN]}
     monkeypatch.setattr(fi, "comments", lambda n: w.cmts.get(n, []))
-    monkeypatch.setattr(fi, "comment", lambda n, b: w.comments.append((n, b)))
+    monkeypatch.setattr(fi, "comment", lambda n, b, mention=False: w.comments.append((n, b)))
     monkeypatch.setattr(fi, "relabel", lambda n, add=(), remove=(): w.relabels.append((n, list(add))))
     monkeypatch.setattr(fi, "ensure_labels", lambda *a, **k: None)
     monkeypatch.setattr(fi, "_vault_question_open", lambda s, d: False)

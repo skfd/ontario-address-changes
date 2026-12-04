@@ -117,6 +117,15 @@ needs the owner's approval, end with a "Say go and I'll ..." sentence: that is
 the line the `go` reply quotes. `refresh-bodies [--dry-run]` rewrites the
 open issues' bodies to the current text.
 
+**Notifications are mentions only** (2026-12-04): the owner watches the repo
+at "participating and @mentions", and each pass runs `quiet` after `auto` to
+re-mute the threads their own comments re-subscribed them to. So a bot
+comment reaches them only if it starts with `@skfd`. Post through
+`comment(n, body, mention=True)` when a decision waits on them (a proposal
+ending "Say go and I'll ...", a vault question) or when answering their
+question; plain `comment(n, body)` for "filed", "published", near-miss notes
+and other bookkeeping.
+
 When you are working the inbox, **file through the tool, not by hand**:
 
 ```

@@ -54,6 +54,20 @@ the repo is public.
 reads what you wrote since its last reply, files it, re-renders the city,
 pushes, and replies on the issue. Expect a reply by the next pass.
 
+**Notifications:** you watch this repo at "participating and @mentions", and
+each pass mutes the issue threads again after reading your comments. So
+GitHub notifies you only when a bot reply starts with **@skfd**, which it
+does when:
+
+- a decision is waiting on you (a proposal, a vault question still open, a
+  stale-source alert, a discovery report);
+- it answers your comment and could not do what you asked (no verdict found,
+  a note missing, a standing ruling refused, an undo that failed);
+- it answers a question you asked (interactive or monthly sessions).
+
+"Filed", "published", "closed" and near-miss notes stay silent. They are on
+the issue if you look.
+
 ## The words
 
 ### `business` [note]

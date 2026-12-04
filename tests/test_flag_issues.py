@@ -165,7 +165,7 @@ def test_a_word_with_a_note_and_hold_are_left_alone():
 
 def test_the_new_proposal_footer_is_stripped_too(monkeypatch):
     posted = []
-    monkeypatch.setattr(fi, "comment", lambda n, b: posted.append(fi.BOT_MARK + "\n" + b))
+    monkeypatch.setattr(fi, "comment", lambda n, b, mention=False: posted.append(fi.BOT_MARK + "\n" + b))
     monkeypatch.setattr(fi, "relabel", lambda *a, **k: None)
     monkeypatch.setattr(fi, "ensure_labels", lambda *a, **k: None)
     fi.cmd_propose(type("A", (), {"number": 9, "verdict": "bug", "note": "replayed batch"})())
@@ -427,7 +427,7 @@ class _GH:
         self.calls, self.comments, self.relabels = [], [], []
         self.cmts = list(cmts)
         monkeypatch.setattr(fi, "gh", self.gh)
-        monkeypatch.setattr(fi, "comment", lambda n, b: self.comments.append((n, b)))
+        monkeypatch.setattr(fi, "comment", lambda n, b, mention=False: self.comments.append((n, b)))
         monkeypatch.setattr(fi, "relabel", lambda n, add=(), remove=(): self.relabels.append(
             (n, list(add), list(remove))))
         monkeypatch.setattr(fi, "comments", lambda n: self.cmts)
@@ -878,3 +878,12 @@ def test_a_bare_vault_word_matching_the_filed_verdict_is_accepted():
     v = fi.adopt_reading(fi.parse_verdict("vault: real"), [_reading_comment("technical")], src,
                          labels={"flag", "verdict:business"})
     assert not v.get("error") and "business" in v["note"]
+
+
+def test_a_mention_puts_the_owner_first_and_a_plain_comment_does_not(monkeypatch):
+    sent = []
+    monkeypatch.setattr(fi, "gh", lambda *a, **k: sent.append(a[a.index("--body") + 1]))
+    fi.comment(5, "a decision is waiting", mention=True)
+    fi.comment(5, "filed")
+    assert sent[0].startswith(fi.BOT_MARK) and "@skfd a decision is waiting" in sent[0]
+    assert "@" not in sent[1].replace(fi.BOT_MARK, "")

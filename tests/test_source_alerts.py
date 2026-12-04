@@ -97,7 +97,7 @@ class FakeGitHub:
         monkeypatch.setattr(fi, "gh", no_gh)
         monkeypatch.setattr(fi, "gh_json", self.gh_json)
         monkeypatch.setattr(fi, "comments", lambda n: list(self.cmts.get(n, [])))
-        monkeypatch.setattr(fi, "comment", lambda n, body: self.posted.append((n, body)))
+        monkeypatch.setattr(fi, "comment", lambda n, body, mention=False: self.posted.append((n, body)))
         monkeypatch.setattr(fi, "relabel", lambda n, add=(), remove=(): self.labels.append(
             (n, sorted(add), sorted(remove))))
         monkeypatch.setattr(sa, "ensure_labels", lambda: None)
