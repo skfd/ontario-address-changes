@@ -2,39 +2,61 @@
 
 Rewritten in place while the work runs. Plan: `2026-12-04-design-recalc-plan.md`.
 
-## Now (2026-12-04 23:30)
+## Now (2026-12-05 06:30)
 
-- Worktree `.claude/worktrees/recalc`, branch `design-recalc`. Its `data/` holds **copies**
-  of the stores (taken 22:08), so nothing here touches the live stores or the site. Main
-  is untouched apart from the plan commit d38d43257; the 11:00 `kk-ontario-update` run
-  renders and pushes from main, so nothing reaches the site until the branch merges.
-- Code built and committed on the branch (523 tests pass): change kinds, value groups,
-  quiet lines, back-in-time fills, column notes, comebacks (addresses and values),
-  verdict aliases, DESIGN.md §6 rewritten.
-- Acceptance check against HEAD over every city-day (scratch scripts allrows.py,
-  cmprows.py, leaks.py): no row that was held publishes; every new "updated" row comes
-  from an addition that already published (~3,500 retire+new pairs now read as moves).
-- Configs for the recalc are edited **uncommitted** in the worktree
-  (`toml_recalc.py` in the session scratch dir reproduces them): brampton (groups),
-  burlington, kingston, durham, guelph, peel-region, toronto.
-- brampton and burlington pre-strip backups verified: stripped under HEAD they equal live
-  row for row (255,230 / 64,170 rows), integrity ok.
-- Rehearsal rebuilds running detached in the worktree (logs in the scratch dir,
-  `rebuild-chain.log`): toronto alone; guelph, kingston (`--join NEIGHBOURHOOD`), durham,
-  peel-region in sequence.
+- Worktree `.claude/worktrees/recalc`, branch `design-recalc`. Its `data/` holds the
+  **rehearsed stores** (copies taken 2026-12-04 22:08, through the 12-04 snapshot, then
+  rebuilt). Main, the live stores and the site are untouched; nothing is merged or pushed.
+- **Merging is publishing**: the 11:00 `kk-ontario-update` run renders, commits and
+  pushes main, so the merge waits for the owner's go.
+- Branch holds code + configs (526 tests pass): change kinds, value groups, quiet lines,
+  back-in-time fills, column notes, comebacks, verdict aliases, `[tracked_since]` hold
+  matching, held fills not shown back in time, the seven recalc TOMLs, docs.
+- Rehearsal rebuilds all passed (`tools/rebuild_from_pulls.py --old-rev <pre-TOML rev>
+  --join FIELD`, each log ends "every other old active row kept at every snapshot"):
 
-## Next
+  | city | joined | rows | minutes |
+  |---|---|---|---|
+  | guelph | NAME, LANDMKNAME, ADDLOCINFO | 56,916 -> 57,579 | 14 |
+  | kingston | NEIGHBOURHOOD | 80,778 -> 80,778 | 26 |
+  | durham | POSTAL_CODE | 253,860 -> 254,819 | 32 |
+  | peel-region | HOUSESTYLE | 508,439 -> 555,073 | 48 |
+  | toronto | ADDRESS_CLASS_DESC, CLASS_FAMILY_DESC | 540,614 -> 559,298 | 277 |
 
-1. Rehearsal results: verify each rebuild, render the worktree with all seven stores
-   swapped, read the docs diff, review new flags (expected: brampton 2026-11-22 regroups;
-   lambton 2026-09-15 [full] and haliburton 2026-11-14 [location] already seen).
-2. After the 11:00 run on 2026-12-05: back up the live stores to
-   `backups/2026-12-05-design-recalc/`, redo the restores (brampton, burlington) and the
-   rebuilds on main's stores with the same configs, merge the branch, render once, commit,
-   ask the owner before pushing.
+  brampton and burlington: restored from their pre-strip backups (verified row for row).
+- Checks on the rehearsal (scratch dir scripts):
+  - `heldkeys.py` + `leakcheck.py`: of the 239,315 rows HEAD holds on 32 city-days, none
+    publishes (first run found 265 toronto rows on technical `[location]` days; fixed by
+    `[tracked_since]`).
+  - `allrows.py` + `cmprows.py` + `leaks.py`/`leaks_recalc.py`: every newly published
+    "updated" row is a comeback of an addition that already published, or shows a newly
+    tracked field. 3,216 outside the recalc cities; toronto 3,940 class changes.
+  - Ground truth: guelph keeps only the 10-27 "NAME gone" note; toronto 12-04 shows 7
+    ADDRESS_CLASS_DESC / 15 CLASS_FAMILY_DESC changes; peel 10-24's 49,747 HOUSESTYLE
+    fills stay held (technical flag) and are no longer shown back in time.
+  - New open flags (they hold): toronto x9 class sweeps (oscillation, reversed on the next
+    swing: 02-12 -> 03-17 reverses 3,331 of 3,335), lambton 09-15 `[full]` (re-reading of
+    the reviewed schema switch), haliburton 11-14 `[location]` (day already open).
+
+## Next (after the owner's go)
+
+1. Right after an 11:00 run: back up the live stores to `backups/<date>-design-recalc/`.
+2. Bring the seven stores to the new config. Either replay just the days since 12-04 onto
+   the rehearsed stores (fast; verify like `verify_restore.py`: stripped under the old
+   config they must equal live) or redo the full rebuilds on the live stores (toronto
+   ~4.6 h, the others ~2 h in sequence; brampton/burlington via the restores).
+3. Set `[tracked_since]` in the seven TOMLs to the swap day (scratch `tracked_since.py
+   REPO DATE`), merge the branch, render once, read the docs diff, commit.
+4. All before the next 11:00 run: the old config importing into a converted store churns
+   every row.
 
 ## Waiting on the owner
 
-- Recommend keeping brampton 2026-11-22 held until the 2027-01-04 revisit, with its rule
-  and note updated (its rule "ignore PROP_CODE_DESC" stops being true).
-- The open decisions listed in DESIGN.md §6 "Gaps".
+- Go for the merge (= publication) and the live swap.
+- toronto CLASS_FAMILY_DESC: 2,211 of the 3,940 class changes are it alone (a sibling
+  point changed class; it oscillates with the export). Recommend re-ignoring it and
+  keeping ADDRESS_CLASS_DESC.
+- brampton 2026-11-22: keep held until the 2027-01-04 revisit; its rule "ignore
+  PROP_CODE_DESC" stops being true, so the note needs updating.
+- Verdicts on the 11 new flags (toronto oscillation reads technical).
+- The open decisions in DESIGN.md §6 "Gaps".
