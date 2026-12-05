@@ -302,6 +302,8 @@ def compute_diff(ds, old_id, new_id, comebacks=True):
         _modification(ds, before, after, kw, modified, improved, pair_columns)
         for m in modified[n_mod:] + improved[n_imp:]:
             m["comeback"] = True
+    if comebacks:
+        modified, improved = _value_comebacks(ds, new_id, modified, improved)
     modified.sort(key=addr_sort_key)
     improved.sort(key=addr_sort_key)
     if getattr(ds, "retired_values", None):
@@ -351,6 +353,66 @@ def _address_spans(ds, conn):
 
 def _present(spans, sid):
     return any(mn <= sid <= mx for mn, mx, _ in spans)
+
+
+def _value_comebacks(ds, new_id, modified, improved):
+    """Check 3 for values: a clear whose value comes back later was never a
+    withdrawal, and a fill of a value the row had before the clear is the value
+    coming back, not an improvement (brampton L6W1K5 cleared 2026-07-12, back
+    07-20). The clear is erased; the return is erased when the value is the same
+    and reads as news (old value before the clear -> new) when it is not."""
+    wd = {m["identity_key"] for m in modified
+          if any(c.get("kind") == WITHDRAWAL for c in m["changes"])}
+    imp = {m["identity_key"] for m in improved}
+    keys = sorted(wd | imp)
+    if not keys:
+        return modified, improved
+    conn = db.init_db(ds)
+    spans = {}
+    for i in range(0, len(keys), 500):
+        chunk = keys[i:i + 500]
+        for r in conn.execute(
+                "SELECT identity_key, min_snapshot_id, max_snapshot_id, props FROM addresses "
+                f"WHERE identity_key IN ({','.join('?' * len(chunk))}) "
+                "ORDER BY min_snapshot_id", chunk):
+            spans.setdefault(r["identity_key"], []).append(
+                (r["min_snapshot_id"], r["max_snapshot_id"], json.loads(r["props"] or "{}")))
+    conn.close()
+
+    def later_has(key, field):
+        return any(mn > new_id and not _blank(p.get(field)) for mn, _, p in spans.get(key, []))
+
+    def before_value(key, field):
+        prior = [p.get(field) for mn, mx, p in spans.get(key, [])
+                 if mx < new_id and not _blank(p.get(field))]
+        return prior[-1] if prior else None
+
+    news_back = {}
+    out_imp = []
+    for m in improved:
+        keep = []
+        for c in m["changes"]:
+            was = before_value(m["identity_key"], c["field"])
+            if was is None:
+                keep.append(c)
+            elif str(was) != str(c["new"]):
+                news_back.setdefault(m["identity_key"], (m, []))[1].append(
+                    dict(c, old=was, kind=NEWS, comeback=True))
+        if keep:
+            out_imp.append(dict(m, changes=keep) if len(keep) != len(m["changes"]) else m)
+    out_mod = []
+    for m in modified:
+        ch = [c for c in m["changes"]
+              if not (c.get("kind") == WITHDRAWAL and later_has(m["identity_key"], c["field"]))]
+        imps = [c for c in m.get("improvements") or []
+                if before_value(m["identity_key"], c["field"]) is None]
+        back = news_back.pop(m["identity_key"], (None, []))[1]
+        ch = ch + back
+        if ch:
+            out_mod.append(dict(m, changes=ch, improvements=imps))
+    for m, back in news_back.values():
+        out_mod.append(dict(m, changes=back, improvements=[]))
+    return out_mod, out_imp
 
 
 def _comebacks(ds, conn, old_id, new_id, added, removed):
@@ -584,15 +646,19 @@ def later_improvements(ds, keys, from_id, columns=frozenset()):
             f"WHERE identity_key IN ({','.join('?' * len(chunk))}) "
             "AND max_snapshot_id >= ? ORDER BY identity_key, min_snapshot_id",
             (*chunk, from_id)).fetchall()
-        prev = None
+        prev, seen = None, set()
         for r in rows:
             r = dict(r)
+            if prev is None or prev["identity_key"] != r["identity_key"]:
+                seen = set()
             if prev is not None and prev["identity_key"] == r["identity_key"]:
                 for c in field_changes(prev, r, ds.ignore_fields, ds.fields, **kw):
                     date = date_of.get(r["min_snapshot_id"], "")
-                    if c.get("kind") == IMPROVEMENT and (date, c["field"]) not in columns:
+                    if c.get("kind") == IMPROVEMENT and (date, c["field"]) not in columns \
+                            and c["field"] not in seen:     # a value coming back is no fill
                         out.setdefault(r["identity_key"], []).append(
                             {"date": date, "field": c.get("display_field") or c["field"]})
+            seen |= {k for k, v in json.loads(r.get("props") or "{}").items() if not _blank(v)}
             prev = r
     conn.close()
     return out

@@ -452,7 +452,14 @@ def apply_holds(d, held, area=()):
 
             def hit(sets):
                 return any(s == fs or _without(s, area) == target for s in sets)
-            keep = [m for m in d["modified"] if not hit(_hold_sets(m))]
+
+            def returns_only(m):
+                # a value coming back after a clear (diff._value_comebacks) read as a
+                # fill when the flag was filed: the flag's field set covers it (kingston
+                # 2026-09-13: ward fills ruled technical, six of them refills)
+                return all(c.get("comeback") for c in m["changes"]) and \
+                    {c["field"] for c in m["changes"]} <= set(fs)
+            keep = [m for m in d["modified"] if not (hit(_hold_sets(m)) or returns_only(m))]
             n = len(d["modified"]) - len(keep)
             held_keys |= {m.get("identity_key") for m in d["modified"]} -                 {m.get("identity_key") for m in keep}
             imp_keep = [m for m in d["improved"] if not hit({_fieldset(m)})]

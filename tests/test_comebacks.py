@@ -95,6 +95,26 @@ def test_a_real_retirement_stays():
         _cleanup(ds)
 
 
+def test_a_value_cleared_and_refilled_was_never_withdrawn():
+    """brampton 2026-07-12 cleared a postal code that came back on 07-20."""
+    a = _feat("1", "10", "Main St", POSTAL_CODE="L6W1K5")
+    blank = _feat("1", "10", "Main St")
+    other = _feat("2", "10", "Main St", POSTAL_CODE="L6W9Z9")
+    ds, (clear, back) = _run([[a], [blank], [a]])
+    try:
+        assert clear["modified"] == [] and back["improved"] == [] and back["modified"] == []
+    finally:
+        _cleanup(ds)
+    ds, (clear, back) = _run([[a], [blank], [dict(other, properties=dict(other["properties"], ID="1"))]])
+    try:
+        assert clear["modified"] == []
+        assert [[(c["field"], c["old"], c["new"], c["kind"]) for c in m["changes"]]
+                for m in back["modified"]] == [[("POSTAL_CODE", "L6W1K5", "L6W9Z9", "news")]]
+        assert back["improved"] == []
+    finally:
+        _cleanup(ds)
+
+
 def test_rows_without_an_address_are_never_paired():
     a = _feat("1", "10", "Main St")
     ds, (d,) = _run([[a, _feat("7", "", "", -75.5)], [a, _feat("8", "", "", -75.6)]])
