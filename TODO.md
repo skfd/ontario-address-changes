@@ -240,6 +240,13 @@ Closed and history (backups deleted 2026-10-23, the flaky-sources plan built 202
 kingston, the retracted frozen list, the 2026-08-20 tuning pass, the 2026-09-08 render fix):
 [TODO-archive/2026-11-27-s4-ops.md](TODO-archive/2026-11-27-s4-ops.md).
 
+- [ ] **Brampton property class: revisit around 2027-01-04 (decided 2026-12-04).**
+  `PROP_CODE_DESC` is tracked with value groups (DESIGN.md §6 "Gaps"): a change between
+  groups is news, a change within a group is not. Look at a month of cross-group moves and
+  decide whether residential -> commercial condo inside a reassessment batch (2026-11-22:
+  Low Rise MultiResidential Apt -> Commercial Condo, 68 rows; Industrial -> Commercial
+  Condo, 146) is news or a recode, then adjust the groups.
+
 - [ ] **Wellington: revisit around 2026-12-10 (decided 2026-12-03: wait).** On 2026-11-30
   13:59 the county's `Wellington_County_Base_Data_view` dropped every street field
   (`WC_FullNam`, `WC_Number`, `WC_Name`, `WC_Dir`, `WC_Prefix`, `WC_Suffix`, `WC_Sign`,

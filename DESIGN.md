@@ -195,10 +195,18 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
 
 Written 2026-12-04, when §2 was settled; the code above predates it. Nothing here is built yet.
 
-- **Property class: rulings conflict.** In the scope discussion the owner agreed it is
-  tracked (land use is news). The same day, burlington `PROPCODE`/`PROPDESC` went into
-  `ignore_fields` and was stripped from history (commit 8e9db459f), and brampton
-  `PROP_CODE_DESC` was ruled technical. The owner must say which stands.
+- **Property class: ruled, not built** (owner, 2026-12-04, settling the conflict with
+  commit 8e9db459f and the brampton 2026-11-22 technical verdict). Both fields are still
+  in `ignore_fields`.
+  - burlington `PROPDESC` (Property, Tenant, Secondary Building, Park, Creek Block, …) is
+    not property class. It is the kind of address record, an address type, so it is an
+    ordinary compared field.
+  - brampton `PROP_CODE_DESC` (59 values: Single Family Detached, Condo Apartment, Road
+    Parcel, Industrial, Farm, …) is property class, tracked as a curiosity. A change
+    between value groups is news, a change within one group is not a change, a fill is an
+    improvement and a clear is a withdrawal. The exact groups are listed per value in
+    `brampton.toml`. Undecided: whether a residential -> commercial condo move inside a
+    reassessment batch is news or a recode. Revisit around 2027-01-04 (TODO.md §4).
 - **Neighbourhood** is still ignored (kingston). §2 tracks it; the kingston churn that got it
   ignored is the blank -> value fill that §2 counts as an improvement.
 - **Fills**: a fill in a class field shows nothing, and a postal code arriving still reports
