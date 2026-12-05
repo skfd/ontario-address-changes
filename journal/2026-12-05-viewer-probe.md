@@ -7,8 +7,9 @@ queued). Findings table for every one: `priorart/viewer-probe.md`.
 
 ## What the viewers were
 
-- **CGIS publicmaps (SLIMS Viewer)** behind 27 of the 50. 23 are SLIMS clients with a "Civic
-  Addresses" dataset that the vault's existing `slims` fetcher pulls as is (the timmins route,
+- **CGIS publicmaps (SLIMS Viewer)** behind 28 of the 52 rows (50 in scope plus St Thomas and
+  Hamilton Township, which gaps.py files under `layer`). 23 are SLIMS clients with a "Civic
+  Addresses" dataset that the vault's existing `slims` fetcher pulls, all but Kearney as is (the timmins route,
   built 2026-10-31). Blind River is a client without one; Trent Hills, Perry, Neebing and Black
   River-Matheson are still on legacy CommunityPAL (no export). A sweep of the 99 `none` gap
   municipalities as SLIMS client names (one page fetch each) found six more: Cochrane, Huron

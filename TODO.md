@@ -65,6 +65,11 @@ the order to work them):
 evidence; six onboarded that day: lakeshore, west-nipissing, temiskaming-shores, kapuskasing,
 east-ferris, iroquois-falls). Every ready row is a CGIS SLIMS client the vault's `slims` access
 pulls as is: clone `datasets/east-ferris.toml`, swap client, ids, counts and terms, baseline.
+- [ ] Licence asks for the six (LICENSING.md, 2026-12-05 section): Lakeshore GIS, and the five
+      CGIS municipalities (the lanark / timmins ask, same wording).
+- [ ] **Before working the ready rows:** cgis.com now serves 7 tracked sources and would serve 28.
+      Check whether the daily run's parallel workers can hit one host at once (each CGIS pull is
+      a ~1 MB viewer page plus two exports) and serialise same-host pulls if so.
 - [ ] **Ready, biggest first** (client: civic id / parcel id, points, join): Cochrane 59764/59768
       2,600 99.1%; Callander 90348/90332 2,332; Magnetawan 51292/51678 2,454; Atikokan
       51712/51710 2,115 90.8%; Powassan 85292/87132 1,632; Bonfield 98102/99756 1,390; Armour

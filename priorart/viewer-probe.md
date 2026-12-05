@@ -2,23 +2,23 @@
 
 Probed 2026-12-05 (read-only, anonymous; no logins, no tokens, no terms accepted on the owner's
 behalf). Scope: every municipality in `priorart/cache/gaps.csv` whose sibling-catalogue reach was
-`viewer` or `on-server` (50), plus a cheap sweep of the 99 `none` ones as CGIS SLIMS clients,
+`viewer` or `on-server` (50, plus St Thomas and Hamilton Township, which `gaps.py` counts as
+`layer`: 52 rows below), plus a cheap sweep of the 99 `none` ones as CGIS SLIMS clients,
 which found six more. Journal: `journal/2026-12-05-viewer-probe.md`.
 
 ## What the viewers turned out to be
 
-- **CGIS "publicmaps" (SLIMS Viewer)** - 27 of the 50 point at cgis.com. The SLIMS clients
+- **CGIS "publicmaps" (SLIMS Viewer)** - 28 of the 52 point at cgis.com. The SLIMS clients
   publish a "Civic Addresses" dataset with a whole-file geobuf export on the public API
   (`/api2/public/<client>/geometry/<id>.geobuf`), which the vault's existing `slims` fetcher
-  already pulls and joins to the client's parcel dataset for the address string (the timmins /
+  pulls (all but Kearney as is) and joins to the client's parcel dataset for the address string (the timmins /
   lanark route). 23 of the 27 are SLIMS clients with civic points; Blind River is a SLIMS client
   without one; Trent Hills, Perry, Neebing and Black River-Matheson are still on the legacy
   CommunityPAL (`cgis.com/cpal`, ASP.NET, no export) - no SLIMS client under any spelling tried.
 - **Geocortex** - Lakeshore and Essex (both hosted by the County of Essex at
   gisweb.countyofessex.ca) expose their site config at `.../REST/sites/<site>/map?f=json`, which
-  names the backing ArcGIS servers. Prescott-Russell (alacarte.prescott-russell.on.ca) proxies its
-  operational service with the connection string blanked and a token in the raster ones; the
-  backing `/ucpr/rest/services` lists nothing anonymously. Dead end for all 8 UCPR members.
+  names the backing ArcGIS servers. Prescott-Russell (alacarte.prescott-russell.on.ca) proxies a
+  token-gated map server; nothing is listed anonymously. Dead end for all 8 UCPR members.
 - **VertiGIS Studio** - Renfrew County's public viewer is AGOL app b723782c..., web map
   693db19b...; its layers are on the county org already in the catalogue.
 - **CartoVista** - St Thomas (cmap2.stthomas.ca). Proprietary WebPortalServices / DataServices
@@ -40,7 +40,7 @@ MultiPoint explode; "join" is the share of civic rows that found a parcel `locat
 | St Thomas | 20,169 | CartoVista cmap2.stthomas.ca/CartoVistaServer/maps/view | proprietary DataServices; map behind a terms Accept | - | - | site disclaimer | dead for the vault; lead: Thames Valley DSB `addresspoints-20220127v4` (Jan 2022 merge, no licence) |
 | Lakeshore | 16,206 | Geocortex maps.lakeshore.ca -> gisweb.countyofessex.ca LakeshorePortal `Cloud_Public` | gis.lakeshore.ca/arcgis/rest/services `Fire/FireFieldMap/MapServer/10` "Address Point" (same rows: `Other/FindPollingStation/MapServer/1`; `Geocortex/GeoEss_REST_Secured/MapServer/170`, the service the public site loads, 504s on query) | 16,789 | 2026-12-04 | none published | **onboard** `lakeshore` |
 | Clarence-Rockland | 11,347 | Geocortex alacarte.prescott-russell.on.ca | token-gated; public site shows parcels only | - | - | - | dead |
-| Essex | 9,584 | Geocortex maps.essex.ca -> gisweb Essex `Public` | gisservices.countyofessex.ca `Essex/EssexGE/MapServer/26` "Essex Assessment_light" (ARN + CIVIC only). Points: only `Essex_Fire_Mobile/MapServer/7` trailer-park/condo (1,352). `EssexGE/25`, `Essex_Fire_Mobile/8` join owner names | 9,682 parcels | not stamped | none published | fallback (clean) |
+| Essex | 9,584 | Geocortex maps.essex.ca -> gisweb Essex `Public` | gisservices.countyofessex.ca `Essex/EssexGE/MapServer/26` "Essex Assessment_light" (ARN + CIVIC only). Points: only `Essex_Fire_Mobile/MapServer/7` trailer-park/condo (1,352). `EssexGE/25`, `Essex_Fire_Mobile/8` join owner names. `Planning/CoastalResilience/MapServer/101` "Address Pts" is a Leamington-only coastal-study geocode (10,760 there, 0 in Essex or LaSalle) | 9,682 parcels | not stamped | none published | fallback (clean) |
 | Russell | 8,523 | Prescott-Russell Geocortex | token-gated | - | - | - | dead |
 | Port Hope | 8,141 | Northumberland servers | - | - | - | - | skip: pvnc covers |
 | Kenora | 7,847 | kenora.maps.arcgis.com | services1.arcgis.com/JRuvhl3gJt1CdF2J `Ownership/FeatureServer/0`: roll numbers only | 9,861 parcels | 2026-06 | none | dead (no address) |

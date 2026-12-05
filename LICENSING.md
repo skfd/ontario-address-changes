@@ -226,6 +226,21 @@ terms anywhere are the CGIS CommunityPAL disclaimer. New `slims` access kind in 
 | lanark | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-10-31) - ask Lanark County GIS under what terms the civic-address data may be reused |
 | timmins | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-10-31) - ask the City of Timmins the same |
 
+## 2026-12-05 — six found behind municipal viewers
+
+Found by probing what backs the gap municipalities' public viewers (`priorart/viewer-probe.md`).
+Lakeshore is the town's own ArcGIS Server behind a County-of-Essex-hosted Geocortex site; the
+other five are CGIS SLIMS clients, the lanark / timmins shape.
+
+| dataset | tier | licence |
+|---|---|---|
+| lakeshore | unknown-review · **publish_reports = false** | (none published: no layer or service copyrightText; the viewer landing page is a liability disclaimer, read 2026-12-05) - ask Lakeshore GIS |
+| west-nipissing | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-05) - ask the municipality |
+| temiskaming-shores | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-05) - ask the city |
+| kapuskasing | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-05) - ask the town |
+| east-ferris | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-05) - ask the municipality |
+| iroquois-falls | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-05) - ask the town |
+
 ## Counts (2026-10-31, after Lanark and Timmins; tallied from the TOMLs)
 
 green 21 (14 `green-lwg`, 6 `green-self`, 1 `green-cc0`) · OGL-family awaiting the LWG 13 ·
