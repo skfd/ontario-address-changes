@@ -164,9 +164,14 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
 
 - Tracked and shown: number, street, unit, full address, location, postal code, heritage
   status, status fields, place names, and area fields as boundary changes: municipality,
-  community, hamlet and **ward** (owner, 2026-12-04: always include ward; a ward change is
-  a new councillor).
-- Ignored: garbage day, recycling day, neighbourhood, collection type, property class.
+  community, hamlet, neighbourhood and **ward** (owner, 2026-12-04: always include ward; a
+  ward change is a new councillor). Property class and building type are tracked as
+  background fields (brampton `PROP_CODE_DESC` with value groups, peel-region
+  `HOUSESTYLE`); address types are ordinary compared fields (burlington `PROPDESC`,
+  toronto `ADDRESS_CLASS_DESC` / `CLASS_FAMILY_DESC`).
+- Ignored: garbage day, recycling day, collection type, land-inventory codes (thunder-bay
+  `CTB_TYPE`), and code twins of a compared description (burlington `PROPCODE`, toronto
+  `ADDRESS_CLASS` / `CLASS_FAMILY`).
 - **`[classes] status` is lifecycle only** (owner, 2026-12-04): Active / Retired /
   Proposed / Pending / Reserved, and ottawa's SUBORD -> MAIN promotions. Type vocabularies
   (address, point or site type) are ordinary compared fields, so a mass recode flags for
@@ -176,16 +181,30 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
   removals, marked "marked retired in the source", and month totals count it. Going live
   stays a status change, labelled in plain words ("went live", "back to pending"), not
   counted as new. Reversals (Retired -> Active, "un-retired") stay status changes too.
-- **A blank -> value fill in a `[classes]` boundary or status field is not a change** (`diff.class_fields`,
-  2026-12-04). Publishers join the ward or place name onto a new street's points days or
-  weeks later; the street showed when it was added, and the fill shows nothing. A value
-  replaced or cleared still reports. Place names are not covered: a landmark name
-  attached to an address (toronto "St. Clair Ravine") still reports, and so does a postal
-  code arriving.
-- **A boundary field going blank, with nothing else on the row changing, is not a change**
-  (`diff.area_fields`): a ward blanked alone is a record mid-edit (kingston, Aug 2026).
-  A clear that comes with the address changing still reports (oxford's hamlets leaving
-  the full address, 2026-11-11).
+- **Change kinds** (built 2026-12-04, `diff.field_changes` with `diff.field_kinds`). In a
+  *background* field a fill is an improvement and a clear a withdrawal; a value replaced
+  is news. Background fields are `[classes] boundary`, `[profiles] background`, every
+  `[value_groups]` prop, and any prop named like a postal code. A lifecycle (`[classes]
+  status`) fill is still dropped, and a status clear is a withdrawal. Everything else,
+  place names included, is news on every move.
+- **Value groups** (`[value_groups.<PROP>]`, group = [values]): a move within one group is
+  not a change; a value in no group is a group of its own until reviewed.
+- **Improvements** show as one quiet "Information Updates" line on the day's page and back
+  in time on the address's first appearance ("POSTAL_CODE filled in later, <date>"). They
+  never flag, and a day with nothing else gets no page. **Withdrawals** show as a quiet line.
+  Mass withdrawals still flag, except in a `[classes]` field.
+- **A column gone from every row, or new to every row,** on at least 50 rows that day, is
+  a note on the city page ("About the dataset"), not a change to any address
+  (`diff._column_notes`).
+- **Comebacks** (`diff._comebacks`, `diff._value_comebacks`): an address judged by number,
+  street and unit that is re-keyed in one pull is one row compared with itself; one that
+  leaves and returns was never retired; a value cleared and set again was never
+  withdrawn. A comeback flags only on the addition's bar (big for the city), so days
+  that never flagged don't start to.
+- **Holds outlive re-readings.** A held flag holds every row whose field set it names
+  under any reading: whole row, without improvements, news only, with dropped column
+  changes (`flags._hold_sets`). Detection skips rows an existing flag already names, so a
+  reviewed day keeps its verdict.
 - Ward was ignored in caledon, kingston, mississauga, newmarket and windsor until
   2026-12-04; their stores were rebuilt from the vault's pulls with ward tracked
   (`tools/rebuild_from_pulls.py`, un-ignored fields), so their history reads as if it
@@ -193,33 +212,19 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
 
 #### Gaps between §2 and today's code
 
-Written 2026-12-04, when §2 was settled; the code above predates it. Nothing here is built yet.
+Updated 2026-12-04 night, after the build (branch `design-recalc`, merged with the recalc).
 
-- **Property class: ruled, not built** (owner, 2026-12-04, settling the conflict with
-  commit 8e9db459f and the brampton 2026-11-22 technical verdict). Both fields are still
-  in `ignore_fields`.
-  - burlington `PROPDESC` (Property, Tenant, Secondary Building, Park, Creek Block, …) is
-    not property class. It is the kind of address record, an address type, so it is an
-    ordinary compared field.
-  - brampton `PROP_CODE_DESC` (59 values: Single Family Detached, Condo Apartment, Road
-    Parcel, Industrial, Farm, …) is property class, tracked as a curiosity. A change
-    between value groups is news, a change within one group is not a change, a fill is an
-    improvement and a clear is a withdrawal. The exact groups are listed per value in
-    `brampton.toml`. Undecided: whether a residential -> commercial condo move inside a
-    reassessment batch is news or a recode. Revisit around 2027-01-04 (TODO.md §4).
-- **Neighbourhood** is still ignored (kingston). §2 tracks it; the kingston churn that got it
-  ignored is the blank -> value fill that §2 counts as an improvement.
-- **Ignored curiosities come back in one recalc** (owner, 2026-12-04 evening): kingston
-  `NEIGHBOURHOOD`, durham `POSTAL_CODE`, guelph `NAME` / `LANDMKNAME` / `ADDLOCINFO`, peel-region
-  `HOUSESTYLE`, toronto `ADDRESS_CLASS_DESC` / `CLASS_FAMILY_DESC`, with brampton
-  `PROP_CODE_DESC` and burlington `PROPDESC` above. thunder-bay `CTB_TYPE` (land inventory)
-  stays ignored as bookkeeping. Most were ignored for fill batches, so the code for the gaps
-  below (fills, clears, value groups, gone-from-every-row, comeback) is built first; then
-  every affected store is rebuilt from the vault and the site re-rendered once.
-- **Fills**: a fill in a class field shows nothing, and a postal code arriving still reports
-  as a change. §2 wants both as improvements: back in time, with one quiet line.
-- **Clears**: a boundary field cleared alone shows nothing; cleared together with an address
-  change it reports (oxford). §2 wants a withdrawal line either way.
-- **Columns gone from every row**, the city-page note and the **comeback rule** (erase a
-  removal or clear when the address returns) are not built.
-- **Verdict words**: flags still take business / technical / bug.
+- **Units listed and points corrected** are improvements in §2 but still publish as news
+  through `auto_business.py`'s business filings, and location moves still read as news.
+  §2 calls position open; the build left both alone.
+- **Lifecycle status fill**: §2's table says news; the code keeps §6's earlier rule (not a
+  change). Owner's call.
+- **Withdrawals** get the quiet line only; the history mark "no longer published since
+  <date>" is not built. Canonical unit fills and clears are still news (no profile).
+- **Verdict words**: `news` and `not a change` are accepted as aliases of business and
+  technical; the ledger, labels and `standing.toml` keep the old words. No `improvement`
+  verdict.
+- **Comebacks by address only**: a second point added or removed for an address that keeps
+  another row (toronto entrances) still reads as added or retired.
+- **Property class revisit**: whether residential -> commercial condo inside a
+  reassessment batch is news or a recode, around 2027-01-04 (TODO.md §4).
