@@ -21,7 +21,92 @@ Three places information can live:
 Every live address layer is pulled and every raw pull kept, whatever its licence or
 overlap with another tracked layer. Nothing below removes anything from the vault.
 
-### 2. What counts as a change (dropped from the tracker, so never on the site)
+### 2. What we track, and what counts as a change
+
+Principles settled with the owner on 2026-12-04. Where today's code does not follow them
+yet, §6 "Gaps" says so.
+
+**We report the city's address list as published, dated when we first saw it.** We would
+like it to match real life, but all we know is what the city publishes, and when. History
+is not fixed: when a later pull shows an earlier reading was wrong, the site's history is
+rewritten silently.
+
+#### Tracked information
+
+- **The address**: identity (number, unit, street, full address), position, and whether it
+  is valid (lifecycle status).
+- **Its curiosities**: facts about the place that a reader would find interesting to see
+  change. Areas (ward, neighbourhood, community, hamlet, postal code), names (place,
+  building, business), designations (heritage) and property class. The list is open:
+  anything newsworthy belongs here.
+- **Not tracked**: the city's bookkeeping (ids, roll and parcel numbers, edit dates and
+  editors) and its operations (garbage and recycling day). The vault keeps them anyway.
+- **A new field is tracked until reviewed.** Dropping one needs a verdict, so a gold vein is
+  never lost by default.
+
+#### What counts as a change
+
+Tell the object (the address, the building, the business at it) apart from the data about it:
+
+| | Object | Data about it |
+|---|---|---|
+| comes into being | **new** address: news | **improvement** |
+| goes away | **retired**: news | **withdrawal** |
+| changes | renamed, redrawn, designated: news | **reorganisation**: not a change |
+
+- **News** is shown as an event on the day we saw it.
+- **Improvement**: the city published something that was already true. A blank filled in,
+  units listed for a building that already stood, a point corrected. Shown back in time in
+  the address's history ("filled in later, <date>"), as one quiet line on the daily report
+  ("postal codes filled in for 212 addresses"), and it never flags.
+- **Withdrawal**: the city stopped publishing a fact, and the object is still there. Units
+  folded back into the building (kingston, 186 Trailblazers Lane); fringe addresses dropped
+  from 15 hamlets on one day (oxford 2026-11-11, no public notice). One quiet line on the
+  daily report; the history marks the value "no longer published since <date>".
+- **Reorganisation**: the same addresses and facts, stored differently. Renamed columns
+  (lambton 2026-09-16), a value moved into the address text (renfrew "89 Unit 2C Edey
+  Street"), unit de-stacking (mississauga), a new id scheme. Not a change.
+- **Noise**: movement with no meaning, such as geocode jitter under the city's floor. Not
+  a change.
+
+Three checks run before any field's own rule:
+
+1. **Moved elsewhere** → reorganisation.
+2. **Gone from every row at once** (windsor `Ward` and `Zoning`, 2026-11-26) → a small note
+   on the city page ("Windsor stopped publishing wards on 2026-11-26"), not a change to any
+   address. It is a fact about the dataset, like the licence badge.
+3. **Came back** → the earlier removal or clear was a bug and is erased silently. Judge a
+   return by the address (number, street, unit), not the city's id: kingston hands old ids
+   to different addresses. A return reads normally: barrie's Pending → gone → Current is a
+   status change, with no retirement in between.
+
+Every field has a meaning for each of its three moves:
+
+| Field kind | Filled in | Value changes | Cleared |
+|---|---|---|---|
+| Unit | improvement | news | withdrawal |
+| Postal code | improvement | news (code reassigned) | withdrawal |
+| Ward, neighbourhood | improvement | news (boundary redrawn) | withdrawal |
+| Community, hamlet | improvement | news | withdrawal |
+| Property class | improvement | news (land use) | withdrawal |
+| Heritage | news (designated) | news | news (designation lifted) |
+| Place, building or business name | news (named) | news (renamed) | news (tenant gone: sudbury "Shell" at 391 Lorne St) |
+| Lifecycle status | news | news | withdrawal |
+
+A field nobody has given meanings to yet treats every move as news until reviewed.
+
+- **An address that vanishes is shown at once as retired.** If it comes back, check 3 erases
+  the retirement. A 2026-12-04 scan of every store found 89 returns in six months against
+  about 17,000 disappearances: mostly identical rows blinking out for days or weeks (sdg,
+  brampton), plus barrie's status steps and kingston's id reuse.
+- **Position is open.** The working rule: jitter under the city's floor is noise, a
+  correction is an improvement, a real move is news, and a move defaults to improvement
+  unless the address itself also changed. The owner wants a stronger principle here.
+- Mass events still flag (§3) whatever their bucket, except improvements.
+
+#### How the code drops things today
+
+These never reach the tracker, so never the site:
 
 - Housekeeping keys: OBJECTID/FID and numbered spellings, GlobalID, shape fields
   (`src/normalize.py` `_VOLATILE_KEYS`).
@@ -52,10 +137,12 @@ place name) and exempts it from mass flags.
 
   `technical` and `bug` keep the day off for good, and a config rule must stop it recurring.
   An open flag is held: unreviewed is not innocent. FLAGS-GUIDE.md has the owner's side.
-- **What counts as business** (owner, 2026-12-04): anything a reader would see as an address
-  change, including the register getting more exact (units listed, points corrected).
-  Bookkeeping attached to an address (roll numbers, parcel ids, property class) is technical.
-  A licence-blocked city is read the same way as a published one.
+- **Verdicts follow §2's buckets** (owner, 2026-12-04): **news / improvement / not a
+  change / bug**, replacing business / technical / bug. Units listed and points corrected,
+  first ruled business, are improvements. Bookkeeping attached to an address (roll
+  numbers, parcel ids) is not a change. A licence-blocked city is read the same way as a
+  published one. `flags.toml`, `standing.toml` and `auto_business.py` still use the old
+  words (§6 "Gaps").
 - **Presentation only, nothing withheld:** uniform sweeps collapse to one line with a count;
   tables stop at 1,000 rows with true counts shown; a day left empty by holds or ignores has
   no page, and its old page is deleted.
@@ -103,3 +190,21 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
   2026-12-04; their stores were rebuilt from the vault's pulls with ward tracked
   (`tools/rebuild_from_pulls.py`, un-ignored fields), so their history reads as if it
   always had been.
+
+#### Gaps between §2 and today's code
+
+Written 2026-12-04, when §2 was settled; the code above predates it. Nothing here is built yet.
+
+- **Property class: rulings conflict.** In the scope discussion the owner agreed it is
+  tracked (land use is news). The same day, burlington `PROPCODE`/`PROPDESC` went into
+  `ignore_fields` and was stripped from history (commit 8e9db459f), and brampton
+  `PROP_CODE_DESC` was ruled technical. The owner must say which stands.
+- **Neighbourhood** is still ignored (kingston). §2 tracks it; the kingston churn that got it
+  ignored is the blank -> value fill that §2 counts as an improvement.
+- **Fills**: a fill in a class field shows nothing, and a postal code arriving still reports
+  as a change. §2 wants both as improvements: back in time, with one quiet line.
+- **Clears**: a boundary field cleared alone shows nothing; cleared together with an address
+  change it reports (oxford). §2 wants a withdrawal line either way.
+- **Columns gone from every row**, the city-page note and the **comeback rule** (erase a
+  removal or clear when the address returns) are not built.
+- **Verdict words**: flags still take business / technical / bug.
