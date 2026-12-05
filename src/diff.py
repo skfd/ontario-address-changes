@@ -622,7 +622,7 @@ def compute_histories(ds, keys, before_id):
     return hist
 
 
-def later_improvements(ds, keys, from_id, columns=frozenset()):
+def later_improvements(ds, keys, from_id, columns=frozenset(), held=frozenset()):
     """For each identity_key, the improvements made to it from snapshot `from_id` on:
     {key: [{date, field}]} in snapshot order, read from consecutive spans of the key.
 
@@ -631,7 +631,11 @@ def later_improvements(ds, keys, from_id, columns=frozenset()):
     <date>" rather than the fill reading as news on the day it arrived.
 
     `columns` is {(date, prop)} of column-level events (compute_diff's dataset_notes):
-    a column the city started publishing that day is not a fill of this address."""
+    a column the city started publishing that day is not a fill of this address.
+
+    `held` is {(date, identity_key)} a flag hold kept off that day's page: a fill held
+    on its own day is not shown back in time either (peel-region 2026-10-24, the
+    HOUSESTYLE fill ruled technical)."""
     if not keys:
         return {}
     date_of = {s["id"]: snap_date(s) for s in nonskipped(ds)}
@@ -655,6 +659,7 @@ def later_improvements(ds, keys, from_id, columns=frozenset()):
                 for c in field_changes(prev, r, ds.ignore_fields, ds.fields, **kw):
                     date = date_of.get(r["min_snapshot_id"], "")
                     if c.get("kind") == IMPROVEMENT and (date, c["field"]) not in columns \
+                            and (date, r["identity_key"]) not in held \
                             and c["field"] not in seen:     # a value coming back is no fill
                         out.setdefault(r["identity_key"], []).append(
                             {"date": date, "field": c.get("display_field") or c["field"]})

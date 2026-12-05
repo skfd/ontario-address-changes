@@ -365,7 +365,7 @@ def _location_mass(rows):
             "max_m": max(dists) if dists else None}
 
 
-def _prepare(ds, d, new_id, is_baseline=False, columns=frozenset()):
+def _prepare(ds, d, new_id, is_baseline=False, columns=frozenset(), held_rows=frozenset()):
     """Cap rows, attach addr + history, split modifications into categories."""
     for r in d["added"] + d["removed"]:
         r["addr"] = _addr(r)
@@ -419,7 +419,8 @@ def _prepare(ds, d, new_id, is_baseline=False, columns=frozenset()):
         r["history"] = hist.get(r["identity_key"], [])
     # improvements shown back in time, on the address's first appearance (§2)
     born = added + split_children
-    later = diff.later_improvements(ds, [r["identity_key"] for r in born], new_id, columns)
+    later = diff.later_improvements(ds, [r["identity_key"] for r in born], new_id, columns,
+                                    held_rows)
     for r in born:
         r["later"] = later.get(r["identity_key"], [])
 
@@ -488,12 +489,12 @@ def _changed(counts):
 
 
 def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignored,
-                   columns=frozenset()):
+                   columns=frozenset(), held_rows=frozenset()):
     """Write the day's report page and return its counts, or None when the day
     has nothing to show. An empty day is a snapshot whose only movement was in
     fields since ignored or held -- reprocessing emptied it -- and a page
     saying so is noise; the index marks only the newest check as "No changes"."""
-    p = _prepare(ds, d, snap["id"], is_baseline, columns)
+    p = _prepare(ds, d, snap["id"], is_baseline, columns, held_rows)
     if not is_baseline and not (p["counts"]["added"] or p["counts"]["removed"]
                                 or _changed(p["counts"])):
         return None
@@ -637,10 +638,14 @@ def generate_all(datasets):
         # Hold flagged events off the public pages. Holds run before series/counts
         # so sparklines match what is shown.
         added_held_sids = set()
+        held_rows = set()   # (date, identity_key) a hold kept off that day's page
         held_diffs = [diffs[0]]
         for snap, d, _ in diffs[1:]:
             held = flags.holds_for(ledger, ds.slug, diff.snap_date(snap))
+            before = {m["identity_key"] for k in ("modified", "improved") for m in d.get(k, [])}
             d, notes = flags.apply_holds(d, held, diff.area_fields(ds), ds.tracked_since)
+            after = {m["identity_key"] for k in ("modified", "improved") for m in d.get(k, [])}
+            held_rows |= {(diff.snap_date(snap), k) for k in before - after}
             for sig, text in notes:
                 print(f"  {ds.slug} {diff.snap_date(snap)}: {text}")
                 if sig == "mass-added":
@@ -680,7 +685,7 @@ def generate_all(datasets):
 
         for idx, (snap, d, is_base) in enumerate(diffs):
             counts = _render_report(ds, snap, d, is_base, _spark_series(series, idx), source_url,
-                                    compared, ignored, columns)
+                                    compared, ignored, columns, held_rows)
             if counts is None:
                 continue
             date = diff.snap_date(snap)

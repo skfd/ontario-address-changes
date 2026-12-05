@@ -122,3 +122,22 @@ def test_rows_without_an_address_are_never_paired():
         assert len(d["added"]) == 1 and len(d["removed"]) == 1
     finally:
         _cleanup(ds)
+
+
+def test_a_fill_held_on_its_day_is_not_shown_back_in_time():
+    """peel-region 2026-10-24: a HOUSESTYLE fill ruled technical stays off that day's
+    page, so the address's first appearance must not say it was filled in later."""
+    ds = Dataset(slug=SLUG, provider="Test", data_url="x", access="static",
+                 format="geojson", key_field="ID", synth_fields=["full"],
+                 fields={"number": "NUM", "street": "ST", "full": "FULL"},
+                 background=["STYLE"])
+    ds, _ = _run([[_feat("1", "10", "Main St")],
+                  [_feat("1", "10", "Main St", STYLE="Detached")]], ds)
+    try:
+        snaps = diff.nonskipped(ds)
+        first, day = snaps[0]["id"], diff.snap_date(snaps[1])
+        key = next(k for k in diff.later_improvements(ds, ["1"], first))
+        assert diff.later_improvements(ds, [key], first) == {key: [{"date": day, "field": "STYLE"}]}
+        assert diff.later_improvements(ds, [key], first, held={(day, key)}) == {}
+    finally:
+        _cleanup(ds)
