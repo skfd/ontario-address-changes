@@ -417,6 +417,11 @@ def _prepare(ds, d, new_id, is_baseline=False):
     hist = diff.compute_histories(ds, keys, new_id)
     for r in added + removed + split_children:
         r["history"] = hist.get(r["identity_key"], [])
+    # improvements shown back in time, on the address's first appearance (§2)
+    born = added + split_children
+    later = diff.later_improvements(ds, [r["identity_key"] for r in born], new_id)
+    for r in born:
+        r["later"] = later.get(r["identity_key"], [])
 
     return {"added": added, "removed": removed, "modified": modified,
             "split_groups": split_groups, "added_rest_count": len(added_rest),
@@ -426,6 +431,8 @@ def _prepare(ds, d, new_id, is_baseline=False):
             "renumbered_rest_count": len(renumbered_rest),
             "renamed_groups": renamed_groups, "place_name": place_name,
             "status_groups": status_groups, "boundary_groups": boundary_groups,
+            "improved_lines": diff.quiet_lines(d.get("improved", []), "filled in"),
+            "withdrawn_lines": diff.quiet_lines(d.get("withdrawn", []), "no longer published"),
             "counts": counts}
 
 
@@ -506,6 +513,7 @@ def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignore
         "renamed_groups": p["renamed_groups"],
         "place_name": p["place_name"], "status_groups": p["status_groups"],
         "boundary_groups": p["boundary_groups"],
+        "improved_lines": p["improved_lines"], "withdrawn_lines": p["withdrawn_lines"],
         "configured_classes": set(ds.classes),
         "added_count": counts["added"], "removed_count": counts["removed"],
         "modified_count": counts["modified"], "modified_location_count": counts["modified_location"],
@@ -543,8 +551,13 @@ def _detect_flags(ds, snaps, diffs):
     duplicating what is already recorded.
     """
     detected = []
+    known = {}
+    for fl in flags.load_ledger():
+        if fl.get("slug") == ds.slug and fl.get("signature") == "mass-modified":
+            known.setdefault(fl.get("date"), set()).add(tuple(sorted(fl.get("fields", []))))
     for i in range(len(snaps) - 1):
-        found = flags.detect(ds, diffs[i + 1][1], snaps[i]["row_count"])
+        found = flags.detect(ds, diffs[i + 1][1], snaps[i]["row_count"],
+                             known.get(diff.snap_date(snaps[i + 1]), ()))
         detected += flags.stamp(found, ds.slug, diff.snap_date(snaps[i + 1]))
     appended = flags.record(detected)
     for fl in appended:
@@ -614,7 +627,7 @@ def generate_all(datasets):
                 print(f"  {ds.slug} {diff.snap_date(snap)}: {text}")
                 if sig == "mass-added":
                     added_held_sids.add(snap["id"])
-            held_diffs.append((snap, d, False))
+            held_diffs.append((snap, diff.split_kinds(d), False))
         diffs = held_diffs
 
         new_by_snap = diff.new_streets_by_snapshot(ds)

@@ -39,17 +39,15 @@ def _reference_diff(ds, old_id, new_id):
     conn.close()
     added = sorted((new[k] for k in new.keys() - old.keys()), key=diff.addr_sort_key)
     removed = sorted((old[k] for k in old.keys() - new.keys()), key=diff.addr_sort_key)
-    modified = []
+    modified, improved = [], []
+    kw = diff.field_kinds(ds)
     for k in old.keys() & new.keys():
         if old[k]["payload_hash"] != new[k]["payload_hash"]:
-            ch = diff.field_changes(old[k], new[k], ds.ignore_fields, ds.fields,
-                                    diff.class_fields(ds), diff.area_fields(ds))
-            if ch and not diff._below_location_floor(ds, old[k], new[k], ch):
-                m = dict(new[k])
-                m["changes"] = ch
-                modified.append(m)
+            diff._modification(ds, old[k], new[k], kw, modified, improved)
     modified.sort(key=diff.addr_sort_key)
-    return {"added": added, "removed": removed, "modified": modified}
+    improved.sort(key=diff.addr_sort_key)
+    return {"added": added, "removed": removed, "modified": modified,
+            "improved": improved}
 
 
 def test_boundary_diff_matches_full_active_sets():

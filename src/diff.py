@@ -83,8 +83,42 @@ def area_fields(ds):
     return {f.lower() for f in (ds.classes or {}).get("boundary", [])}
 
 
-def field_changes(old, new, ignore=(), field_map=None, fill_fields=(), area=()):
-    """List of {field, old, new, display_field} between two row dicts.
+# Postal codes are background facts wherever a feed carries one (DESIGN.md §2): a code
+# joined onto existing addresses is an improvement, not news (durham 2026-08-18 filled
+# 957 in one batch). Matched by name so no city has to list it.
+_POSTAL_RE = re.compile(r"postal|post_?code", re.I)
+
+# Change kinds (DESIGN.md §2). Every change compute_diff reports carries one.
+NEWS, IMPROVEMENT, WITHDRAWAL = "news", "improvement", "withdrawal"
+
+
+def background_fields(ds):
+    """Lower-cased props whose fill is an improvement and whose clear is a withdrawal:
+    [classes] boundary, [profiles] background and every [value_groups] prop. Postal-code
+    props join by name (_POSTAL_RE) inside field_changes."""
+    cl = ds.classes or {}
+    return ({f.lower() for f in cl.get("boundary", [])}
+            | {f.lower() for f in getattr(ds, "background", None) or []}
+            | set(getattr(ds, "value_groups", None) or {}))
+
+
+def status_fields(ds):
+    return {f.lower() for f in (ds.classes or {}).get("status", [])}
+
+
+def _same_group(groups, k, old, new):
+    """True when both values are set and sit in one value group of prop k. A value
+    outside every group is a group of its own, so a move into it is news until a
+    review places it."""
+    g = (groups or {}).get(k.lower())
+    if not g or _blank(old) or _blank(new):
+        return False
+    return g.get(str(old), ("", str(old))) == g.get(str(new), ("", str(new)))
+
+
+def field_changes(old, new, ignore=(), field_map=None, fill_fields=(), area=(),
+                  groups=None, background=None, status=None):
+    """List of {field, old, new, display_field[, kind]} between two row dicts.
 
     `ignore` is a set of source prop names (case-insensitive) whose changes are
     not counted — used to silence per-dataset noise fields (see Dataset.ignore_fields).
@@ -94,42 +128,75 @@ def field_changes(old, new, ignore=(), field_map=None, fill_fields=(), area=()):
     canonical columns are copies of mapped source props, so when a canonical field
     changed, the matching source-prop change is dropped as a duplicate echo.
 
-    `fill_fields` (class_fields) are source props whose blank -> value change is a
-    fill, not a change: a publisher joins a ward or a place name onto a new street's
-    points days or weeks after creating them (kingston, flag 2026-09-13), and the
-    address itself did not move. Value -> other value and value -> blank still count,
-    except that in `area` (area_fields) a value -> blank on a row with no other change
-    is not a change either.
+    `groups` (Dataset.value_groups): a move between two values of one group is not a
+    change (brampton PROP_CODE_DESC, Condo Apartment -> High Rise MultiResidential Apt).
+
+    Two modes. With `background` and `status` None (the legacy mode, kept for callers
+    that read every change as news), `fill_fields` (class_fields) are props whose blank
+    -> value change is dropped, and a value -> blank in `area` (area_fields) is dropped
+    when nothing else on the row changed.
+
+    With `background` and `status` given (compute_diff), every change carries a `kind`
+    (DESIGN.md §2): in `background` props (and postal codes) a fill is an improvement
+    and a clear a withdrawal; in `status` props a fill is still dropped (§6: publishers
+    join lifecycle values late) and a clear is a withdrawal; everything else is news.
     """
-    ignore ={k.lower() for k in ignore} | EDIT_METADATA_FIELDS
+    kinds = background is not None or status is not None
+    ignore = {k.lower() for k in ignore} | EDIT_METADATA_FIELDS
     fill = {k.lower() for k in fill_fields}
     area = {k.lower() for k in area}
+    bg = {k.lower() for k in background or ()}
+    st = {k.lower() for k in status or ()}
     out, clears = [], []
     changed_canon = set()
     for f in ("number", "street", "unit", "full", "latitude", "longitude"):
         if (old.get(f) if old.get(f) != "" else None) != (new.get(f) if new.get(f) != "" else None):
-            out.append({"field": f, "old": old.get(f), "new": new.get(f),
-                        "display_field": _CANONICAL_DISPLAY.get(f, f)})
+            ch = {"field": f, "old": old.get(f), "new": new.get(f),
+                  "display_field": _CANONICAL_DISPLAY.get(f, f)}
+            if kinds:
+                ch["kind"] = NEWS
+            out.append(ch)
             changed_canon.add(f)
     echoes = {src.lower() for canon, src in (field_map or {}).items()
               if src and canon in changed_canon}
     oldp = json.loads(old.get("props") or "{}")
     newp = json.loads(new.get("props") or "{}")
     for k in sorted(set(oldp) | set(newp)):
-        if k.lower() in ignore or k.lower() in echoes:
+        kl = k.lower()
+        if kl in ignore or kl in echoes:
             continue
-        if oldp.get(k) != newp.get(k):
-            if k.lower() in fill and _blank(oldp.get(k)) and not _blank(newp.get(k)):
-                continue
-            ch = {"field": k, "old": oldp.get(k), "new": newp.get(k), "display_field": k}
-            if k.lower() in area and _blank(newp.get(k)):
-                clears.append(ch)
-                continue
+        ov, nv = oldp.get(k), newp.get(k)
+        if ov == nv or _same_group(groups, k, ov, nv):
+            continue
+        ch = {"field": k, "old": ov, "new": nv, "display_field": k}
+        if kinds:
+            background_prop = kl in bg or bool(_POSTAL_RE.search(k))
+            if _blank(ov) and not _blank(nv):
+                if kl in st and not background_prop:
+                    continue
+                ch["kind"] = IMPROVEMENT if background_prop else NEWS
+            elif _blank(nv) and not _blank(ov):
+                ch["kind"] = WITHDRAWAL if (background_prop or kl in st) else NEWS
+            else:
+                ch["kind"] = NEWS
             out.append(ch)
+            continue
+        if kl in fill and _blank(ov) and not _blank(nv):
+            continue
+        if kl in area and _blank(nv):
+            clears.append(ch)
+            continue
+        out.append(ch)
     if out and clears:
         out = sorted(out + clears, key=lambda c: (c["field"] not in _CANON_ORDER,
                                                   _CANON_ORDER.get(c["field"], 0), c["field"]))
     return out
+
+
+def field_kinds(ds):
+    """The keyword arguments that put field_changes in kinds mode for `ds`."""
+    return {"groups": getattr(ds, "value_groups", None) or {},
+            "background": background_fields(ds), "status": status_fields(ds)}
 
 
 def _move_m(old, new):
@@ -210,19 +277,43 @@ def compute_diff(ds, old_id, new_id):
 
     added = sorted((new[k] for k in new.keys() - old.keys()), key=addr_sort_key)
     removed = sorted((old[k] for k in old.keys() - new.keys()), key=addr_sort_key)
-    modified = []
+    kw = field_kinds(ds)
+    modified, improved = [], []
     for k in old.keys() & new.keys():
         if old[k]["payload_hash"] != new[k]["payload_hash"]:
-            ch = field_changes(old[k], new[k], ds.ignore_fields, ds.fields,
-                               class_fields(ds), area_fields(ds))
-            if ch and not _below_location_floor(ds, old[k], new[k], ch):
-                m = dict(new[k])
-                m["changes"] = ch
-                modified.append(m)
+            _modification(ds, old[k], new[k], kw, modified, improved)
     modified.sort(key=addr_sort_key)
+    improved.sort(key=addr_sort_key)
     if getattr(ds, "retired_values", None):
         removed, modified = _lifecycle_moves(ds, removed, modified)
-    return {"added": added, "removed": removed, "modified": modified}
+    return {"added": added, "removed": removed, "modified": modified,
+            "improved": improved}
+
+
+def _modification(ds, old, new, kw, modified, improved):
+    """Classify one changed row into `modified` and/or `improved`.
+
+    `modified` rows carry their news and withdrawal changes in `changes`, plus any
+    improvements in `improvements` (holds match on either set, flags.apply_holds);
+    a row whose only changes are improvements goes to `improved` alone. The location
+    floor reads the non-improvement changes, as it read every change before fills
+    were kinds: a sub-floor nudge riding with a ward fill is still noise."""
+    ch = field_changes(old, new, ds.ignore_fields, ds.fields, **kw)
+    if not ch:
+        return
+    imp = [c for c in ch if c.get("kind") == IMPROVEMENT]
+    rest = [c for c in ch if c.get("kind") != IMPROVEMENT]
+    if rest and _below_location_floor(ds, old, new, rest):
+        rest = []
+    if rest:
+        m = dict(new)
+        m["changes"] = rest
+        m["improvements"] = imp
+        modified.append(m)
+    if imp:
+        m = dict(new)
+        m["changes"] = imp
+        improved.append(m)
 
 
 def _lifecycle_moves(ds, removed, modified):
@@ -300,6 +391,41 @@ def compute_histories(ds, keys, before_id):
     return hist
 
 
+def later_improvements(ds, keys, from_id):
+    """For each identity_key, the improvements made to it from snapshot `from_id` on:
+    {key: [{date, field}]} in snapshot order, read from consecutive spans of the key.
+
+    DESIGN.md §2 shows an improvement back in time: the city published something that
+    was already true, so the address's first appearance says "Ward filled in later,
+    <date>" rather than the fill reading as news on the day it arrived."""
+    if not keys:
+        return {}
+    date_of = {s["id"]: snap_date(s) for s in nonskipped(ds)}
+    kw = field_kinds(ds)
+    conn = db.init_db(ds)
+    out = {}
+    keys = list(keys)
+    for i in range(0, len(keys), 500):
+        chunk = keys[i:i + 500]
+        rows = conn.execute(
+            f"SELECT {', '.join(_FULL_COLS)}, min_snapshot_id FROM addresses "
+            f"WHERE identity_key IN ({','.join('?' * len(chunk))}) "
+            "AND max_snapshot_id >= ? ORDER BY identity_key, min_snapshot_id",
+            (*chunk, from_id)).fetchall()
+        prev = None
+        for r in rows:
+            r = dict(r)
+            if prev is not None and prev["identity_key"] == r["identity_key"]:
+                for c in field_changes(prev, r, ds.ignore_fields, ds.fields, **kw):
+                    if c.get("kind") == IMPROVEMENT:
+                        out.setdefault(r["identity_key"], []).append(
+                            {"date": date_of.get(r["min_snapshot_id"], ""),
+                             "field": c.get("display_field") or c["field"]})
+            prev = r
+    conn.close()
+    return out
+
+
 def bases_active(ds, pairs, snapshot_id):
     """Subset of (number, street) base pairs with an active unit-less row at
     snapshot_id. Used by the report layer to tell a subdivision (base address
@@ -373,3 +499,42 @@ def report_latest(ds):
           f"+{len(d['added']):,} added, -{len(d['removed']):,} removed, "
           f"~{len(d['modified']):,} modified")
     return d
+
+
+# ---- change kinds, for presentation ----
+
+def split_kinds(d):
+    """A held diff split by DESIGN.md §2's buckets, for pages and articles.
+
+    `modified` keeps the rows with news, carrying only their news changes; their
+    withdrawals and every withdrawal-only row go to `withdrawn` (a value the city
+    stopped publishing while the address stays). `improved` passes through. Run it
+    after flags.apply_holds, which matches on the unsplit rows."""
+    modified, withdrawn = [], []
+    for m in d["modified"]:
+        news = [c for c in m["changes"] if c.get("kind", NEWS) != WITHDRAWAL]
+        gone = [c for c in m["changes"] if c.get("kind") == WITHDRAWAL]
+        if news:
+            modified.append(dict(m, changes=news) if gone else m)
+        if gone:
+            withdrawn.append(dict(m, changes=gone))
+    out = dict(d)
+    out["modified"] = modified
+    out["withdrawn"] = withdrawn
+    out.setdefault("improved", [])
+    return out
+
+
+def quiet_lines(rows, verb):
+    """[{field, count, text}] per field over improvement or withdrawal rows: one
+    line each on the day's page ("POSTAL_CODE filled in for 212 addresses")."""
+    by = {}
+    for m in rows:
+        for c in m["changes"]:
+            by.setdefault(c.get("display_field") or c["field"], set()).add(m["identity_key"])
+    out = []
+    for f, keys in sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        n = len(keys)
+        out.append({"field": f, "count": n,
+                    "text": f"{f} {verb} for {n:,} address{'es' if n != 1 else ''}"})
+    return out

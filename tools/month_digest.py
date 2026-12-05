@@ -221,7 +221,8 @@ def _held_diff(ds, ledger, prev, cur):
     d = diff.compute_diff(ds, prev["id"], cur["id"])
     held = flags.holds_for(ledger, ds.slug, diff.snap_date(cur))
     d, notes = flags.apply_holds(d, held, diff.area_fields(ds))
-    return d, [t for _, t in notes]
+    # the site's buckets: news only in "modified"; improvements and withdrawals apart
+    return diff.split_kinds(d), [t for _, t in notes]
 
 
 def _props(r):
@@ -325,7 +326,8 @@ def digest(ds, month):
                       if f["signature"] == "mass-modified"}
     if held_fieldsets:
         net["modified"] = [m for m in net["modified"]
-                           if flags._fieldset(m) not in held_fieldsets]
+                           if not (flags._hold_sets(m) & held_fieldsets)]
+    net = diff.split_kinds(net)
     net_cats = _categorize(ds, net["modified"])
 
     split_groups, added_rest = report._group_splits(
