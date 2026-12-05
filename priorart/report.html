@@ -35,15 +35,15 @@
 <body><main>
 
 <h1>Prior art vs the tracker</h1>
-<p class="lead">Measured 2026-12-05. 6822 measurements on file since 2026-10-17. Back-office: method under review, not linked from the public site.</p>
+<p class="lead">Measured 2026-12-05. 6830 measurements on file since 2026-10-17. Back-office: method under review, not linked from the public site.</p>
 
 
 <h2>Comparators</h2>
 <table>
 <tr><th>Who</th><th>Kind</th><th class="n">Ontario rows</th><th class="n">Sources</th><th>Latest data</th><th>Cadence claimed</th><th>Cadence measured</th><th class="n">Unit filled</th><th>Access</th></tr>
 
-<tr><td><a href="https://skfd.github.io/ontario-address-changes/">Ontario Address Change Tracker</a></td><td>tracker</td><td class="n">6,447,586</td><td class="n">81</td>
-<td>2026-12-04</td><td>daily</td><td>median 30 pulls and 3 content changes per 30 d, over the 81 datasets tracked 30 d or more</td><td class="n">16%</td><td class="small">local SQLite</td></tr>
+<tr><td><a href="https://skfd.github.io/ontario-address-changes/">Ontario Address Change Tracker</a></td><td>tracker</td><td class="n">6,642,276</td><td class="n">82</td>
+<td>2026-12-05</td><td>daily</td><td>median 30 pulls and 3 content changes per 30 d, over the 81 datasets tracked 30 d or more</td><td class="n">15%</td><td class="small">local SQLite</td></tr>
 
 <tr><td><a href="https://github.com/openaddresses/openaddresses">OpenAddresses</a></td><td>registry</td><td class="n">7,330,478</td><td class="n">85</td>
 <td>2026-11-19</td><td>weekly batch</td><td>0 of 85 sources ran in the last 14 d</td><td class="n">16%</td><td class="small">public API; outputs need a login</td></tr>
@@ -64,11 +64,11 @@
 <p class="lead">414 lower- and single-tier municipalities (LIO polygons). Points binned by polygon for us and Overture; NAR and ODA by census-subdivision name.</p>
 <table>
 <tr><th></th><th class="n">Ours</th><th class="n">NAR 202606 rows</th><th class="n">NAR locations</th><th class="n">ODA 2021</th><th class="n">Overture 2026-11-18.0</th></tr>
-<tr><td>Municipalities with ≥1 row</td><td class="n">281</td><td class="n">414</td><td class="n">414</td><td class="n">161</td><td class="n">392</td></tr>
-<tr><td>Rows binned to a municipality</td><td class="n">5,213,673</td><td class="n">6,211,604</td><td class="n">4,162,913</td><td class="n">4,029,086</td><td class="n">5,424,604</td></tr>
+<tr><td>Municipalities with ≥1 row</td><td class="n">285</td><td class="n">414</td><td class="n">414</td><td class="n">161</td><td class="n">392</td></tr>
+<tr><td>Rows binned to a municipality</td><td class="n">5,246,124</td><td class="n">6,211,604</td><td class="n">4,162,913</td><td class="n">4,029,086</td><td class="n">5,424,604</td></tr>
 </table>
 <p class="note">NAR and Overture rows are unit-level (one row per apartment where StatCan knows it). "NAR locations" counts distinct LOC_GUIDs, the building or entrance. Our layers sit anywhere between the two: some publish one point per building, some one per unit, so Ours / NAR loc. is a scale check (is the layer the same order of magnitude as the register?), not a completeness score. Well over 100% means a unit-level layer, well under means a thin one.</p>
-<p><b>153 municipalities</b> where we hold under 5% of the register's locations (nothing, or only spillover from a neighbour's layer): 299,596 of 6,211,604 NAR rows (4.8%). Highlighted below.</p>
+<p><b>147 municipalities</b> where we hold under 5% of the register's locations (nothing, or only spillover from a neighbour's layer): 267,639 of 6,211,604 NAR rows (4.3%). Highlighted below.</p>
 <div class="wrap"><table>
 <tr><th>Municipality</th><th>Upper tier</th><th class="n">Ours</th><th>Our datasets</th><th class="n">NAR rows</th><th class="n">NAR locations</th><th class="n">Ours / NAR loc.</th><th class="n">ODA 2021</th><th class="n">Overture</th></tr>
 
@@ -185,15 +185,15 @@
 <td class="n">41,481</td><td class="n">36,322</td><td class="n">104%</td><td class="n">71,321</td><td class="n">40,801</td></tr>
 
 <tr class=""><td>KAWARTHA LAKES</td>
-<td class="small"></td><td class="n">44,239</td><td class="small">kawartha-lakes</td>
+<td class="small"></td><td class="n">44,239</td><td class="small">kawartha-lakes, pvnc</td>
 <td class="n">40,249</td><td class="n">35,974</td><td class="n">123%</td><td class="n">4</td><td class="n">28,430</td></tr>
 
 <tr class=""><td>PETERBOROUGH</td>
-<td class="small"></td><td class="n">34,044</td><td class="small">peterborough</td>
+<td class="small"></td><td class="n">34,044</td><td class="small">peterborough, pvnc</td>
 <td class="n">40,127</td><td class="n">26,941</td><td class="n">126%</td><td class="n">31,116</td><td class="n">39,297</td></tr>
 
 <tr class=""><td>CLARINGTON</td>
-<td class="small">REGIONAL MUNICIPALITY OF DURHAM</td><td class="n">38,140</td><td class="small">durham</td>
+<td class="small">REGIONAL MUNICIPALITY OF DURHAM</td><td class="n">38,140</td><td class="small">durham, pvnc</td>
 <td class="n">39,273</td><td class="n">34,616</td><td class="n">110%</td><td class="n">36,802</td><td class="n">35,204</td></tr>
 
 <tr class=""><td>PICKERING</td>
@@ -253,7 +253,7 @@
 <td class="n">21,968</td><td class="n">15,553</td><td class="n">134%</td><td class="n">0</td><td class="n">20,144</td></tr>
 
 <tr class=""><td>QUINTE WEST</td>
-<td class="small"></td><td class="n">20,300</td><td class="small">quinte-west</td>
+<td class="small"></td><td class="n">20,300</td><td class="small">quinte-west, pvnc</td>
 <td class="n">21,398</td><td class="n">17,599</td><td class="n">115%</td><td class="n">0</td><td class="n">14,659</td></tr>
 
 <tr class=""><td>GEORGINA</td>
@@ -365,7 +365,7 @@
 <td class="n">10,981</td><td class="n">9,312</td><td class="n">131%</td><td class="n">9,589</td><td class="n">8,879</td></tr>
 
 <tr class=""><td>COBOURG</td>
-<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">7,846</td><td class="small">cobourg</td>
+<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">7,846</td><td class="small">cobourg, pvnc</td>
 <td class="n">10,743</td><td class="n">7,247</td><td class="n">108%</td><td class="n">0</td><td class="n">9,999</td></tr>
 
 <tr class=""><td>WOOLWICH</td>
@@ -445,7 +445,7 @@
 <td class="n">8,813</td><td class="n">8,467</td><td class="n">124%</td><td class="n">0</td><td class="n">5,330</td></tr>
 
 <tr class=""><td>SELWYN</td>
-<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">9,288</td><td class="small">peterborough-county</td>
+<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">9,293</td><td class="small">pvnc, peterborough-county</td>
 <td class="n">8,678</td><td class="n">8,395</td><td class="n">111%</td><td class="n">107</td><td class="n">4,952</td></tr>
 
 <tr class=""><td>ESSA</td>
@@ -468,9 +468,9 @@
 <td class="small">DISTRICT MUNICIPALITY OF MUSKOKA</td><td class="n">12,352</td><td class="small">muskoka</td>
 <td class="n">8,242</td><td class="n">6,748</td><td class="n">183%</td><td class="n">11,009</td><td class="n">4,906</td></tr>
 
-<tr class="gap"><td>PORT HOPE</td>
-<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">0</td><td class="small"></td>
-<td class="n">8,141</td><td class="n">6,624</td><td class="n">0%</td><td class="n">0</td><td class="n">6,829</td></tr>
+<tr class=""><td>PORT HOPE</td>
+<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">6,845</td><td class="small">pvnc</td>
+<td class="n">8,141</td><td class="n">6,624</td><td class="n">103%</td><td class="n">0</td><td class="n">6,829</td></tr>
 
 <tr class=""><td>NORTH GRENVILLE</td>
 <td class="small">UNITED COUNTIES OF LEEDS AND GRENVILLE</td><td class="n">8,880</td><td class="small">leeds-grenville</td>
@@ -524,9 +524,9 @@
 <td class="small">COUNTY OF BRUCE</td><td class="n">9,083</td><td class="small">bruce</td>
 <td class="n">7,237</td><td class="n">6,886</td><td class="n">132%</td><td class="n">8,293</td><td class="n">3,571</td></tr>
 
-<tr class="gap"><td>TRENT HILLS</td>
-<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">7</td><td class="small">quinte-west, peterborough-county</td>
-<td class="n">7,235</td><td class="n">6,501</td><td class="n">0%</td><td class="n">1</td><td class="n">2,950</td></tr>
+<tr class=""><td>TRENT HILLS</td>
+<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">7,888</td><td class="small">pvnc</td>
+<td class="n">7,235</td><td class="n">6,501</td><td class="n">121%</td><td class="n">1</td><td class="n">2,950</td></tr>
 
 <tr class=""><td>DYSART ET AL</td>
 <td class="small">COUNTY OF HALIBURTON</td><td class="n">11,437</td><td class="small">haliburton</td>
@@ -612,9 +612,9 @@
 <td class="small">COUNTY OF GREY</td><td class="n">6,570</td><td class="small">grey, grey-assigned-addresses</td>
 <td class="n">5,722</td><td class="n">5,562</td><td class="n">118%</td><td class="n">0</td><td class="n">2,244</td></tr>
 
-<tr class="gap"><td>BRIGHTON</td>
-<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">4</td><td class="small">quinte-west</td>
-<td class="n">5,696</td><td class="n">5,254</td><td class="n">0%</td><td class="n">0</td><td class="n">3,439</td></tr>
+<tr class=""><td>BRIGHTON</td>
+<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">5,704</td><td class="small">pvnc</td>
+<td class="n">5,696</td><td class="n">5,254</td><td class="n">109%</td><td class="n">0</td><td class="n">3,439</td></tr>
 
 <tr class=""><td>TAY</td>
 <td class="small">COUNTY OF SIMCOE</td><td class="n">6,202</td><td class="small">simcoe</td>
@@ -649,8 +649,8 @@
 <td class="n">5,131</td><td class="n">4,030</td><td class="n">115%</td><td class="n">0</td><td class="n">3,786</td></tr>
 
 <tr class=""><td>TRENT LAKES</td>
-<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">6,713</td><td class="small">peterborough-county</td>
-<td class="n">5,120</td><td class="n">5,095</td><td class="n">132%</td><td class="n">0</td><td class="n">1,532</td></tr>
+<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">6,794</td><td class="small">pvnc, peterborough-county</td>
+<td class="n">5,120</td><td class="n">5,095</td><td class="n">133%</td><td class="n">0</td><td class="n">1,532</td></tr>
 
 <tr class=""><td>GUELPH/ERAMOSA</td>
 <td class="small">COUNTY OF WELLINGTON</td><td class="n">5,293</td><td class="small">wellington, guelph</td>
@@ -680,9 +680,9 @@
 <td class="small">UNITED COUNTIES OF STORMONT, DUNDAS AND GLENGARRY</td><td class="n">5,872</td><td class="small">sdg</td>
 <td class="n">4,737</td><td class="n">4,420</td><td class="n">133%</td><td class="n">0</td><td class="n">2,572</td></tr>
 
-<tr class="gap"><td>HAMILTON (TOWNSHIP) <span class="tag yellow" title="another municipality shares this short name; see the type in brackets">name shared</span></td>
-<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">0</td><td class="small"></td>
-<td class="n">4,708</td><td class="n">4,297</td><td class="n">0%</td><td class="n">0</td><td class="n">1,985</td></tr>
+<tr class=""><td>HAMILTON (TOWNSHIP) <span class="tag yellow" title="another municipality shares this short name; see the type in brackets">name shared</span></td>
+<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">4,930</td><td class="small">pvnc</td>
+<td class="n">4,708</td><td class="n">4,297</td><td class="n">115%</td><td class="n">0</td><td class="n">1,985</td></tr>
 
 <tr class=""><td>BROCKTON</td>
 <td class="small">COUNTY OF BRUCE</td><td class="n">5,121</td><td class="small">bruce</td>
@@ -789,7 +789,7 @@
 <td class="n">3,883</td><td class="n">3,117</td><td class="n">152%</td><td class="n">0</td><td class="n">3,031</td></tr>
 
 <tr class=""><td>CAVAN MONAGHAN</td>
-<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">4,707</td><td class="small">peterborough-county</td>
+<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">4,707</td><td class="small">peterborough-county, pvnc</td>
 <td class="n">3,864</td><td class="n">3,727</td><td class="n">126%</td><td class="n">58</td><td class="n">2,640</td></tr>
 
 <tr class=""><td>DRUMMOND/NORTH ELMSLEY</td>
@@ -857,7 +857,7 @@
 <td class="n">3,487</td><td class="n">3,400</td><td class="n">148%</td><td class="n">0</td><td class="n">1,298</td></tr>
 
 <tr class=""><td>DOURO-DUMMER</td>
-<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">4,055</td><td class="small">peterborough-county</td>
+<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">4,055</td><td class="small">peterborough-county, pvnc</td>
 <td class="n">3,466</td><td class="n">3,435</td><td class="n">118%</td><td class="n">0</td><td class="n">1,471</td></tr>
 
 <tr class=""><td>MINTO</td>
@@ -877,7 +877,7 @@
 <td class="n">3,370</td><td class="n">3,017</td><td class="n">112%</td><td class="n">0</td><td class="n">1,500</td></tr>
 
 <tr class=""><td>OTONABEE-SOUTH MONAGHAN</td>
-<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">3,613</td><td class="small">peterborough-county</td>
+<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">3,613</td><td class="small">peterborough-county, pvnc</td>
 <td class="n">3,366</td><td class="n">3,193</td><td class="n">113%</td><td class="n">5</td><td class="n">1,743</td></tr>
 
 <tr class=""><td>ASHFIELD-COLBORNE-WAWANOSH</td>
@@ -900,16 +900,16 @@
 <td class="small">COUNTY OF OXFORD</td><td class="n">3,599</td><td class="small">oxford</td>
 <td class="n">3,262</td><td class="n">2,760</td><td class="n">130%</td><td class="n">0</td><td class="n">881</td></tr>
 
-<tr class="gap"><td>ALNWICK/HALDIMAND</td>
-<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">0</td><td class="small"></td>
-<td class="n">3,242</td><td class="n">2,988</td><td class="n">0%</td><td class="n">0</td><td class="n">2,163</td></tr>
+<tr class=""><td>ALNWICK/HALDIMAND</td>
+<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">3,793</td><td class="small">pvnc</td>
+<td class="n">3,242</td><td class="n">2,988</td><td class="n">127%</td><td class="n">0</td><td class="n">2,163</td></tr>
 
 <tr class=""><td>TWEED</td>
 <td class="small">COUNTY OF HASTINGS</td><td class="n">3,985</td><td class="small">hastings</td>
 <td class="n">3,242</td><td class="n">2,964</td><td class="n">134%</td><td class="n">3,460</td><td class="n">1,848</td></tr>
 
 <tr class=""><td>NORTH KAWARTHA</td>
-<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">4,300</td><td class="small">peterborough-county</td>
+<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">4,300</td><td class="small">peterborough-county, pvnc</td>
 <td class="n">3,228</td><td class="n">3,157</td><td class="n">136%</td><td class="n">6</td><td class="n">473</td></tr>
 
 <tr class=""><td>LANARK HIGHLANDS</td>
@@ -944,9 +944,9 @@
 <td class="small">COUNTY OF BRUCE</td><td class="n">3,622</td><td class="small">bruce</td>
 <td class="n">2,939</td><td class="n">2,688</td><td class="n">135%</td><td class="n">3,358</td><td class="n">345</td></tr>
 
-<tr class="gap"><td>CRAMAHE</td>
-<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">0</td><td class="small"></td>
-<td class="n">2,935</td><td class="n">2,782</td><td class="n">0%</td><td class="n">0</td><td class="n">2,048</td></tr>
+<tr class=""><td>CRAMAHE</td>
+<td class="small">COUNTY OF NORTHUMBERLAND</td><td class="n">3,216</td><td class="small">pvnc</td>
+<td class="n">2,935</td><td class="n">2,782</td><td class="n">116%</td><td class="n">0</td><td class="n">2,048</td></tr>
 
 <tr class=""><td>CHATSWORTH</td>
 <td class="small">COUNTY OF GREY</td><td class="n">3,664</td><td class="small">grey, grey-assigned-addresses</td>
@@ -1009,7 +1009,7 @@
 <td class="n">2,469</td><td class="n">2,310</td><td class="n">132%</td><td class="n">2,616</td><td class="n">803</td></tr>
 
 <tr class=""><td>HAVELOCK-BELMONT-METHUEN</td>
-<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">4,612</td><td class="small">peterborough-county</td>
+<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">4,612</td><td class="small">peterborough-county, pvnc</td>
 <td class="n">2,451</td><td class="n">2,364</td><td class="n">195%</td><td class="n">3</td><td class="n">736</td></tr>
 
 <tr class=""><td>WEST ELGIN</td>
@@ -1053,7 +1053,7 @@
 <td class="n">2,180</td><td class="n">2,124</td><td class="n">0%</td><td class="n">0</td><td class="n">1,585</td></tr>
 
 <tr class=""><td>ASPHODEL-NORWOOD</td>
-<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">2,267</td><td class="small">peterborough-county</td>
+<td class="small">COUNTY OF PETERBOROUGH</td><td class="n">2,267</td><td class="small">peterborough-county, pvnc</td>
 <td class="n">2,158</td><td class="n">2,047</td><td class="n">111%</td><td class="n">0</td><td class="n">674</td></tr>
 
 <tr class=""><td>BANCROFT</td>
@@ -1740,7 +1740,7 @@
 <table>
 <tr><th>Source</th><th class="n">Rows</th><th class="n">Unit</th><th class="n">Street</th><th class="n">Number</th><th class="n">Postcode</th></tr>
 
-<tr><td>ours</td><td class="n">6,447,586</td><td class="n">15.6%</td><td class="n">99.8%</td><td class="n">99.2%</td><td class="n"></td></tr>
+<tr><td>ours</td><td class="n">6,642,276</td><td class="n">15.1%</td><td class="n">99.8%</td><td class="n">99.1%</td><td class="n"></td></tr>
 
 <tr><td>oa</td><td class="n">7,330,478</td><td class="n">15.7%</td><td class="n">98.8%</td><td class="n">98.0%</td><td class="n">4.4%</td></tr>
 
@@ -2439,7 +2439,7 @@
 <td class="n">12% / 12%</td><td class="n">100% / 100%</td><td class="small">OA reads the CKAN download (last ran 2023-03); we read the AGOL layer</td></tr>
 
 </table></div>
-<p><b>Ours, absent from OpenAddresses</b> (22): blue-mountains, caledon, dryden, frontenac, gorham-ware, grey-assigned-addresses, halton-hills, kingsville, lanark, leamington, mississauga, niagara-falls-city, north-bay, oliver-paipoonge, oshawa, peterborough-county, sarnia, tecumseh, timmins, vaughan, wellington, whitby</p>
+<p><b>Ours, absent from OpenAddresses</b> (23): blue-mountains, caledon, dryden, frontenac, gorham-ware, grey-assigned-addresses, halton-hills, kingsville, lanark, leamington, mississauga, niagara-falls-city, north-bay, oliver-paipoonge, oshawa, peterborough-county, pvnc, sarnia, tecumseh, timmins, vaughan, wellington, whitby</p>
 
 <h2>Licence</h2>
 <p class="lead">Our licence_name against what OpenAddresses stores for the same source and what the ODA's provider table (2021) recorded.</p>

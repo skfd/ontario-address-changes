@@ -1,0 +1,85 @@
+slug = "pvnc"
+provider = "Student Transportation Services of Central Ontario (for the PVNC Catholic DSB)"
+# Peterborough Victoria Northumberland and Clarington Catholic District School Board's address
+# compilation, found 2026-12-05 by the prior-art gap pass (journal/2026-12-05-pvnc-onboard.md).
+# Item 53bd985441af4d3cb3a3f4c6cdc11cef "PVNCapp2026_gdb", owner tedmondstone_STSCO in AGOL org
+# 7t7WAQcMAP2svZzG; the org's other 26 services are bus routes, stops and school points for
+# Clarington, Lindsay, Northumberland and Peterborough, i.e. the student-transportation
+# consortium, so the provider is that consortium (inferred from the owner suffix and the
+# service list; the item has no description). Layer 4 "addressPoints" of 5 (the rest are
+# elementary/secondary attendance polygons): 194,692 points, 24 municipality values across
+# Peterborough (city + county townships), Kawartha Lakes, Northumberland, Clarington and
+# Quinte West. The field names (ASSESSM_*) read as an assessment-roll join: civic address,
+# municipality, street. Capabilities "Query" only (the editorTracking allowAnonymous* flags
+# are moot with editing off). Extent lon -79.21..-77.41, lat 43.87..44.91.
+#
+# Overlap: kawartha-lakes, durham (Clarington), peterborough, peterborough-county, cobourg and
+# quinte-west each hold their part already (90-99% of this layer's numbered points there have
+# a same-number point within 150 m in our stores). What only this layer holds is
+# Northumberland outside Cobourg - Port Hope, Trent Hills, Brighton, Cramahe,
+# Alnwick/Haldimand, Hamilton Twp: 32,376 rows against 28,446 NAR 202606 locations, none of
+# which match anything we track (skipped.toml: Northumberland County publishes no points).
+#
+# Cadence: a frozen copy, not a live fabric. The predecessor service PVNCapp_gdb
+# (item b90983fbf2c64955865dd9565a5984e4, created 2023-06-07, data last edited 2025-12-08,
+# still up) holds the same 194,692 OBJECTIDs with identical attributes and one moved point
+# (843 LIFFORD RD, ~290 m). This service was created 2026-01-08 and its data has not been
+# edited since. One rename after ~2.5 years of in-place overwrites - not a proven yearly
+# rename. Re-point trigger: a new PVNCapp20NN_gdb in the org's service list, or editingInfo
+# moving on either service; the 90-day source-stale alert (tools/source_alerts.py) will fire
+# meanwhile and is expected. A re-point to a successor with the same schema continues this
+# store if the synth keys survive (repoint-rebaseline rule), else re-baselines.
+data_url = "https://services9.arcgis.com/7t7WAQcMAP2svZzG/arcgis/rest/services/PVNCapp2026_gdb/FeatureServer/4"
+access = "arcgis"
+format = "geojson"
+# Native SR is Web Mercator (wkid 102100); the vault asks for WGS84. Guard only.
+source_crs = "EPSG:3857"
+# Read 2026-12-05: item licenseInfo, accessInformation, description and service
+# copyrightText all empty. A school-transportation working copy; nothing licenses
+# republication. Tracked in the vault, nothing published (vault-tracks-everything rule).
+license_name = "None published (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+# No number or unit column: ASSESSM_11 (full) is "<number> <street>[ <unit>]" - "50 MILL ST N 101",
+# "347 PIDO RD 14", "331 B DIXON DR". number_unit_from_full splits it around ASSESSM_15
+# (measured 2026-12-05 on all 194,692 rows): 1,860 rows get a unit, ~1,600 of them real
+# ("101", "16B", "REAR", "A & B"); 700 numbers keep a spaced letter suffix ("331 B", "3009 G"),
+# which number_from_full would drop to "331" and leave to geometry to separate. The noise:
+# ~250 "units" that are the street type ASSESSM_15 omits ("22 CHERRY BLOSSOM CRES" under
+# street "CHERRY BLOSSOM" -> unit "CRES"; CRES 95, RD 70, DR 53, plus N/S, S, ST) - a pure
+# function of the two columns, so stable, but wrong; a publisher fix to ASSESSM_15 would re-key
+# those rows. Rows whose street is not found in the address fall back to the leading number
+# and no unit; 8,112 numberless rows ("7TH LINE") get no number.
+number_unit_from_full = true
+# AddressPt is exactly ASSESSM_11 + ", " + ASSESSM_12 on all 194,692 rows (2026-12-05): an echo
+# that would ride along with every municipality change and keep [classes] boundary from ever
+# firing. Ignored before the baseline, so nothing to backfill.
+ignore_fields = ["AddressPt"]
+
+[identity]
+# OBJECTID survived the 2025 -> 2026 republish unchanged but is a dense sequential id that a
+# fresh publish may re-mint; no GlobalID. Synthesize from number + street + unit + 5 dp point:
+# measured 2026-12-05 on all 194,692 rows, 2 rows collide and are dropped at import (baseline
+# 194,690): "132 A ELGIN ST" twice, byte-identical; "148 THIRD ST 101" whose street column does
+# not match its address, so no unit splits out and it lands on "148 THIRD ST". Without unit in
+# the key 8 collide - units of one building share a point ("347 PIDO RD 1/14/17/27").
+# Geometry is stable across republish (194,691 of 194,692 points bit-identical between the
+# two editions). The 8,112 numberless rows (assessment parcels on a
+# named road with no civic number, "7TH LINE", "FAIRBAIRN ST" x91) are kept apart by geometry.
+key_field = ""
+synth_fields = ["number", "street", "unit"]
+
+[fields]                                        # canonical name -> source property
+full   = "ASSESSM_11"                           # civic address "227 FR 66"; 0 blank, 184,913 distinct
+street = "ASSESSM_15"                           # street, assessment-abbreviated: "CON RD 3" where
+                                                # ASSESSM_11 says "CONCESSION RD 3" (24,329 rows differ
+                                                # from the address's own tail); 0 blank, 8,687 distinct
+# number: derived from ASSESSM_11 (number_unit_from_full, top of file).
+# unit: derived from ASSESSM_11 (number_unit_from_full, top of file).
+
+[classes]
+# ASSESSM_12: municipality (24 values; "CAVAN MONAGHAN" 3,929 + "CAVAN-MONAGHAN" 1 spelling
+# split). ASG: 7 codes 251-257 that partition geographically (257/255 Clarington, 256
+# Northumberland, 254 Kawartha Lakes, 251/253 Peterborough), blank on 27,454 rows mostly
+# outside the board (Quinte West, Brighton) - a board area/zone code, so boundary too.
+boundary = ["ASSESSM_12", "ASG"]
