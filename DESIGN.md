@@ -209,6 +209,13 @@ Written 2026-12-04, when §2 was settled; the code above predates it. Nothing he
     reassessment batch is news or a recode. Revisit around 2027-01-04 (TODO.md §4).
 - **Neighbourhood** is still ignored (kingston). §2 tracks it; the kingston churn that got it
   ignored is the blank -> value fill that §2 counts as an improvement.
+- **Ignored curiosities come back in one recalc** (owner, 2026-12-04 evening): kingston
+  `NEIGHBOURHOOD`, durham `POSTAL_CODE`, guelph `NAME` / `LANDMKNAME` / `ADDLOCINFO`, peel-region
+  `HOUSESTYLE`, toronto `ADDRESS_CLASS_DESC` / `CLASS_FAMILY_DESC`, with brampton
+  `PROP_CODE_DESC` and burlington `PROPDESC` above. thunder-bay `CTB_TYPE` (land inventory)
+  stays ignored as bookkeeping. Most were ignored for fill batches, so the code for the gaps
+  below (fills, clears, value groups, gone-from-every-row, comeback) is built first; then
+  every affected store is rebuilt from the vault and the site re-rendered once.
 - **Fills**: a fill in a class field shows nothing, and a postal code arriving still reports
   as a change. §2 wants both as improvements: back in time, with one quiet line.
 - **Clears**: a boundary field cleared alone shows nothing; cleared together with an address
