@@ -152,6 +152,16 @@ def test_holds_follow_the_verdict():
     out, _ = flags.apply_holds(dm, held)               # without area: exact sets only
     assert len(out["modified"]) == 3
 
+    # a column note on a column the held flag names goes with it, by raw or mapped name
+    dn = {"added": [], "removed": [], "modified": [], "dataset_notes": [
+        {"field": "STNUM", "kind": "gone"},
+        {"field": "full_add", "kind": "appeared", "canonical": "full"},
+        {"field": "Legal2", "kind": "gone"}]}
+    held = [{"signature": "mass-modified", "fields": ["STNUM", "full"], "status": "open"}]
+    out, _ = flags.apply_holds(dn, held)
+    assert [n["field"] for n in out["dataset_notes"]] == ["Legal2"]
+    assert len(dn["dataset_notes"]) == 3, "apply_holds must not mutate the original diff"
+
     # other cities and days are untouched
     assert flags.holds_for(base, "y", "2026-01-02") == []
     assert flags.holds_for(base, "x", "2026-01-03") == []

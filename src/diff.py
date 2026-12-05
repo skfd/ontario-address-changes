@@ -513,6 +513,12 @@ def _column_notes(ds, old_id, new_id, pairs):
     out += [{"field": f, "kind": "appeared"} for f in sorted(filled)
             if not _has_value(conn, f, old_id)]
     conn.close()
+    # the canonical name a mapped column feeds, which is what a flag names
+    # (lambton full_add -> full; flags.apply_holds holds the note with the flag)
+    canon = {str(src).lower(): c for c, src in (ds.fields or {}).items() if src}
+    for n in out:
+        if n["field"].lower() in canon:
+            n["canonical"] = canon[n["field"].lower()]
     return out
 
 

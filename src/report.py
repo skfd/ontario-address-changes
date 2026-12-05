@@ -639,6 +639,10 @@ def generate_all(datasets):
         # so sparklines match what is shown.
         added_held_sids = set()
         held_rows = set()   # (date, identity_key) a hold kept off that day's page
+        # column events before holds: a held column note still means that day's values
+        # in the column are no fill of any address (diff.later_improvements)
+        columns = {(diff.snap_date(s), n["field"]) for s, dd, _ in diffs
+                   for n in dd.get("dataset_notes", [])}
         held_diffs = [diffs[0]]
         for snap, d, _ in diffs[1:]:
             held = flags.holds_for(ledger, ds.slug, diff.snap_date(snap))
@@ -653,8 +657,6 @@ def generate_all(datasets):
             held_diffs.append((snap, diff.split_kinds(d), False))
         diffs = held_diffs
         dataset_notes = _dataset_notes(ds, diffs)
-        columns = {(diff.snap_date(s), n["field"]) for s, dd, _ in diffs
-                   for n in dd.get("dataset_notes", [])}
 
         new_by_snap = diff.new_streets_by_snapshot(ds)
         # Street debuts come from the store, not the diff, so a held mass-add

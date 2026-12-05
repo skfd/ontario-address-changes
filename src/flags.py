@@ -500,6 +500,14 @@ def apply_holds(d, held, area=(), tracked=None):
             held_keys |= {m.get("identity_key") for m in d["modified"]} -                 {m.get("identity_key") for m in keep}
             imp_keep = [m for m in d["improved"] if not hit({_fieldset(m)})]
             n_imp = len(d["improved"]) - len(imp_keep)
+            # a column note (diff._column_notes) on a column the flag names is part of
+            # the held event (lambton 2026-09-15: the NG911 schema switch ruled technical
+            # would otherwise list 22 raw column names on the city page)
+            named = {f.lower() for f in fs}
+            if d.get("dataset_notes") and named:
+                d["dataset_notes"] = [x for x in d["dataset_notes"]
+                                      if x["field"].lower() not in named
+                                      and str(x.get("canonical", "")).lower() not in named]
             if n or n_imp:
                 notes.append((sig, f"held {n:,} modified [{', '.join(fs)}]"
                                    + (f" + {n_imp:,} improved" if n_imp else "")
