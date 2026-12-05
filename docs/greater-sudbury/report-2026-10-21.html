@@ -178,8 +178,8 @@
       <div class="value green">+14</div>
       <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#107c10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,17.4 19.7,2.0 37.3,17.4 55.0,18.0 72.7,13.3 90.3,17.4 108.0,9.7"/><circle cx="108.0" cy="9.7" r="2" fill="#107c10"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
     <div class="card"><div class="label">Retired Addresses</div>
-      <div class="value red">−0</div>
-      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#c50f1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,2.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#c50f1f"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+      <div class="value red">−9</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#c50f1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,16.2 37.3,18.0 55.0,16.2 72.7,18.0 90.3,16.2 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#c50f1f"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
     <div class="card"><div class="label">Updated Addresses <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
     <span class="info-btn"><span class="glyph">i</span> Fields</span>
     <span class="info-pop">
@@ -205,8 +205,8 @@
     
     
     <div class="card"><div class="label">Status Changes</div>
-      <div class="value teal">10</div>
-      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,16.4 37.3,18.0 55.0,16.4 72.7,18.0 90.3,16.4 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+      <div class="value teal">1</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,2.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
     
     
     <div class="card"><div class="label">Boundary Changes</div>
@@ -231,6 +231,16 @@
           <span class="bar-count">4</span></div>
       </div></div>
       
+      <div class="card"><div class="label">Top Streets by Retired Addresses</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">Shaughnessy Street</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:100.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">Van Horne Street</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:100.0%"></div></div>
+          <span class="bar-count">4</span></div>
+      </div></div>
       
       <div class="card"><div class="label">Most Frequently Updated Fields</div><div class="bar-chart">
         
@@ -241,9 +251,6 @@
         <div class="bar-row"><span class="bar-label">COMMUNITY</span>
           <div class="bar-track"><div class="bar-fill green" style="width:87.0%"></div></div>
           <span class="bar-count">13</span></div>
-        <div class="bar-row"><span class="bar-label">ADDRESSLIFECYCLESTATUS</span>
-          <div class="bar-track"><div class="bar-fill green" style="width:67.0%"></div></div>
-          <span class="bar-count">10</span></div>
         <div class="bar-row"><span class="bar-label">NAME</span>
           <div class="bar-track"><div class="bar-fill green" style="width:67.0%"></div></div>
           <span class="bar-count">10</span></div>
@@ -253,6 +260,9 @@
         <div class="bar-row"><span class="bar-label">Unit</span>
           <div class="bar-track"><div class="bar-fill green" style="width:20.0%"></div></div>
           <span class="bar-count">3</span></div>
+        <div class="bar-row"><span class="bar-label">ADDRESSLIFECYCLESTATUS</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:7.0%"></div></div>
+          <span class="bar-count">1</span></div>
       </div></div>
     </div>
   </div>
@@ -316,8 +326,44 @@
   </div>
 
   <div class="section">
-    <h2>Retired Addresses <span class="badge badge-red">0</span></h2>
-    <p class="empty">No addresses retired.</p>
+    <h2>Retired Addresses <span class="badge badge-red">9</span></h2>
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-removed',0)">Address</th><th onclick="sortTable('t-removed',1)">Street</th>
+        <th onclick="sortTable('t-removed',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-removed">
+        
+        <tr><td>25 Savard Road <span class="change-field">(marked retired in the source)</span></td><td>Savard Road</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48878&mlon=-80.78255#map=18/46.48878/-80.78255" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>214 Shaughnessy Street <span class="change-field">(marked retired in the source)</span></td><td>Shaughnessy Street</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48810&mlon=-80.99009#map=18/46.48810/-80.99009" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>241 Shaughnessy Street <span class="change-field">(marked retired in the source)</span></td><td>Shaughnessy Street</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48751&mlon=-80.99059#map=18/46.48751/-80.99059" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>243 Shaughnessy Street <span class="change-field">(marked retired in the source)</span></td><td>Shaughnessy Street</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48748&mlon=-80.99056#map=18/46.48748/-80.99056" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>247 Shaughnessy Street <span class="change-field">(marked retired in the source)</span></td><td>Shaughnessy Street</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48740&mlon=-80.99058#map=18/46.48740/-80.99058" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>196 Van Horne Street <span class="change-field">(marked retired in the source)</span></td><td>Van Horne Street</td><td>Amenity</td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48803&mlon=-80.98982#map=18/46.48803/-80.98982" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>300 Elgin Street <span class="change-field">(marked retired in the source)</span></td><td>Van Horne Street</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48772&mlon=-80.99124#map=18/46.48772/-80.99124" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>324 Elgin Street <span class="change-field">(marked retired in the source)</span></td><td>Van Horne Street</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48745&mlon=-80.99069#map=18/46.48745/-80.99069" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>326 Elgin Street <span class="change-field">(marked retired in the source)</span></td><td>Van Horne Street</td><td>Amenity</td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48743&mlon=-80.99066#map=18/46.48743/-80.99066" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
   </div>
 
   <div class="section">
@@ -648,38 +694,10 @@
 
   
   <div class="section">
-    <h2>Status Changes <span class="badge badge-teal">10</span></h2>
+    <h2>Status Changes <span class="badge badge-teal">1</span></h2>
     
   <details class="rename-group">
-    <summary><span class="change-field">ADDRESSLIFECYCLESTATUS:</span> <span class="old-val">Active</span> <span class="arrow-val">→</span> <span class="new-val">Retired</span><span class="rename-count">9 addresses</span></summary>
-    <table>
-      <tbody>
-        
-        <tr><td>25 Savard Road</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48878&mlon=-80.78255#map=18/46.48878/-80.78255" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-        <tr><td>214 Shaughnessy Street</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48810&mlon=-80.99009#map=18/46.48810/-80.99009" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-        <tr><td>241 Shaughnessy Street</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48751&mlon=-80.99059#map=18/46.48751/-80.99059" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-        <tr><td>243 Shaughnessy Street</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48748&mlon=-80.99056#map=18/46.48748/-80.99056" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-        <tr><td>247 Shaughnessy Street</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48740&mlon=-80.99058#map=18/46.48740/-80.99058" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-        <tr><td>196 Van Horne Street</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48803&mlon=-80.98982#map=18/46.48803/-80.98982" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-        <tr><td>300 Elgin Street</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48772&mlon=-80.99124#map=18/46.48772/-80.99124" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-        <tr><td>324 Elgin Street</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48745&mlon=-80.99069#map=18/46.48745/-80.99069" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-        <tr><td>326 Elgin Street</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=46.48743&mlon=-80.99066#map=18/46.48743/-80.99066" target="_blank" rel="noopener">View ↗</a></td></tr>
-        
-      </tbody>
-    </table>
-    
-  </details>
-  
-  <details class="rename-group">
-    <summary><span class="change-field">ADDRESSLIFECYCLESTATUS:</span> <span class="old-val">Retired</span> <span class="arrow-val">→</span> <span class="new-val">Active</span><span class="rename-count">1 address</span></summary>
+    <summary><strong>Un-retired</strong> · <span class="change-field">ADDRESSLIFECYCLESTATUS:</span> <span class="old-val">Retired</span> <span class="arrow-val">→</span> <span class="new-val">Active</span><span class="rename-count">1 address</span></summary>
     <table>
       <tbody>
         
