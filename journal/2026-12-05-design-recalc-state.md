@@ -11,7 +11,9 @@ Rewritten in place while the work runs. Plan: `2026-12-04-design-recalc-plan.md`
   pushes main, so the merge waits for the owner's go.
 - Branch holds code + configs (526 tests pass): change kinds, value groups, quiet lines,
   back-in-time fills, column notes, comebacks, verdict aliases, `[tracked_since]` hold
-  matching, held fills not shown back in time, the seven recalc TOMLs, docs.
+  matching, held fills not shown back in time, column notes held with the flag naming
+  their column (lambton's 22 schema-switch columns stay off the city page; windsor keeps
+  one "stopped publishing Legal2"), the seven recalc TOMLs, docs.
 - Rehearsal rebuilds all passed (`tools/rebuild_from_pulls.py --old-rev <pre-TOML rev>
   --join FIELD`, each log ends "every other old active row kept at every snapshot"):
 
