@@ -110,6 +110,38 @@ def test_detect_skips_rows_a_ledger_entry_already_names():
     assert flags.detect(ds, d, 1000, known={("POSTAL_CODE", "full", "unit")}) == []
 
 
+def test_flag_filed_before_a_prop_was_tracked_holds_rows_carrying_it():
+    """toronto: [location] ruled technical before ADDRESS_CLASS_DESC was tracked. A
+    point that now also changes class keeps being held; a flag filed after the prop
+    was tracked saw it and matches exactly."""
+    tracked = {"address_class_desc": "2026-12-05"}
+    m = _mod("k1", ["ADDRESS_CLASS_DESC", "latitude", "longitude"], [])
+    lone = _mod("k2", ["ADDRESS_CLASS_DESC"], [])
+    d0 = {"added": [], "removed": [], "modified": [m, lone], "improved": []}
+    old = [{"signature": "mass-modified", "fields": ["location"], "detected": "2026-02-12",
+            "status": "reviewed", "verdict": "technical"}]
+    d, _ = flags.apply_holds(d0, old, (), tracked)
+    assert [r["identity_key"] for r in d["modified"]] == ["k2"]
+    d, _ = flags.apply_holds(d0, old)                     # without the record: exact sets
+    assert len(d["modified"]) == 2
+    new = [dict(old[0], detected="2026-12-06")]
+    d, _ = flags.apply_holds(d0, new, (), tracked)
+    assert len(d["modified"]) == 2
+    ds = Dataset(slug="t", provider="T", data_url="x", access="static", format="geojson")
+    rows = [_mod(f"k{i}", ["ADDRESS_CLASS_DESC", "latitude"], []) for i in range(60)]
+    dd = {"added": [], "removed": [], "modified": rows, "improved": []}
+    assert flags.detect(ds, dd, 1000, known={("location",): frozenset()}) != []
+    assert flags.detect(ds, dd, 1000, known={("location",): frozenset({"address_class_desc"})}) == []
+
+
+def test_registry_rejects_a_bad_tracked_since_date(tmp_path):
+    p = tmp_path / "x.toml"
+    p.write_text('slug = "x"\nprovider = "X"\ndata_url = "u"\naccess = "static"\nformat = "geojson"\n'
+                 '[tracked_since]\nNAME = "Dec 5"\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="YYYY-MM-DD"):
+        registry._parse(str(p))
+
+
 def test_registry_rejects_a_value_in_two_groups(tmp_path):
     with pytest.raises(ValueError, match="in both"):
         registry._value_groups("x.toml", {"P": {"A": ["v"], "B": ["v"]}})

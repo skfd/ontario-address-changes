@@ -39,6 +39,21 @@ def _value_groups(path, raw):
     return out
 
 
+def _tracked_since(path, raw):
+    """[tracked_since] PROP = "YYYY-MM-DD" -> {prop lower: date}: the day a source
+    prop came out of ignore_fields. A flag filed before it never saw the prop, so its
+    hold matches a row with the prop set aside (flags.late_fields)."""
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: tracked_since must be a table of PROP = \"YYYY-MM-DD\"")
+    out = {}
+    for prop, day in raw.items():
+        day = str(day)
+        if len(day) != 10 or day[4] != "-" or day[7] != "-" or not day.replace("-", "").isdigit():
+            raise ValueError(f"{path}: tracked_since.{prop} must be a YYYY-MM-DD date, not {day!r}")
+        out[prop.lower()] = day
+    return out
+
+
 @dataclass
 class Dataset:
     slug: str
@@ -69,6 +84,7 @@ class Dataset:
     retired_values: list = field(default_factory=list)  # status values meaning retired: such a flip reads as a removal (diff.compute_diff)
     value_groups: dict = field(default_factory=dict)  # lower-cased source prop -> {value: group}; a move within a group is not a change (diff.field_changes)
     background: list = field(default_factory=list)  # [profiles] background: source props whose fill is an improvement and clear a withdrawal (diff.field_kinds)
+    tracked_since: dict = field(default_factory=dict)  # lower-cased source prop -> YYYY-MM-DD it left ignore_fields; older flags hold with it set aside (flags.late_fields)
 
     @property
     def has_street(self):
@@ -237,6 +253,7 @@ def _parse(path):
         retired_values=[str(v) for v in raw.get("retired_values", [])],
         value_groups=value_groups,
         background=background,
+        tracked_since=_tracked_since(path, raw.get("tracked_since", {})),
     )
 
 

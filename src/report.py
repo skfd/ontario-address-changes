@@ -570,7 +570,9 @@ def _detect_flags(ds, snaps, diffs):
     known = {}
     for fl in flags.load_ledger():
         if fl.get("slug") == ds.slug and fl.get("signature") == "mass-modified":
-            known.setdefault(fl.get("date"), set()).add(tuple(sorted(fl.get("fields", []))))
+            fs = tuple(sorted(fl.get("fields", [])))
+            day = known.setdefault(fl.get("date"), {})
+            day[fs] = day.get(fs, frozenset()) | flags.late_fields(fl, ds.tracked_since)
     for i in range(len(snaps) - 1):
         found = flags.detect(ds, diffs[i + 1][1], snaps[i]["row_count"],
                              known.get(diff.snap_date(snaps[i + 1]), ()))
@@ -638,7 +640,7 @@ def generate_all(datasets):
         held_diffs = [diffs[0]]
         for snap, d, _ in diffs[1:]:
             held = flags.holds_for(ledger, ds.slug, diff.snap_date(snap))
-            d, notes = flags.apply_holds(d, held, diff.area_fields(ds))
+            d, notes = flags.apply_holds(d, held, diff.area_fields(ds), ds.tracked_since)
             for sig, text in notes:
                 print(f"  {ds.slug} {diff.snap_date(snap)}: {text}")
                 if sig == "mass-added":

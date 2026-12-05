@@ -141,8 +141,12 @@ def detect(ds, d, city_size, known=()):
     change kinds named fills that read as improvements now) is not flagged again,
     so a day already reviewed keeps its verdict (kingston 2026-06-26: [POSTAL_CODE,
     full, unit] ruled business, which would otherwise re-flag as [full, unit]).
+    A dict maps each set to the props its flag never saw (late_fields), which the
+    row is matched without; a plain set means none.
     """
-    known = {tuple(sorted(k)) for k in known}
+    if not isinstance(known, dict):
+        known = {k: frozenset() for k in known}
+    known = {tuple(sorted(k)): frozenset(v) for k, v in known.items()}
     out = []
 
     def city_mass(n):
@@ -161,7 +165,7 @@ def detect(ds, d, city_size, known=()):
 
     groups = {}
     for m in d["modified"]:
-        if known and _hold_sets(m) & known:
+        if known and any(k in _hold_sets(m, late) for k, late in known.items()):
             continue
         groups.setdefault(_fieldset(m), []).append(m)
     # A comeback (diff._comebacks: a re-keyed or returning address, compared as one
@@ -398,11 +402,28 @@ def _without(fs, area):
     return rest or tuple(fs)
 
 
-def _hold_sets(m):
+def late_fields(fl, tracked_since):
+    """Lower-cased source props tracked only after flag ``fl`` was filed
+    (registry Dataset.tracked_since vs the flag's ``detected`` date). The flag never
+    saw them, so its field set is matched against a row with them set aside: toronto's
+    [location] days ruled technical keep holding their oscillating points now that
+    ADDRESS_CLASS_DESC rides along on them. A flag filed on the tracking day itself
+    counts as not having seen them (the noon run may have filed it under the old
+    config); setting a prop aside only ever holds more, never less."""
+    if not tracked_since:
+        return frozenset()
+    filed = str(fl.get("detected") or fl.get("date") or "")
+    return frozenset(p for p, day in tracked_since.items() if filed <= day)
+
+
+def _hold_sets(m, late=frozenset()):
     """Every field set a held mass-modified flag may name for row m. A flag filed
     before change kinds (DESIGN.md §2) named the row's whole changed set; one filed
     since names its news and withdrawal changes. Matching any of them keeps every
-    row held that was held before, whichever reading filed the flag."""
+    row held that was held before, whichever reading filed the flag.
+
+    ``late`` (late_fields): props the flag could not see; each set is offered with
+    them removed too, which is the set the row showed when the flag was filed."""
     changes = m["changes"]
     imp = m.get("improvements") or []
     dropped = m.get("dropped") or []
@@ -413,10 +434,12 @@ def _hold_sets(m):
         sets.add(_fieldset({"changes": changes + dropped}))
     if news:
         sets.add(_fieldset({"changes": news}))
+    if late:
+        sets |= {s for s in (tuple(f for f in fs if f.lower() not in late) for fs in sets) if s}
     return sets
 
 
-def apply_holds(d, held, area=()):
+def apply_holds(d, held, area=(), tracked=None):
     """Filtered copy of a diff with each held flag's rows removed, plus
     (signature, text) operator notes saying what was held (console/log only,
     never the site).
@@ -429,7 +452,10 @@ def apply_holds(d, held, area=()):
     Improvements (``d["improved"]``) are held with their row: a held row's
     improvements go too, and a held field set holds the improvement-only rows it
     names, so a day ruled technical when its postal fills still read as news stays
-    off the site now that they read as improvements."""
+    off the site now that they read as improvements.
+
+    ``tracked`` (Dataset.tracked_since): a flag filed before a prop was tracked
+    matches rows with that prop set aside (late_fields)."""
     area = {f.lower() for f in area}
     if not held:
         return d, []
@@ -455,7 +481,12 @@ def apply_holds(d, held, area=()):
             fs = tuple(sorted(fl.get("fields", [])))
             target = _without(fs, area)
 
+            late = late_fields(fl, tracked)
+
             def hit(sets):
+                if late:
+                    sets = sets | {s for s in (tuple(f for f in x if f.lower() not in late)
+                                               for x in sets) if s}
                 return any(s == fs or _without(s, area) == target for s in sets)
 
             def returns_only(m):
@@ -463,7 +494,7 @@ def apply_holds(d, held, area=()):
                 # fill when the flag was filed: the flag's field set covers it (kingston
                 # 2026-09-13: ward fills ruled technical, six of them refills)
                 return all(c.get("comeback") for c in m["changes"]) and \
-                    {c["field"] for c in m["changes"]} <= set(fs)
+                    {c["field"] for c in m["changes"] if c["field"].lower() not in late} <= set(fs)
             keep = [m for m in d["modified"] if not (hit(_hold_sets(m)) or returns_only(m))]
             n = len(d["modified"]) - len(keep)
             held_keys |= {m.get("identity_key") for m in d["modified"]} -                 {m.get("identity_key") for m in keep}
