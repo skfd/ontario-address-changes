@@ -239,7 +239,13 @@ def vault_review(slug, date, verdict, note):
 
 # ---- the operator's comment ----
 
-_VERDICT_WORDS = "|".join(LEDGER_VERDICTS + VAULT_VERDICTS + ("hold",))
+# DESIGN.md §3: verdicts follow §2's buckets. The new words are accepted on input
+# and filed as the ledger's words, so history, standing.toml, the labels and
+# auto_business's calibration keep reading one vocabulary.
+VERDICT_ALIASES = {"news": "business", "not a change": "technical",
+                   "not-a-change": "technical"}
+_VERDICT_WORDS = "|".join(LEDGER_VERDICTS + VAULT_VERDICTS + ("hold",)
+                          + (r"not[ -]a[ -]change", "news"))
 _SEP = r"\s*(?:[:=,;]|-+|–|—)?\s*"  # "business: x", "business -- x", "business, x", "business x"
 _MD = r"[*_`~]*"  # "**technical**, x" from a phone keyboard is still the word (#17, 2026-09-14)
 _FIRST = re.compile(r"^\s*(?:>\s*)?" + _MD + r"(?:verdict\s*[:=]\s*)?" + _MD + r"(" + _VERDICT_WORDS
@@ -296,7 +302,8 @@ def parse_verdict(body, vault_only=False):
         note = " ".join([first] + [l.strip() for l in lines[1:]]).strip()
         return {"verdict": None, "vault": mv.group(1).lower(), "rule": "", "note": note,
                 "vault_note": note, "bare": not note}
-    word = m.group(1).lower()
+    word = " ".join(m.group(1).lower().split())
+    word = VERDICT_ALIASES.get(word, VERDICT_ALIASES.get(word.replace(" ", "-"), word))
     out = {"verdict": None, "vault": None, "rule": "", "note": "", "bare": False}
     rest = m.group(2).strip()
     # "business." or "business!" is still the word alone.
@@ -573,8 +580,9 @@ def _how_to_answer(vault_flagged, vault_only):
                 "- `go` -- approve Claude's latest proposal; done in the next interactive session\n\n"
                 + _PASSES + _GUIDE_LINE)
     text = (head +
-            "- `business` -- the city really changed; publish it (owner only)\n"
-            "- `technical` -- the feed changed, not the city; Claude writes the config rule "
+            "- `business` (or `news`) -- the city really changed; publish it (owner only)\n"
+            "- `technical` (or `not a change`) -- the feed changed, not the city; Claude "
+            "writes the config rule "
             "(`rule: ...` to steer it)\n"
             "- `bug` -- the data is not true of the world; held, and the vault is told\n"
             "- `hold` -- keep it open; say what is missing, or what is real\n"

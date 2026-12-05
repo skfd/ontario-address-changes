@@ -42,6 +42,10 @@ FLAG_MIN_CITY_SHARE = 0.01     # of the previous snapshot's row count
 FLAG_MIN_SECTION_SHARE = 0.25  # of the day's modified rows (mass-modified only)
 
 VERDICTS = ("business", "technical", "bug")
+# DESIGN.md §3's words for the same verdicts, accepted on input and filed as the
+# ledger's own (news = business, not a change = technical).
+VERDICT_ALIASES = {"news": "business", "not a change": "technical",
+                   "not-a-change": "technical"}
 
 _HEADER = """\
 # Flag ledger: change events held off the public site pending review.
@@ -260,6 +264,7 @@ def review(slug, date, verdict, note, rule="", reviewed=None, path=LEDGER_PATH):
     day with no open entry raises -- filing against a quiet day is a typo, not
     an intent. Returns the keys of the entries it closed.
     """
+    verdict = VERDICT_ALIASES.get(" ".join(str(verdict).lower().split()), verdict)
     if verdict not in VERDICTS:
         raise ValueError(f"verdict must be one of {VERDICTS}, not {verdict!r}")
     note = " ".join(str(note or "").split())
