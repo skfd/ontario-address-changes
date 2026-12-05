@@ -35,14 +35,14 @@
 <body><main>
 
 <h1>Prior art vs the tracker</h1>
-<p class="lead">Measured 2026-12-05. 6830 measurements on file since 2026-10-17. Back-office: method under review, not linked from the public site.</p>
+<p class="lead">Measured 2026-12-05. 6878 measurements on file since 2026-10-17. Back-office: method under review, not linked from the public site.</p>
 
 
 <h2>Comparators</h2>
 <table>
 <tr><th>Who</th><th>Kind</th><th class="n">Ontario rows</th><th class="n">Sources</th><th>Latest data</th><th>Cadence claimed</th><th>Cadence measured</th><th class="n">Unit filled</th><th>Access</th></tr>
 
-<tr><td><a href="https://skfd.github.io/ontario-address-changes/">Ontario Address Change Tracker</a></td><td>tracker</td><td class="n">6,642,276</td><td class="n">82</td>
+<tr><td><a href="https://skfd.github.io/ontario-address-changes/">Ontario Address Change Tracker</a></td><td>tracker</td><td class="n">6,683,728</td><td class="n">88</td>
 <td>2026-12-05</td><td>daily</td><td>median 30 pulls and 3 content changes per 30 d, over the 81 datasets tracked 30 d or more</td><td class="n">15%</td><td class="small">local SQLite</td></tr>
 
 <tr><td><a href="https://github.com/openaddresses/openaddresses">OpenAddresses</a></td><td>registry</td><td class="n">7,330,478</td><td class="n">85</td>
@@ -64,11 +64,11 @@
 <p class="lead">414 lower- and single-tier municipalities (LIO polygons). Points binned by polygon for us and Overture; NAR and ODA by census-subdivision name.</p>
 <table>
 <tr><th></th><th class="n">Ours</th><th class="n">NAR 202606 rows</th><th class="n">NAR locations</th><th class="n">ODA 2021</th><th class="n">Overture 2026-11-18.0</th></tr>
-<tr><td>Municipalities with ≥1 row</td><td class="n">285</td><td class="n">414</td><td class="n">414</td><td class="n">161</td><td class="n">392</td></tr>
-<tr><td>Rows binned to a municipality</td><td class="n">5,246,124</td><td class="n">6,211,604</td><td class="n">4,162,913</td><td class="n">4,029,086</td><td class="n">5,424,604</td></tr>
+<tr><td>Municipalities with ≥1 row</td><td class="n">289</td><td class="n">414</td><td class="n">414</td><td class="n">161</td><td class="n">392</td></tr>
+<tr><td>Rows binned to a municipality</td><td class="n">5,287,461</td><td class="n">6,211,604</td><td class="n">4,162,913</td><td class="n">4,029,086</td><td class="n">5,424,604</td></tr>
 </table>
 <p class="note">NAR and Overture rows are unit-level (one row per apartment where StatCan knows it). "NAR locations" counts distinct LOC_GUIDs, the building or entrance. Our layers sit anywhere between the two: some publish one point per building, some one per unit, so Ours / NAR loc. is a scale check (is the layer the same order of magnitude as the register?), not a completeness score. Well over 100% means a unit-level layer, well under means a thin one.</p>
-<p><b>147 municipalities</b> where we hold under 5% of the register's locations (nothing, or only spillover from a neighbour's layer): 267,639 of 6,211,604 NAR rows (4.3%). Highlighted below.</p>
+<p><b>141 municipalities</b> where we hold under 5% of the register's locations (nothing, or only spillover from a neighbour's layer): 230,474 of 6,211,604 NAR rows (3.7%). Highlighted below.</p>
 <div class="wrap"><table>
 <tr><th>Municipality</th><th>Upper tier</th><th class="n">Ours</th><th>Our datasets</th><th class="n">NAR rows</th><th class="n">NAR locations</th><th class="n">Ours / NAR loc.</th><th class="n">ODA 2021</th><th class="n">Overture</th></tr>
 
@@ -296,9 +296,9 @@
 <td class="small"></td><td class="n">19,482</td><td class="small">brant</td>
 <td class="n">16,447</td><td class="n">14,519</td><td class="n">134%</td><td class="n">517</td><td class="n">10,239</td></tr>
 
-<tr class="gap"><td>LAKESHORE</td>
-<td class="small">COUNTY OF ESSEX</td><td class="n">94</td><td class="small">tecumseh, chatham-kent</td>
-<td class="n">16,206</td><td class="n">15,713</td><td class="n">1%</td><td class="n">0</td><td class="n">8,466</td></tr>
+<tr class=""><td>LAKESHORE</td>
+<td class="small">COUNTY OF ESSEX</td><td class="n">16,781</td><td class="small">lakeshore</td>
+<td class="n">16,206</td><td class="n">15,713</td><td class="n">107%</td><td class="n">0</td><td class="n">8,466</td></tr>
 
 <tr class=""><td>BRADFORD WEST GWILLIMBURY</td>
 <td class="small">COUNTY OF SIMCOE</td><td class="n">15,456</td><td class="small">simcoe</td>
@@ -405,7 +405,7 @@
 <td class="n">9,765</td><td class="n">9,087</td><td class="n">117%</td><td class="n">9,799</td><td class="n">6,796</td></tr>
 
 <tr class="gap"><td>ESSEX</td>
-<td class="small">COUNTY OF ESSEX</td><td class="n">23</td><td class="small">kingsville</td>
+<td class="small">COUNTY OF ESSEX</td><td class="n">23</td><td class="small">kingsville, lakeshore</td>
 <td class="n">9,584</td><td class="n">8,828</td><td class="n">0%</td><td class="n">0</td><td class="n">5,947</td></tr>
 
 <tr class=""><td>SOUTH FRONTENAC</td>
@@ -504,9 +504,9 @@
 <td class="small">COUNTY OF LAMBTON</td><td class="n">8,117</td><td class="small">lambton</td>
 <td class="n">7,740</td><td class="n">6,812</td><td class="n">119%</td><td class="n">7,811</td><td class="n">3,568</td></tr>
 
-<tr class="gap"><td>WEST NIPISSING</td>
-<td class="small"></td><td class="n">5</td><td class="small">north-bay</td>
-<td class="n">7,676</td><td class="n">6,376</td><td class="n">0%</td><td class="n">0</td><td class="n">4,828</td></tr>
+<tr class=""><td>WEST NIPISSING</td>
+<td class="small"></td><td class="n">7,929</td><td class="small">west-nipissing</td>
+<td class="n">7,676</td><td class="n">6,376</td><td class="n">124%</td><td class="n">0</td><td class="n">4,828</td></tr>
 
 <tr class=""><td>MIDDLESEX CENTRE</td>
 <td class="small">COUNTY OF MIDDLESEX</td><td class="n">8,027</td><td class="small">middlesex</td>
@@ -688,9 +688,9 @@
 <td class="small">COUNTY OF BRUCE</td><td class="n">5,121</td><td class="small">bruce</td>
 <td class="n">4,682</td><td class="n">4,026</td><td class="n">127%</td><td class="n">4,650</td><td class="n">953</td></tr>
 
-<tr class="gap"><td>TEMISKAMING SHORES</td>
-<td class="small"></td><td class="n">0</td><td class="small"></td>
-<td class="n">4,676</td><td class="n">3,972</td><td class="n">0%</td><td class="n">0</td><td class="n">713</td></tr>
+<tr class=""><td>TEMISKAMING SHORES</td>
+<td class="small"></td><td class="n">6,537</td><td class="small">temiskaming-shores</td>
+<td class="n">4,676</td><td class="n">3,972</td><td class="n">165%</td><td class="n">0</td><td class="n">713</td></tr>
 
 <tr class=""><td>PENETANGUISHENE</td>
 <td class="small">COUNTY OF SIMCOE</td><td class="n">4,383</td><td class="small">simcoe</td>
@@ -720,9 +720,9 @@
 <td class="small">UNITED COUNTIES OF PRESCOTT AND RUSSELL</td><td class="n">0</td><td class="small"></td>
 <td class="n">4,337</td><td class="n">3,833</td><td class="n">0%</td><td class="n">0</td><td class="n">1,791</td></tr>
 
-<tr class="gap"><td>KAPUSKASING</td>
-<td class="small"></td><td class="n">0</td><td class="small"></td>
-<td class="n">4,326</td><td class="n">3,190</td><td class="n">0%</td><td class="n">0</td><td class="n">4,011</td></tr>
+<tr class=""><td>KAPUSKASING</td>
+<td class="small"></td><td class="n">3,526</td><td class="small">kapuskasing</td>
+<td class="n">4,326</td><td class="n">3,190</td><td class="n">111%</td><td class="n">0</td><td class="n">4,011</td></tr>
 
 <tr class=""><td>GODERICH</td>
 <td class="small">COUNTY OF HURON</td><td class="n">4,571</td><td class="small">huron</td>
@@ -1048,9 +1048,9 @@
 <td class="small">COUNTY OF ELGIN</td><td class="n">2,667</td><td class="small">elgin</td>
 <td class="n">2,214</td><td class="n">2,159</td><td class="n">124%</td><td class="n">0</td><td class="n">821</td></tr>
 
-<tr class="gap"><td>EAST FERRIS</td>
-<td class="small"></td><td class="n">1</td><td class="small">north-bay</td>
-<td class="n">2,180</td><td class="n">2,124</td><td class="n">0%</td><td class="n">0</td><td class="n">1,585</td></tr>
+<tr class=""><td>EAST FERRIS</td>
+<td class="small"></td><td class="n">2,960</td><td class="small">east-ferris</td>
+<td class="n">2,180</td><td class="n">2,124</td><td class="n">139%</td><td class="n">0</td><td class="n">1,585</td></tr>
 
 <tr class=""><td>ASPHODEL-NORWOOD</td>
 <td class="small">COUNTY OF PETERBOROUGH</td><td class="n">2,267</td><td class="small">peterborough-county, pvnc</td>
@@ -1064,16 +1064,16 @@
 <td class="small"></td><td class="n">0</td><td class="small"></td>
 <td class="n">2,139</td><td class="n">1,729</td><td class="n">0%</td><td class="n">0</td><td class="n">77</td></tr>
 
-<tr class="gap"><td>IROQUOIS FALLS</td>
-<td class="small"></td><td class="n">0</td><td class="small"></td>
-<td class="n">2,101</td><td class="n">1,949</td><td class="n">0%</td><td class="n">0</td><td class="n">123</td></tr>
+<tr class=""><td>IROQUOIS FALLS</td>
+<td class="small"></td><td class="n">3,703</td><td class="small">iroquois-falls</td>
+<td class="n">2,101</td><td class="n">1,949</td><td class="n">190%</td><td class="n">0</td><td class="n">123</td></tr>
 
 <tr class="gap"><td>DEEP RIVER</td>
 <td class="small">COUNTY OF RENFREW</td><td class="n">7</td><td class="small">renfrew</td>
 <td class="n">1,983</td><td class="n">1,758</td><td class="n">0%</td><td class="n">0</td><td class="n">98</td></tr>
 
 <tr class="gap"><td>FRENCH RIVER</td>
-<td class="small"></td><td class="n">0</td><td class="small"></td>
+<td class="small"></td><td class="n">1</td><td class="small">west-nipissing</td>
 <td class="n">1,976</td><td class="n">1,856</td><td class="n">0%</td><td class="n">0</td><td class="n">774</td></tr>
 
 <tr class=""><td>PRESCOTT</td>
@@ -1261,7 +1261,7 @@
 <td class="n">1,199</td><td class="n">887</td><td class="n">109%</td><td class="n">935</td><td class="n">1,116</td></tr>
 
 <tr class="gap"><td>BLACK RIVER-MATHESON</td>
-<td class="small"></td><td class="n">1</td><td class="small">timmins</td>
+<td class="small"></td><td class="n">1</td><td class="small">iroquois-falls, timmins</td>
 <td class="n">1,172</td><td class="n">1,132</td><td class="n">0%</td><td class="n">0</td><td class="n">62</td></tr>
 
 <tr class=""><td>FRONTENAC ISLANDS</td>
@@ -1740,7 +1740,7 @@
 <table>
 <tr><th>Source</th><th class="n">Rows</th><th class="n">Unit</th><th class="n">Street</th><th class="n">Number</th><th class="n">Postcode</th></tr>
 
-<tr><td>ours</td><td class="n">6,642,276</td><td class="n">15.1%</td><td class="n">99.8%</td><td class="n">99.1%</td><td class="n"></td></tr>
+<tr><td>ours</td><td class="n">6,683,728</td><td class="n">15.0%</td><td class="n">99.7%</td><td class="n">99.1%</td><td class="n"></td></tr>
 
 <tr><td>oa</td><td class="n">7,330,478</td><td class="n">15.7%</td><td class="n">98.8%</td><td class="n">98.0%</td><td class="n">4.4%</td></tr>
 
@@ -2439,7 +2439,7 @@
 <td class="n">12% / 12%</td><td class="n">100% / 100%</td><td class="small">OA reads the CKAN download (last ran 2023-03); we read the AGOL layer</td></tr>
 
 </table></div>
-<p><b>Ours, absent from OpenAddresses</b> (23): blue-mountains, caledon, dryden, frontenac, gorham-ware, grey-assigned-addresses, halton-hills, kingsville, lanark, leamington, mississauga, niagara-falls-city, north-bay, oliver-paipoonge, oshawa, peterborough-county, pvnc, sarnia, tecumseh, timmins, vaughan, wellington, whitby</p>
+<p><b>Ours, absent from OpenAddresses</b> (29): blue-mountains, caledon, dryden, east-ferris, frontenac, gorham-ware, grey-assigned-addresses, halton-hills, iroquois-falls, kapuskasing, kingsville, lakeshore, lanark, leamington, mississauga, niagara-falls-city, north-bay, oliver-paipoonge, oshawa, peterborough-county, pvnc, sarnia, tecumseh, temiskaming-shores, timmins, vaughan, wellington, west-nipissing, whitby</p>
 
 <h2>Licence</h2>
 <p class="lead">Our licence_name against what OpenAddresses stores for the same source and what the ODA's provider table (2021) recorded.</p>
