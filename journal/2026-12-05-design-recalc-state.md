@@ -2,7 +2,7 @@
 
 Rewritten in place while the work runs. Plan: `2026-12-04-design-recalc-plan.md`.
 
-## Now (2026-12-05 06:30)
+## Now (2026-12-05 05:00)
 
 - Worktree `.claude/worktrees/recalc`, branch `design-recalc`. Its `data/` holds the
   **rehearsed stores** (copies taken 2026-12-04 22:08, through the 12-04 snapshot, then
