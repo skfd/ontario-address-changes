@@ -49,12 +49,13 @@ A coordinate duplicate does one of two things, and `[identity]` says which befor
 look (six for six across the 2026-08-08 audits):
 
 - **Synthesized identity with `use_geometry`** — the 5 dp geometry is *in* the key
-  (`normalize._identity`), so a real move past ~1.1 m mints a new key and reports as
-  retired + added, never as a modification. `report._category` only ever labels a
-  *modified* row, so Location Adjustments is structurally unreachable for these cities
-  and its 0 is correct. A duplicate here can only **manufacture** updates that no real
-  move underlies — the *phantom* pattern (hastings, quinte-west, burlington, renfrew;
-  elgin predicted).
+  (`normalize._identity`), so a real move past ~1.1 m mints a new key. Until
+  2026-12-05 that reported as retired + added; since DESIGN.md §2's comebacks
+  (`diff._comebacks`) the two keys are paired by number, street and unit and the row
+  reads as one moved address, so Location Adjustments does fire here now — from the
+  rounded geometry, never from the duplicate. A duplicate here can only
+  **manufacture** updates that no real move underlies — the *phantom* pattern
+  (hastings, quinte-west, burlington, renfrew; elgin predicted).
 - **A real `key_field`** — moves arrive as modifications, so the duplicate rides along
   with them and demotes them to generic updates: the *masking* pattern (guelph,
   kitchener; peel-region `ROPADRID` and waterloo `ADDRESS_ID` predicted).
