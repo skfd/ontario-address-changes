@@ -61,6 +61,30 @@ the order to work them):
 | 10 | Oxford, North Bay, Haliburton, Sault Ste. Marie, City of Peterborough | **tracked 2026-10-16, publish_reports = false**; licence asks still open | the gate holds publishing only now |
 | — | Belleville, Northumberland, Kenora | still no machine-readable layer (re-probed 2026-10-30, unchanged) | quarterly re-probe, next ~2027-01-30 |
 
+**Viewer-probe queue, 2026-12-05** ([priorart/viewer-probe.md](priorart/viewer-probe.md) has the
+evidence; six onboarded that day: lakeshore, west-nipissing, temiskaming-shores, kapuskasing,
+east-ferris, iroquois-falls). Every ready row is a CGIS SLIMS client the vault's `slims` access
+pulls as is: clone `datasets/east-ferris.toml`, swap client, ids, counts and terms, baseline.
+- [ ] **Ready, biggest first** (client: civic id / parcel id, points, join): Cochrane 59764/59768
+      2,600 99.1%; Callander 90348/90332 2,332; Magnetawan 51292/51678 2,454; Atikokan
+      51712/51710 2,115 90.8%; Powassan 85292/87132 1,632; Bonfield 98102/99756 1,390; Armour
+      43388/90372 1,591; Mattawa 79288/79290 872; Strong 35544/94620 1,223; McMurrichMonteith
+      92650/94728 1,014; SmoothRockFalls 79296/79294 727; Chisholm 34702/98464 787; BurksFalls
+      42594/98548 522; Ryerson 99194/99290 892; Papineau-Cameron 90370/90368 826; SouthRiver
+      51550/51542 764 (42 synth collisions - check identity first); Moosonee 39122/94614 698;
+      Sundridge 45414/98470 667; Chapple 58542/95070 415; Calvin 103788/103786 396; Joly
+      95120/98082 313.
+- [ ] **Not ready, small code or config first:** Kearney (civic 1632 joins 0% to Parcels 51386 -
+      try CPAL Address Search 51384); Huron Shores (number is in `address_with_qualifier`, not
+      `street_number`); Armstrong (columns `address_street_number` / `address_formatted` - the
+      fetcher needs a column-name option).
+- [ ] **Parcel fallbacks, owner decision** (no point layer exists; parcels carry the civic
+      address). Clean, no personal data: Essex `EssexGE/MapServer/26` (9,682), Espanola
+      `parcel_3_view` (2,744), Red Lake `WebOwn_GeneralDispView` (3,284), Deep River and Head,
+      Clara & Maria from Renfrew `CountyPublic_PropertyParcelData` (roll prefixes 4796 / 4798).
+      Not candidates as they stand, because a pull archives every column: Belleville (owner-
+      derived VADIM code, frozen 2025-01), Fort Frances (frozen 2022-03).
+
 Closed rows, closed items and the August probe notes:
 [TODO-archive/2026-11-27-s2-data-sources.md](TODO-archive/2026-11-27-s2-data-sources.md).
 Still open inside them (as of 2026-10-31):
@@ -139,8 +163,9 @@ portals (geohub.lio.gov.on.ca), or email the GIS department.
   and a returnCountOnly count). Each recovered one is now an onboarding decision
   (licence + city-tune pass), not a search problem:
   - Closed, in the archive: simcoe, oxford, haldimand, middlesex, cobourg, west-parry-sound.
-  - [ ] Belleville — **still nothing** (re-probed 2026-10-30: 71 services, no address layer,
-        Parcels carry ROLL/ParcelID only). Old server's services root is empty (and its
+  - [ ] Belleville — **still no points** (re-probed 2026-12-05: 74 services; the only civic
+        addresses are on `Revised_Taxation_Rate_Areas_Parcels/33`, frozen 2025-01, with an
+        owner-derived code - see the viewer-probe queue). Old server's services root is empty (and its
         TLS cert is broken); the city now has an AGOL org (`BellevilleGIS`, hub
         `opendata-bellevillegis.hub.arcgis.com`, ~60 public services) but no address
         layer in it. Hastings County's `CivicAddresses` does NOT cover Belleville
@@ -165,8 +190,10 @@ portals (geohub.lio.gov.on.ca), or email the GIS department.
         "KingAddress_Sep25" (item 72dcf35a…, owner rpalmini_kingsville, public): 10,270
         points, CIVIC/HOUSE_NO/STREET, last edited 2025-10-28, no licence - a dated
         snapshot inside a staff working map, so a vault-only onboarding (it would sit
-        frozen until the next drop) or an ask to Kingsville for the live layer. LaSalle,
-        Lakeshore, Essex and Pelee: nothing.
+        frozen until the next drop) or an ask to Kingsville for the live layer. **Lakeshore
+        tracked 2026-12-05** (its own server, behind the county-hosted Geocortex viewer).
+        Essex has a clean parcel fallback (viewer-probe queue above). LaSalle and Pelee:
+        nothing.
   - [ ] Kenora — still nothing: city org live (13 public services), no address or
         parcel-address layer. Re-probed 2026-10-30: unchanged.
 - [ ] Special cases — need a decision, not a search:
