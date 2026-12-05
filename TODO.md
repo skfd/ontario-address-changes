@@ -73,6 +73,15 @@ Still open inside them (as of 2026-10-31):
       that has a few weeks); haldimand's ADDR_PT holds house suffixes on 19 of 25 filled
       rows (a cleanup would be ~50 retire+add pairs).
 
+**NAR units on our points: decision pending (2026-12-05, branch `claude/nar-units-946348`).**
+- [ ] Read [prototype-nar/UNITS.md](prototype-nar/UNITS.md) and decide its six open questions.
+      The NAR's unit rows attach to our points on a plain civic key: 99.3% of Toronto's
+      855k units (849,509 gained on 61,090 buildings), 97.5–99.7% in kitchener, mississauga
+      and london, 72% in grey's parcel layer. Proposed: a separate NAR tier store plus a link
+      table (never rows in a city store); the city's units win wherever it lists any; NAR
+      unit changes are improvements or withdrawals, one quiet line per vintage, never news.
+      Nothing is built past the prototype, and nothing waits on the design-recalc.
+
 **2026-10-16 sweep onboarding, follow-ups** (24 datasets added, dufferin re-pointed to its address layer, LICENSING.md has the table):
 - [ ] Confirmation asks, publishing already: ajax (does the site-wide OGL cover Civic
       Addresses item e48315e9?), tecumseh (may the County of Essex OGL license the Town's points?).
