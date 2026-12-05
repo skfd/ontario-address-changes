@@ -9,6 +9,9 @@ Valid class names (`registry._VALID_CLASSES`, anything else raises):
   promotions like ottawa ADDRTYPE SUBORD -> MAIN (owner, 2026-12-04). A type vocabulary
   (address type, point type, site type) is not a status: leave it compared, so a mass
   recode flags. Property class is bookkeeping: `ignore_fields`.
+  If the feed keeps retired rows instead of dropping them, set top-level
+  `retired_values = ["Retired"]` (the feed's own spelling): a flip into one then reports as
+  a removal (greater-sudbury, renfrew). Flips back out stay status changes.
 - `boundary` — reassignment to a different area: ward, municipality, place, service zone.
 - `place_name` — the place or landmark *name* itself changing (hastings `Landmark_Name`,
   peterborough-county, toronto).

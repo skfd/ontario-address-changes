@@ -145,6 +145,22 @@ def test_class_field_fills():
     assert {c["field"] for c in ch} == {"WARD", "POSTAL"}, ch
 
 
+def test_lifecycle_moves():
+    """A status flip into a retired value reads as a removal; a flip back out and
+    other status flips stay modifications."""
+    class DS:
+        classes = {"status": ["STATUS"]}
+        retired_values = ["Retired"]
+    def row(key, old, new):
+        return {"identity_key": key, "street": "A St", "number": "1",
+                "changes": [{"field": "STATUS", "old": old, "new": new}]}
+    mods = [row("a", "Active", "Retired"), row("b", "Retired", "Active"),
+            row("c", "Pending", "Active")]
+    removed, modified = diff._lifecycle_moves(DS, [], mods)
+    assert [r["identity_key"] for r in removed] == ["a"] and removed[0]["lifecycle"] == "retired"
+    assert [r["identity_key"] for r in modified] == ["b", "c"]
+
+
 def test_categories():
     """Report-level classification of modified rows by changed-field set."""
     from src import report

@@ -294,6 +294,25 @@ def _group_splits(added, removed, bases_active_fn):
     return groups, rest
 
 
+# Lifecycle vocabulary across the tracked feeds (2026-12-04 survey): a flip from the
+# first set to the second is an address going live, the reverse a step back.
+_PENDING = {"pending", "proposed", "reserved", "temporary", "qc draft"}
+_LIVE = {"active", "current", "regular", "existing", "complete"}
+
+
+def _lifecycle_label(changes):
+    """'went live' / 'back to pending' / 'un-retired' for a lifecycle transition, else ''."""
+    for c in changes:
+        old, new = str(c["old"]).strip().lower(), str(c["new"]).strip().lower()
+        if old in _PENDING and new in _LIVE:
+            return "went live"
+        if old in _LIVE and new in _PENDING:
+            return "back to pending"
+        if old == "retired" and new in _LIVE:
+            return "un-retired"
+    return ""
+
+
 def _group_transitions(mods):
     """Group status/boundary modifications by their exact change signature: one
     upstream decision (redistricting, lifecycle stage flip) covers many addresses,
@@ -303,7 +322,8 @@ def _group_transitions(mods):
         key = tuple(sorted((c["field"], str(c["old"]), str(c["new"]))
                            for c in m["changes"]))
         groups.setdefault(key, []).append(m)
-    out = [{"changes": rows[0]["changes"], "count": len(rows), "rows": rows[:MAX_RENDER]}
+    out = [{"changes": rows[0]["changes"], "count": len(rows), "rows": rows[:MAX_RENDER],
+            "label": _lifecycle_label(rows[0]["changes"])}
            for rows in groups.values()]
     out.sort(key=lambda g: (-g["count"],
                             [(c["field"], str(c["old"])) for c in g["changes"]]))

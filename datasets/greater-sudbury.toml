@@ -33,6 +33,10 @@ keep_fields = ["ASSIGNEDADDRESSID"]
 # handful of positions 9-137 m apart on most pulls (184 of 409 historical moves)
 # and leak onto the site as daily Location Adjustments; that wants city-tune.
 location_min_move_m = 10
+# ADDRESSLIFECYCLESTATUS keeps retired rows in the feed (Active 69,282 / Retired 932):
+# a flip to Retired reads as the address being retired, counted with removals,
+# and back out of it as reinstated (owner 2026-12-04; diff._lifecycle_moves).
+retired_values = ["Retired"]
 
 [identity]
 key_field = "ADDRESSID"                        # stable address id, 100% populated, order-independent (OBJECTID is sequential)

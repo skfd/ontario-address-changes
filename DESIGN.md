@@ -83,8 +83,12 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
 - **`[classes] status` is lifecycle only** (owner, 2026-12-04): Active / Retired /
   Proposed / Pending / Reserved, and ottawa's SUBORD -> MAIN promotions. Type vocabularies
   (address, point or site type) are ordinary compared fields, so a mass recode flags for
-  review instead of publishing as status changes. Open: whether a lifecycle transition
-  should read as the address arriving or leaving.
+  review instead of publishing as status changes.
+- **Retired counts as removed** (owner, 2026-12-04). A feed that keeps retired rows
+  (greater-sudbury, renfrew: top-level `retired_values`) reports Active -> Retired with the
+  removals, marked "marked retired in the source", and month totals count it. Going live
+  stays a status change, labelled in plain words ("went live", "back to pending"), not
+  counted as new. Reversals (Retired -> Active, "un-retired") stay status changes too.
 - **A blank -> value fill in a `[classes]` boundary or status field is not a change** (`diff.class_fields`,
   2026-12-04). Publishers join the ward or place name onto a new street's points days or
   weeks later; the street showed when it was added, and the fill shows nothing. A value

@@ -77,6 +77,10 @@ ignore_fields = [
 # only link to the tax roll, the NENA id the only link to the 911 system, and the comments
 # are the county's own explanation of why an address is the way it is.
 keep_fields = ["RollNumber", "NGUID", "Comment"]
+# STATUS keeps retired rows in the feed (Current / Pending / Other / Retired):
+# a flip to Retired reads as the address being retired, counted with removals,
+# and back out of it as reinstated (owner 2026-12-04; diff._lifecycle_moves).
+retired_values = ["Retired"]
 
 [identity]
 # No integer stable id (OBJECTID sequential; GlobalID/NGUID are GUIDs that can regenerate). Synthesize.

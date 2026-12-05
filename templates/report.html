@@ -186,7 +186,7 @@
 {% macro transition_groups(groups) -%}
   {% for g in groups %}
   <details class="rename-group">
-    <summary>{% for ch in g.changes %}{% if not loop.first %} · {% endif %}<span class="change-field">{{ ch.display_field or ch.field }}:</span> <span class="old-val">{{ ch.old if ch.old is not none else '—' }}</span> <span class="arrow-val">→</span> <span class="new-val">{{ ch.new if ch.new is not none else '—' }}</span>{% endfor %}<span class="rename-count">{{ "{:,}".format(g.count) }} address{{ 'es' if g.count != 1 }}</span></summary>
+    <summary>{% if g.label %}<strong>{{ g.label|capitalize }}</strong> · {% endif %}{% for ch in g.changes %}{% if not loop.first %} · {% endif %}<span class="change-field">{{ ch.display_field or ch.field }}:</span> <span class="old-val">{{ ch.old if ch.old is not none else '—' }}</span> <span class="arrow-val">→</span> <span class="new-val">{{ ch.new if ch.new is not none else '—' }}</span>{% endfor %}<span class="rename-count">{{ "{:,}".format(g.count) }} address{{ 'es' if g.count != 1 }}</span></summary>
     <table>
       <tbody>
         {% for m in g.rows %}
@@ -344,7 +344,7 @@
         <th onclick="sortTable('t-removed',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
       <tbody id="t-removed">
         {% for r in removed %}
-        <tr><td>{{ r.addr }}</td><td>{{ r.street or '' }}</td><td>{{ r.unit or '' }}</td>
+        <tr><td>{{ r.addr }}{% if r.lifecycle %} <span class="change-field">(marked retired in the source)</span>{% endif %}</td><td>{{ r.street or '' }}</td><td>{{ r.unit or '' }}</td>
           <td>{{ render_history(r.history) }}</td><td>{{ maplink(r) }}</td></tr>
         {% endfor %}
       </tbody>

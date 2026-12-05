@@ -220,7 +220,31 @@ def compute_diff(ds, old_id, new_id):
                 m["changes"] = ch
                 modified.append(m)
     modified.sort(key=addr_sort_key)
+    if getattr(ds, "retired_values", None):
+        removed, modified = _lifecycle_moves(ds, removed, modified)
     return {"added": added, "removed": removed, "modified": modified}
+
+
+def _lifecycle_moves(ds, removed, modified):
+    """A feed that keeps retired rows (greater-sudbury: Active -> Retired, the row stays)
+    would never show the retirement as a removal, and month totals would miss it. A
+    status flip into one of ds.retired_values reads as a removal; the row keeps its
+    `changes` and is marked `lifecycle`. A flip back out stays a status change (owner,
+    2026-12-04: reversals are not new addresses)."""
+    status = {f.lower() for f in (ds.classes or {}).get("status", [])}
+    retired = {v.lower() for v in ds.retired_values}
+    keep = []
+    for m in modified:
+        flips = [c for c in m["changes"] if c["field"].lower() in status]
+        into = any(str(c["new"]).lower() in retired and str(c["old"]).lower() not in retired
+                   for c in flips)
+        if into:
+            removed.append(dict(m, lifecycle="retired"))
+        else:
+            keep.append(m)
+    if len(keep) == len(modified):
+        return removed, modified
+    return sorted(removed, key=addr_sort_key), keep
 
 
 def compute_baseline(ds, snapshot_id):
