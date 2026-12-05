@@ -160,20 +160,25 @@ def detect(ds, d, city_size, known=()):
         if known and _hold_sets(m) & known:
             continue
         groups.setdefault(_fieldset(m), []).append(m)
-    n_mod = len(d["modified"])
+    # A comeback (diff._comebacks: a re-keyed or returning address, compared as one
+    # row) was an addition and a removal before; it flags on the addition's bar,
+    # big for the city, so a day that never flagged does not start to just because
+    # its moved points now read as moves (brantford 2026-06-17: 106 re-keyed).
+    n_mod = sum(1 for m in d["modified"] if not m.get("comeback"))
     for fs, rows in sorted(groups.items()):
         n = len(rows)
+        regular = sum(1 for m in rows if not m.get("comeback"))
         if n < FLAG_MIN_ROWS:
             continue
-        if not (n >= n_mod * FLAG_MIN_SECTION_SHARE or
+        if not ((regular >= FLAG_MIN_ROWS and regular >= n_mod * FLAG_MIN_SECTION_SHARE) or
                 (city_size and n >= city_size * FLAG_MIN_CITY_SHARE)):
             continue
         if _class_exempt(fs, ds.classes):
             continue
         out.append({"signature": "mass-modified", "fields": list(fs),
                     "scope": f"{n:,} rows changed the same field set "
-                             f"[{', '.join(fs)}] ({n / n_mod:.0%} of the day's "
-                             f"{n_mod:,} modifications)",
+                             f"[{', '.join(fs)}] ({n / len(d['modified']):.0%} of the day's "
+                             f"{len(d['modified']):,} modifications)",
                     "detail": _transition_detail(rows, fs)})
     return out
 

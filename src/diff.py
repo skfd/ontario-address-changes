@@ -6,6 +6,7 @@ field-level diff + per-identity history that the HTML reports consume.
 
 import json
 import math
+import os
 import re
 from collections import Counter
 
@@ -265,19 +266,25 @@ def _boundary(conn, old_id, new_id):
             {r["identity_key"]: dict(r) for r in started})
 
 
-def compute_diff(ds, old_id, new_id):
+def compute_diff(ds, old_id, new_id, comebacks=True):
     """Detailed diff: added / removed / modified (with per-row `changes`).
 
     Reads only the spans that end or start between the two snapshots
     (_boundary), which is what made the daily render cheap: comparing the full
     active sets cost ~6 s per pair on toronto, for every day of history.
+
+    `comebacks` applies DESIGN.md §2 check 3 (_comebacks): an address judged by
+    number, street and unit that leaves and returns was never retired.
     """
     conn = db.init_db(ds)
     old, new = _boundary(conn, old_id, new_id)
-    conn.close()
 
     added = sorted((new[k] for k in new.keys() - old.keys()), key=addr_sort_key)
     removed = sorted((old[k] for k in old.keys() - new.keys()), key=addr_sort_key)
+    pairs = []
+    if comebacks and (added or removed):
+        added, removed, pairs = _comebacks(ds, conn, old_id, new_id, added, removed)
+    conn.close()
     kw = field_kinds(ds)
     changed = [k for k in old.keys() & new.keys()
                if old[k]["payload_hash"] != new[k]["payload_hash"]]
@@ -286,6 +293,15 @@ def compute_diff(ds, old_id, new_id):
     modified, improved = [], []
     for k in changed:
         _modification(ds, old[k], new[k], kw, modified, improved, columns)
+    # the city's id changing is what a re-key is, not news about the address (§2: ids
+    # are bookkeeping)
+    key_field = getattr(ds, "key_field", "")
+    pair_columns = columns | ({key_field} if key_field else set())
+    for before, after in pairs:
+        n_mod, n_imp = len(modified), len(improved)
+        _modification(ds, before, after, kw, modified, improved, pair_columns)
+        for m in modified[n_mod:] + improved[n_imp:]:
+            m["comeback"] = True
     modified.sort(key=addr_sort_key)
     improved.sort(key=addr_sort_key)
     if getattr(ds, "retired_values", None):
@@ -295,6 +311,104 @@ def compute_diff(ds, old_id, new_id):
 
 
 COLUMN_MIN_ROWS = 50   # = flags.FLAG_MIN_ROWS: a column change is a sweep's worth of rows
+
+
+# ---- comebacks (DESIGN.md §2 check 3) ----
+
+def _addr_key(r):
+    """An address as a reader names it: number, street, unit, folded. None for a row
+    with no number or street, which no return can be judged by."""
+    num = " ".join(str(r.get("number") or "").split()).casefold()
+    st = " ".join(str(r.get("street") or "").split()).casefold()
+    if not num or not st:
+        return None
+    return (num, st, " ".join(str(r.get("unit") or "").split()).casefold())
+
+
+_SPANS = {}
+
+
+def _address_spans(ds, conn):
+    """{address key: sorted [(min_snapshot_id, max_snapshot_id, identity_key)]} over
+    the whole store, cached per store state (path, size, mtime)."""
+    st = os.stat(ds.db_path)
+    tag = (ds.db_path, st.st_size, st.st_mtime_ns)
+    hit = _SPANS.get(ds.db_path)
+    if hit and hit[0] == tag:
+        return hit[1]
+    spans = {}
+    for r in conn.execute("SELECT identity_key, number, street, unit, min_snapshot_id, "
+                          "max_snapshot_id FROM addresses"):
+        a = _addr_key(dict(r))
+        if a is not None:
+            spans.setdefault(a, []).append((r["min_snapshot_id"], r["max_snapshot_id"],
+                                            r["identity_key"]))
+    for v in spans.values():
+        v.sort()
+    _SPANS[ds.db_path] = (tag, spans)
+    return spans
+
+
+def _present(spans, sid):
+    return any(mn <= sid <= mx for mn, mx, _ in spans)
+
+
+def _comebacks(ds, conn, old_id, new_id, added, removed):
+    """Erase retirements that did not happen (DESIGN.md §2 check 3).
+
+    Judged by the address, not the city's id (kingston hands old ids to different
+    addresses), three shapes:
+
+    - re-keyed: the address leaves under one key and arrives under another in the
+      same diff. Neither is news; the pair is compared as one row (a moved point,
+      a restyled full address).
+    - left and came back later: the address is absent at new_id and present in a
+      later snapshot. The removal is a blink (sdg, brampton) and is erased.
+    - came back: an added row whose address was absent at old_id but present
+      before it. Compared with the address's last row before the gap; barrie's
+      Pending -> gone -> Current reads as a status change, no retirement between.
+
+    Returns (added, removed, pairs): the rows left as real additions and removals,
+    and (before, after) row pairs for compute_diff to compare as modifications.
+    """
+    spans = _address_spans(ds, conn)
+    gone = {}
+    for r in removed:
+        a = _addr_key(r)
+        if a is not None:
+            gone.setdefault(a, []).append(r)
+    pairs, keep_added = [], []
+    for r in added:
+        a = _addr_key(r)
+        if a is None:
+            keep_added.append(r)
+            continue
+        if gone.get(a):
+            pairs.append((gone[a].pop(0), r))          # re-keyed in this diff
+            continue
+        sp = spans.get(a, [])
+        if not _present(sp, old_id):
+            before = [s for s in sp if s[1] < old_id]
+            if before:
+                mn, mx, key = max(before, key=lambda s: s[1])
+                row = conn.execute(
+                    f"SELECT {', '.join(_FULL_COLS)} FROM addresses "
+                    "WHERE identity_key = ? AND min_snapshot_id = ?", (key, mn)).fetchone()
+                if row is not None:
+                    pairs.append((dict(row), r))      # came back
+                    continue
+        keep_added.append(r)
+    paired = {id(b) for b, _ in pairs}
+    keep_removed = []
+    for r in removed:
+        if id(r) in paired:
+            continue
+        a = _addr_key(r)
+        sp = spans.get(a, []) if a is not None else []
+        if a is not None and not _present(sp, new_id) and any(s[0] > new_id for s in sp):
+            continue                                  # left, and comes back later
+        keep_removed.append(r)
+    return keep_added, keep_removed, pairs
 
 
 def _has_value(conn, field, snapshot_id):

@@ -77,21 +77,28 @@ def test_boundary_diff_matches_full_active_sets():
         assert len(ids) == 4
         for i in range(len(ids)):
             for j in range(i + 1, len(ids)):
-                got = diff.compute_diff(ds, ids[i], ids[j])
+                got = diff.compute_diff(ds, ids[i], ids[j], comebacks=False)
                 want = _reference_diff(ds, ids[i], ids[j])
                 assert got == want, f"pair {ids[i]}->{ids[j]}: {got} != {want}"
 
         # Spot-check the content, so the two cannot agree on being wrong.
         first, after_skip = ids[0], ids[1]
-        dd = diff.compute_diff(ds, first, after_skip)
+        dd = diff.compute_diff(ds, first, after_skip, comebacks=False)
         assert [r["full"] for r in dd["added"]] == ["5 Elm Rd"]
         assert [r["full"] for r in dd["removed"]] == ["3 Oak Ave"]
         assert [m["full"] for m in dd["modified"]] == ["2 Main St"]
-        back = diff.compute_diff(ds, ids[1], ids[2])
+        back = diff.compute_diff(ds, ids[1], ids[2], comebacks=False)
         assert [r["full"] for r in back["added"]] == ["3 Oak Ave"], back
-        span = diff.compute_diff(ds, ids[0], ids[3])
+        span = diff.compute_diff(ds, ids[0], ids[3], comebacks=False)
         assert [r["full"] for r in span["added"]] == ["5 Elm Rd", "6 Elm Rd"], span
         assert [r["full"] for r in span["removed"]] == ["4 Elm Rd"], span
+
+        # DESIGN.md §2 check 3: 3 Oak Ave blinks out and back with identical content,
+        # so with comebacks on neither its removal nor its return is news.
+        gone = diff.compute_diff(ds, first, after_skip)
+        assert [r["full"] for r in gone["removed"]] == [], gone
+        back = diff.compute_diff(ds, ids[1], ids[2])
+        assert back["added"] == [] and back["modified"] == [], back
 
         # The start index must serve the diff and nothing else: a plain index on
         # min_snapshot_id took over every "active at S" query and turned each into
