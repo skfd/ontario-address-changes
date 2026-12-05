@@ -365,7 +365,7 @@ def _location_mass(rows):
             "max_m": max(dists) if dists else None}
 
 
-def _prepare(ds, d, new_id, is_baseline=False):
+def _prepare(ds, d, new_id, is_baseline=False, columns=frozenset()):
     """Cap rows, attach addr + history, split modifications into categories."""
     for r in d["added"] + d["removed"]:
         r["addr"] = _addr(r)
@@ -419,7 +419,7 @@ def _prepare(ds, d, new_id, is_baseline=False):
         r["history"] = hist.get(r["identity_key"], [])
     # improvements shown back in time, on the address's first appearance (§2)
     born = added + split_children
-    later = diff.later_improvements(ds, [r["identity_key"] for r in born], new_id)
+    later = diff.later_improvements(ds, [r["identity_key"] for r in born], new_id, columns)
     for r in born:
         r["later"] = later.get(r["identity_key"], [])
 
@@ -487,12 +487,13 @@ def _changed(counts):
             + counts["place_name"] + counts["status"] + counts["boundary"])
 
 
-def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignored):
+def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignored,
+                   columns=frozenset()):
     """Write the day's report page and return its counts, or None when the day
     has nothing to show. An empty day is a snapshot whose only movement was in
     fields since ignored or held -- reprocessing emptied it -- and a page
     saying so is noise; the index marks only the newest check as "No changes"."""
-    p = _prepare(ds, d, snap["id"], is_baseline)
+    p = _prepare(ds, d, snap["id"], is_baseline, columns)
     if not is_baseline and not (p["counts"]["added"] or p["counts"]["removed"]
                                 or _changed(p["counts"])):
         return None
@@ -527,6 +528,21 @@ def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignore
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     return counts
+
+
+def _dataset_notes(ds, diffs):
+    """Columns the city stopped or started publishing, newest first, for the city
+    page (DESIGN.md §2: a fact about the dataset, like the licence badge, not a
+    change to any address)."""
+    out = []
+    for snap, d, is_base in diffs:
+        date = diff.snap_date(snap)
+        for n in d.get("dataset_notes", []):
+            verb = "stopped publishing" if n["kind"] == "gone" else "started publishing"
+            out.append({"date": date, "friendly_date": _friendly_date(date),
+                        "text": f"{ds.provider} {verb} {n['field']}"})
+    out.sort(key=lambda n: (n["date"], n["text"]), reverse=True)
+    return out
 
 
 def _spark_series(history, idx):
@@ -629,6 +645,9 @@ def generate_all(datasets):
                     added_held_sids.add(snap["id"])
             held_diffs.append((snap, diff.split_kinds(d), False))
         diffs = held_diffs
+        dataset_notes = _dataset_notes(ds, diffs)
+        columns = {(diff.snap_date(s), n["field"]) for s, dd, _ in diffs
+                   for n in dd.get("dataset_notes", [])}
 
         new_by_snap = diff.new_streets_by_snapshot(ds)
         # Street debuts come from the store, not the diff, so a held mass-add
@@ -659,7 +678,7 @@ def generate_all(datasets):
 
         for idx, (snap, d, is_base) in enumerate(diffs):
             counts = _render_report(ds, snap, d, is_base, _spark_series(series, idx), source_url,
-                                    compared, ignored)
+                                    compared, ignored, columns)
             if counts is None:
                 continue
             date = diff.snap_date(snap)
@@ -706,6 +725,7 @@ def generate_all(datasets):
                 slug=ds.slug, newest_date=meta[0]["date"],
                 new_streets=new_streets,
                 tracking_since=baseline["friendly_date"] if baseline else None,
+                dataset_notes=dataset_notes,
                 compared_fields=compared, ignored_fields=ignored))
 
         latest = meta[0]

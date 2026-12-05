@@ -47,7 +47,7 @@ def _reference_diff(ds, old_id, new_id):
     modified.sort(key=diff.addr_sort_key)
     improved.sort(key=diff.addr_sort_key)
     return {"added": added, "removed": removed, "modified": modified,
-            "improved": improved}
+            "improved": improved, "dataset_notes": []}
 
 
 def test_boundary_diff_matches_full_active_sets():

@@ -7,6 +7,7 @@ field-level diff + per-identity history that the HTML reports consume.
 import json
 import math
 import re
+from collections import Counter
 
 from src import db
 from src.normalize import EDIT_METADATA_FIELDS  # single source of truth; also stripped from props at import
@@ -278,19 +279,68 @@ def compute_diff(ds, old_id, new_id):
     added = sorted((new[k] for k in new.keys() - old.keys()), key=addr_sort_key)
     removed = sorted((old[k] for k in old.keys() - new.keys()), key=addr_sort_key)
     kw = field_kinds(ds)
+    changed = [k for k in old.keys() & new.keys()
+               if old[k]["payload_hash"] != new[k]["payload_hash"]]
+    notes = _column_notes(ds, old_id, new_id, [(old[k], new[k]) for k in changed])
+    columns = {n["field"] for n in notes}
     modified, improved = [], []
-    for k in old.keys() & new.keys():
-        if old[k]["payload_hash"] != new[k]["payload_hash"]:
-            _modification(ds, old[k], new[k], kw, modified, improved)
+    for k in changed:
+        _modification(ds, old[k], new[k], kw, modified, improved, columns)
     modified.sort(key=addr_sort_key)
     improved.sort(key=addr_sort_key)
     if getattr(ds, "retired_values", None):
         removed, modified = _lifecycle_moves(ds, removed, modified)
     return {"added": added, "removed": removed, "modified": modified,
-            "improved": improved}
+            "improved": improved, "dataset_notes": notes}
 
 
-def _modification(ds, old, new, kw, modified, improved):
+COLUMN_MIN_ROWS = 50   # = flags.FLAG_MIN_ROWS: a column change is a sweep's worth of rows
+
+
+def _has_value(conn, field, snapshot_id):
+    """True when any row active at snapshot_id carries `field` (props drop nulls and
+    blanks at import, so present means set)."""
+    return conn.execute(
+        "SELECT 1 FROM addresses WHERE min_snapshot_id <= ? AND max_snapshot_id >= ? "
+        "AND json_extract(props, ?) IS NOT NULL LIMIT 1",
+        (snapshot_id, snapshot_id, '$."' + field.replace('"', '""') + '"')).fetchone() is not None
+
+
+def _column_notes(ds, old_id, new_id, pairs):
+    """DESIGN.md §2's dataset-level checks: a prop gone from every row at once
+    (windsor Ward and Zoning, 2026-11-26) or present on none before and filled now
+    (a column the city started publishing, or a renamed one) is a fact about the
+    dataset, not a change to any address. Returns [{field, kind}] with kind "gone" or
+    "appeared"; compute_diff leaves those props out of every row's changes."""
+    ignore = {k.lower() for k in ds.ignore_fields} | EDIT_METADATA_FIELDS
+    cleared, filled = Counter(), Counter()
+    for o, n in pairs:
+        op = json.loads(o.get("props") or "{}")
+        np_ = json.loads(n.get("props") or "{}")
+        for k in set(op) | set(np_):
+            if k.lower() in ignore:
+                continue
+            if not _blank(op.get(k)) and _blank(np_.get(k)):
+                cleared[k] += 1
+            elif _blank(op.get(k)) and not _blank(np_.get(k)):
+                filled[k] += 1
+    # A sparse prop's last few values going, or a first value arriving, stays a
+    # per-address change (a business name cleared is news, §2): a column is a
+    # column when a sweep's worth of rows moves with it.
+    cleared = {k for k, n in cleared.items() if n >= COLUMN_MIN_ROWS}
+    filled = {k for k, n in filled.items() if n >= COLUMN_MIN_ROWS}
+    if not (cleared or filled):
+        return []
+    conn = db.init_db(ds)
+    out = [{"field": f, "kind": "gone"} for f in sorted(cleared)
+           if not _has_value(conn, f, new_id)]
+    out += [{"field": f, "kind": "appeared"} for f in sorted(filled)
+            if not _has_value(conn, f, old_id)]
+    conn.close()
+    return out
+
+
+def _modification(ds, old, new, kw, modified, improved, columns=()):
     """Classify one changed row into `modified` and/or `improved`.
 
     `modified` rows carry their news and withdrawal changes in `changes`, plus any
@@ -299,6 +349,9 @@ def _modification(ds, old, new, kw, modified, improved):
     floor reads the non-improvement changes, as it read every change before fills
     were kinds: a sub-floor nudge riding with a ward fill is still noise."""
     ch = field_changes(old, new, ds.ignore_fields, ds.fields, **kw)
+    dropped = [c for c in ch if c["field"] in columns]
+    if dropped:
+        ch = [c for c in ch if c["field"] not in columns]
     if not ch:
         return
     imp = [c for c in ch if c.get("kind") == IMPROVEMENT]
@@ -309,6 +362,8 @@ def _modification(ds, old, new, kw, modified, improved):
         m = dict(new)
         m["changes"] = rest
         m["improvements"] = imp
+        if dropped:
+            m["dropped"] = dropped   # column-level changes, for flags._hold_sets
         modified.append(m)
     if imp:
         m = dict(new)
@@ -391,13 +446,16 @@ def compute_histories(ds, keys, before_id):
     return hist
 
 
-def later_improvements(ds, keys, from_id):
+def later_improvements(ds, keys, from_id, columns=frozenset()):
     """For each identity_key, the improvements made to it from snapshot `from_id` on:
     {key: [{date, field}]} in snapshot order, read from consecutive spans of the key.
 
     DESIGN.md §2 shows an improvement back in time: the city published something that
     was already true, so the address's first appearance says "Ward filled in later,
-    <date>" rather than the fill reading as news on the day it arrived."""
+    <date>" rather than the fill reading as news on the day it arrived.
+
+    `columns` is {(date, prop)} of column-level events (compute_diff's dataset_notes):
+    a column the city started publishing that day is not a fill of this address."""
     if not keys:
         return {}
     date_of = {s["id"]: snap_date(s) for s in nonskipped(ds)}
@@ -417,10 +475,10 @@ def later_improvements(ds, keys, from_id):
             r = dict(r)
             if prev is not None and prev["identity_key"] == r["identity_key"]:
                 for c in field_changes(prev, r, ds.ignore_fields, ds.fields, **kw):
-                    if c.get("kind") == IMPROVEMENT:
+                    date = date_of.get(r["min_snapshot_id"], "")
+                    if c.get("kind") == IMPROVEMENT and (date, c["field"]) not in columns:
                         out.setdefault(r["identity_key"], []).append(
-                            {"date": date_of.get(r["min_snapshot_id"], ""),
-                             "field": c.get("display_field") or c["field"]})
+                            {"date": date, "field": c.get("display_field") or c["field"]})
             prev = r
     conn.close()
     return out

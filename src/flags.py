@@ -395,8 +395,12 @@ def _hold_sets(m):
     row held that was held before, whichever reading filed the flag."""
     changes = m["changes"]
     imp = m.get("improvements") or []
+    dropped = m.get("dropped") or []
     news = [c for c in changes if c.get("kind", "news") == "news"]
-    sets = {_fieldset(m), _fieldset({"changes": changes + imp})}
+    sets = {_fieldset(m), _fieldset({"changes": changes + imp}),
+            _fieldset({"changes": changes + imp + dropped})}
+    if dropped:
+        sets.add(_fieldset({"changes": changes + dropped}))
     if news:
         sets.add(_fieldset({"changes": news}))
     return sets

@@ -110,6 +110,18 @@
       {% endif %}
     </div>
 
+    {%- if dataset_notes|default([]) %}
+    <div class="new-streets">
+      <div class="title">About the dataset</div>
+      <ul>
+        {% for n in dataset_notes %}
+        <li><span class="street-name">{{ n.text }}</span>
+          <span class="street-count">· {{ n.friendly_date }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+
     <div class="section-header">Reports · {{ license_name }} {{ ui.field_info(compared_fields, ignored_fields) }}</div>
     <div class="reports">
       {# The newest check, shown only when it is newer than the newest report:
