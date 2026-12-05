@@ -256,6 +256,9 @@ def cmd_extract(args):
 # store. `street`: how to rebuild a street with its type when the canonical column lacks it.
 SLUG_CONF = {
     # grey's `city` is hand-typed: abbreviations, hamlets, typos, 4,473 blank (2026-12-05).
+    # peel-region holds Mississauga's units too (116k vs the mississauga store's 70k): match
+    # its Mississauga rows against the NAR rows extracted for `mississauga`.
+    "peel-region": {"muni_prop": "MUNICIPALITY", "only_munis": ["MISSISSAUGA"], "nar_cache": "mississauga"},
     "grey": {"muni_prop": "city", "muni_fix": {
         "GH": "GREY HIGHLANDS", "SG": "SOUTHGATE", "OS": "OWEN SOUND", "OWEN": "OWEN SOUND",
         "WG": "WEST GREY", "CH": "CHATSWORTH", "DUNDALK": "SOUTHGATE", "DURHAM": "WEST GREY",
@@ -331,13 +334,16 @@ def load_ours(data_dir, slug, munis):
         p = json.loads(props) if props else {}
         if "street" in conf:
             street = conf["street"](p, street) or street
-        if single:
+        if single and "muni_prop" not in conf:
             m = single
         else:
             raw = p.get(conf.get("muni_prop", ""), "")
             m = muni_of(raw)
             if m not in munis:
                 m = conf.get("muni_fix", {}).get(m) or (difflib.get_close_matches(m or "", munis, n=1, cutoff=0.75) or [None])[0]
+            if conf.get("only_munis") and m not in munis:
+                rows -= 1          # another municipality of a regional store: out of scope
+                continue
             if m is None:
                 bad_muni[raw] += 1
         name, ty, d = street_parts(street or "")
@@ -412,8 +418,9 @@ def cmd_match(args):
     os.makedirs(RESULTS, exist_ok=True)
     summary = []
     for slug in args.slugs:
-        munis = slug_munis(slug)
-        nrows, nar = load_nar(args.vintage, slug)
+        conf = SLUG_CONF.get(slug, {})
+        munis = conf.get("only_munis") or slug_munis(slug)
+        nrows, nar = load_nar(args.vintage, conf.get("nar_cache", slug))
         meta, ours = load_ours(args.data_dir, slug, munis)
         pairs = match(nar, ours)
         res = {"slug": slug, "vintage": args.vintage, "municipalities": munis, "store": meta}
@@ -516,7 +523,7 @@ def cmd_match(args):
         res["unmatched"]["nar_civics_on_known_street"] = sum(1 for k in um_nar if (k[0], k[2]) in our_streets)
         # vintage churn of units at matched civics
         if args.prev:
-            _, prev = load_nar(args.prev, slug)
+            _, prev = load_nar(args.prev, conf.get("nar_cache", slug))
             prev_guid_unit = {}
             for c in prev.values():
                 prev_guid_unit.update(c["units"])

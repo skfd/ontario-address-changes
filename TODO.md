@@ -77,10 +77,15 @@ Still open inside them (as of 2026-10-31):
 - [ ] Read [prototype-nar/UNITS.md](prototype-nar/UNITS.md) and decide its six open questions.
       The NAR's unit rows attach to our points on a plain civic key: 99.3% of Toronto's
       855k units (849,509 gained on 61,090 buildings), 97.5–99.7% in kitchener, mississauga
-      and london, 72% in grey's parcel layer. Proposed: a separate NAR tier store plus a link
-      table (never rows in a city store); the city's units win wherever it lists any; NAR
-      unit changes are improvements or withdrawals, one quiet line per vintage, never news.
-      Nothing is built past the prototype, and nothing waits on the design-recalc.
+      and london, 72% in grey's parcel layer; Mississauga gains only ~15–24k because
+      peel-region already lists most of its units. Proposed: a separate NAR tier store plus
+      a link table (never rows in a city store); the city's units win wherever any store
+      covering the municipality lists some; NAR unit changes are improvements or
+      withdrawals, one quiet line per vintage, never news. Nothing is built past the
+      prototype. The store and link table can be built now; the quiet line and the
+      improvement/withdrawal display wait on the design-recalc branch, which builds those.
+- [ ] Toronto store sits ~17 m off the NAR in a constant direction (ours 6 m N, 16 m E,
+      median over 1:1 pairs; kitchener 0 m). Check toronto's source CRS handling.
 
 **2026-10-16 sweep onboarding, follow-ups** (24 datasets added, dufferin re-pointed to its address layer, LICENSING.md has the table):
 - [ ] Confirmation asks, publishing already: ajax (does the site-wide OGL cover Civic

@@ -9,6 +9,8 @@ NAR's unit rows hang off our points, so a building we hold as one point shows it
 (municipality, number+suffix, street name, type, direction) attaches 97.5–99.7% of the
 NAR's unit rows to one of our points in Toronto, Kitchener, Mississauga and London. Toronto
 alone gains 849,509 units on 61,090 buildings. A parcel layer (Grey) attaches 72%.
+Mississauga's real gain is smaller than its own store suggests: peel-region already holds
+most of its units (below).
 **Proposal:** keep the NAR in its own semi-annual tier store and attach units through a
 link table, never as rows in a city store. The city's own units win wherever it publishes
 any. NAR unit changes are never news: they are improvements, withdrawals or
@@ -39,7 +41,15 @@ config or vault.
 | NAR-to-our distance, exact tier, p50 / p90 | 17 / 18 m | 1 / 12 m | 25 / 71 m | 30 / 98 m | 38 / 442 m |
 
 The NAR counts reconcile with `priorart/coverage.csv`: Toronto 855,659 unit rows here
-against 855,773 there; 114 labels normalise to blank (a bare "#").
+against 855,773 there; the 114 missing are labels that are just "APT".
+
+**Mississauga is held twice.** The `mississauga` store lists 70,525 units, but
+`peel-region` holds 115,898 for Mississauga. Matched the same way (its Mississauga rows,
+`SLUG_CONF`), peel-region attaches 94.8% of the NAR's Mississauga units: 96,743 agree,
+10,951 are Peel's only, and **23,982 are the NAR's only (14,799 at civics Peel lists
+bare)**. So the NAR adds roughly 15–24k Mississauga units, not 60k. Precedence has to look
+at every store that covers a municipality, not one slug at a time (proposal below).
+Results: `units/results/peel-region.json`.
 
 **Match tiers.** Each tier is 1:1 and runs only on what earlier tiers left; a key that is
 ambiguous on either side stays unmatched rather than guessed. `exact` carries nearly
@@ -49,14 +59,18 @@ everything (Toronto 479,163 of 480,277). `bag` compares street tokens as a sorte
 the script rebuilds it from `STNAME SUFFIX DIRECTION`). `no-muni` drops the municipality
 for multi-municipality stores whose municipality field is blank or misspelt: grey's `city`
 is hand-typed, with 4,473 blank and 60-odd spellings ("Haonver", "GH", "Dundalk"), giving
-2,469 matches. Coordinates are kept out of the key. They are used only to audit matched
-pairs, because NAR points are blockface centroids, and blank on most rural rows.
+2,469 matches. Coordinates are kept out of the key and only audit matched pairs: the NAR's
+building point (`BG_LATITUDE/LONGITUDE`, used here) is blank on 47% of grey's locations
+and 1–4% elsewhere.
 
 **LOC_GUID is one building = one civic address.** No NAR location spans two civic keys
-in any of the five. 462 Toronto civic keys have more than one location (duplicate street
-names left from amalgamation, e.g. two "16 Alexander St" 4.9 km apart), and our Toronto
-layer has two points at 3,073 addresses (`Land` and `Structure`). Units at these
-ambiguous civics (Toronto 27,966) need the nearest-point rule below.
+in any of the five. But 462 Toronto civic keys have more than one NAR location, and our
+Toronto layer has two or more points at 3,073 addresses (often `Land` plus `Structure`).
+The prototype averages the points under such a key, so its distance audit cannot tell a
+far-apart duplicate from a wrong attachment. Units at these ambiguous civics (Toronto
+27,966) need the nearest-point rule below. **Known false-match bucket:** 1,463 Toronto
+pairs sit over 500 m apart, carrying 3,554 units (0.4%). 1,323 of them are ambiguous keys;
+the other 140 are likely wrong attachments (e.g. "16 Alexander St" 4.9 km apart).
 
 ## What the units are
 
@@ -68,22 +82,30 @@ ambiguous civics (Toronto 27,966) need the nearest-point rule below.
   keep their base row as well. Labels: BSMT 15,506, 1 5,061, 2 4,172, A 3,087, UPPR 1,331.
   A further 9,652 gain two units (1+2, A+B, LWR+UPPR). Basement and upper flats are real
   dwellings, and a curiosity in their own right.
-- **Kitchener's coordinates are its own points.** The NAR sits 1 m (median) from ours, so
-  StatCan evidently took the city's layer. Toronto's 17 m is a constant setback. In rural
-  Grey, blockface centroids sit up to kilometres from the parcel point.
+- **The NAR's `BG_` point is a building point, not a blockface centroid.** It sits 1 m
+  (median) from Kitchener's own points, so StatCan evidently took the city's layer. The
+  202606 vintage adds a separate blockface point (`BF_REPPOINT_*`), 41–45 m from `BG_`
+  (median) in Toronto and Kitchener and 37–45 m from our points. The earlier notes calling
+  NAR coordinates blockface centroids (prior-art journal, priorart memory) describe `BF_`.
+- **Toronto's 17 m is a constant offset, not scatter.** On 1:1 exact pairs our point lies
+  6 m north and 16 m east of the NAR's (median; Kitchener 0.2 m / 0.0 m). One side's
+  projection or datum is off. This is a follow-up for the toronto store, not touched here.
+- In rural Grey half the locations have no building point, and where one exists it can
+  sit hundreds of metres from the parcel point (exact tier p90 442 m).
 
 ## Where it fails, and why
 
-- **Parcel layers (grey: 72% of NAR units attach).** Grey publishes one address per
-  parcel, so a corner apartment building's second frontage (825 9th St W, 127 Alfred St W)
-  is simply not in our store. 4,061 NAR civics are unmatched, 1,821 of them on a street we
-  hold. A spatial tier (same number, nearest point within a few hundred metres) would
-  recover some, at a real false-match risk where blockface centroids sit 400 m+ off. Not
-  built.
+- **Parcel layers (grey: 72% of NAR units attach).** The largest unmatched NAR
+  buildings (825 9th St W, 127 Alfred St W) are simply absent from grey's parcel layer. A
+  plausible reading, not checked: one address per parcel drops a building's other
+  frontages. 4,061 NAR civics are unmatched, 1,821 of them on a street we hold. A spatial
+  tier (same number, nearest point within a few hundred metres) would recover some. The
+  false-match risk is real: half of grey's NAR locations have no building point, and the
+  blockface point is the only position there. Not built.
 - **Letter in the civic number, not the unit.** NAR "1425A Block Line Rd" and "460A–C
-  Belmont Ave W" against a city that keys them as 1425 + unit A (Kitchener, London). A
-  tier that strips a trailing letter and compares it with our unit label would close most
-  of the 598 unmatched Kitchener civics.
+  Belmont Ave W" against a city that keys them as 1425 + unit A (Kitchener, London). Of
+  the 598 unmatched Kitchener civics, 309 carry a trailing letter, and 139 of those find
+  that letter as a unit at our bare number. A tier for this would close those 139.
 - **Label conventions differ where both sides list units.** Mississauga "TH10" vs NAR
   "10"; Kitchener "B" vs NAR "1, 2" at 209 Breithaupt St; London "EAST" vs "5E". Merging
   the two lists would show the same flat twice. Hence the precedence rule below.
@@ -139,9 +161,10 @@ relabel arrives as a removal plus an addition at the same civic.
 are the list.** NAR units there are not shown, only counted ("the NAR lists 3 more"). Where
 the city publishes none, NAR units show. Kitchener shows why: 42,390 units agree, 7,963
 are the city's only, 5,127 the NAR's only, and the disagreements are mostly labelling
-(B vs 1/2). Under this rule Kitchener still gains 3,276 units and Mississauga 56,468, at
-buildings the city lists bare. Units always sit on our building's point; NAR coordinates
-are never shown.
+(B vs 1/2). **"The city" means every store that covers the municipality**: Mississauga's
+units count as listed if either `mississauga` or `peel-region` lists any. Per slug,
+Kitchener still gains 3,276 units at buildings it lists bare, and Peel 14,799 in
+Mississauga. Units always sit on our building's point; NAR coordinates are never shown.
 
 ### How a new vintage is classed under DESIGN.md §2
 
@@ -166,10 +189,12 @@ reassignments in one pair) is read off that line.
 
 - **Units show only where the city page shows** (`publish_reports = true`). The licence
   gate is about the city's data, and the units hang off the city's points.
-- **Attribution on every page that shows them**, under the Statistics Canada Open Licence,
-  e.g. "Units: Statistics Canada, National Address Register, 202606, under the Statistics
-  Canada Open Licence." The licence forbids implying endorsement, so the label says the
-  NAR is not the city's list.
+- **Attribution on every page that shows them**, in the Statistics Canada Open Licence's
+  own wording. Units matched onto a city's points are a value-added product (clause (b)):
+  "Adapted from Statistics Canada, National Address Register, 202606. This does not
+  constitute an endorsement by Statistics Canada of this product." The licence also bars
+  suggesting StatCan endorses us and using its name or logos beyond that line. The label
+  makes clear the units are not the city's list.
 - **Not counted in the city's totals**: row counts, month totals and articles stay the
   city's. A separate "+849,509 units from the NAR" figure is fine.
 - The NAR's own rows in municipalities we do not cover (the gap tier) are a separate
