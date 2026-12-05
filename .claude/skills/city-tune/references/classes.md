@@ -37,6 +37,12 @@ A value may sit in one group only (registry refuses otherwise); a value in no gr
 group of its own, so a new value reads as news until a review places it. Sample the
 field's values before grouping, and put the groups to the owner.
 
+Taking a prop **out of `ignore_fields`** also needs `[tracked_since] PROP = "YYYY-MM-DD"`
+(the day the store rebuild lands). Flags filed on or before that day never saw the prop,
+so their holds match rows with it set aside (`flags.late_fields`); without the line, a
+day ruled technical as `[location]` publishes every point that now also changes the prop
+(toronto ADDRESS_CLASS_DESC, 265 rows, caught by the 2026-12-05 recalc rehearsal).
+
 The built-in categories need no config: Location Adjustments (`{latitude, longitude}`),
 Renumbered (`{number, full}`), Street Renames (`{street, full}`).
 
