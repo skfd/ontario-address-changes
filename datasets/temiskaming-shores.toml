@@ -1,0 +1,49 @@
+slug = "temiskaming-shores"
+provider = "City of Temiskaming Shores"
+# Found 2026-12-05 behind the city's public viewer (priorart/viewer-probe.md): the sibling
+# catalogue had it as viewer-only (cgis.com/cpal/?map=Temiskaming%20Shores). The client has moved
+# to CGIS's SLIMS Viewer (cgis.com/publicmaps/?c=TemiskamingShores), the stack timmins and lanark
+# are tracked from, and publishes a "Civic Addresses" dataset 13206 (description
+# "Aims_TemiskamingShores_CivicAddresses"; created 2023-11-30, config updated 2026-10-07, tiles
+# rebuilt daily) with the public whole-file geobuf export. Tracked through the vault's `slims`
+# access (address-vault fetch/slims.py).
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Parcel Boundaries" 99280 (created 2026-10-07) by the
+# 15-digit roll for the `location` string and explodes each roll's MultiPoint into one Point per
+# position. Measured 2026-12-05: 5,816 rolls -> 6,539 points (283 rolls carry 2..33 points);
+# 5,415 rolls found a parcel location (93.1%). Four points carry roll 000000000000000 and no
+# number. NAR 202606: 4,676 rows. Extent lon -79.76..-79.60, lat 47.41..47.58; no tracked dataset
+# overlaps.
+data_url = "https://www.cgis.com/api2/public/TemiskamingShores/geometry/13206.geobuf?join=99280"
+access = "slims"
+format = "geojson"
+# The export is lon/lat, so no source_crs.
+# Terms read 2026-12-05: only CGIS's CommunityPAL disclaimer ("Users Should Confirm Information
+# ..."), the text on the timmins client. No licence, no reuse grant: vault-only.
+license_name = "None published - CGIS viewer disclaimer only (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number. Measured
+# 2026-12-05: 4,762 of 6,539 points have a street_number and `location` leads with it exactly on
+# all of them. 698 numbers are six-digit rural 911 numbers ("883280 HIGHWAY 65 E"). The 1,777
+# unnumbered points split into 1,256 with a road name as location ("HALIBURTON ST") and 521 with
+# none; they import with no number, keyed by roll + position.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point (roll repeats across a MultiPoint's siblings;
+# `location` stays out because it comes from the fragile parcel join). 0 collisions on 6,539
+# points (2026-12-05).
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published; absent on 1,777 points
+full   = "location"                             # joined from Parcel Boundaries by roll
+# unit: no column. 86 locations carry a "UNIT" tail ("325 MCKELVIE ST UNIT A"); left in `full`
+# day one. No ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.
