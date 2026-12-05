@@ -12,10 +12,13 @@ vault, `publish_reports = false`, licence "None published". Config and its evide
   "addressPoints", 194,692 points, Web Mercator, maxRecordCount 2000, capabilities **Query
   only**. editorTrackingInfo lists allowAnonymousToUpdate/Delete, but that has no effect
   while editing is off.
-- Item `53bd985441af4d3cb3a3f4c6cdc11cef`, owner `tedmondstone_STSCO`. The org's other 26
-  services are bus routes, stops and school points, so the publisher is Student
-  Transportation Services of Central Ontario, the busing consortium, not the board itself.
-  This is inferred: the item has no description, licence or access text.
+- Item `53bd985441af4d3cb3a3f4c6cdc11cef`, owner `tedmondstone_STSCO` (Tom Edmondstone).
+  - The same owner publishes the "PVNC Find a School" apps, which this layer feeds, plus bus
+    routes, stops and school points. The provider is recorded as the board ("Find a School
+    app data").
+  - `_STSCO` reads as Student Transportation Services of Central Ontario, the busing
+    consortium. That is inferred: the org exposes no name, and the item has no description,
+    licence or access text.
 - Six fields: `ASSESSM_11` (civic address), `ASSESSM_12` (municipality, 24 values),
   `ASSESSM_15` (assessment-abbreviated street), `AddressPt` (= 11 + ", " + 12 on every row),
   `ASG` (codes 251–257 that partition the board area geographically; blank outside it), and
@@ -84,10 +87,17 @@ has a point with the same civic number within 150 m.
 - **Identity:** synthesized from number + street + unit + 5 dp point. OBJECTID is
   sequential, and there is no GlobalID. Geometry is stable across the republish.
 - **Number and unit:** `number_unit_from_full` splits ASSESSM_11 around ASSESSM_15.
-  - 1,860 rows get a unit, about 1,600 of them real ("50 MILL ST N 101", "16B", "REAR").
-  - 700 numbers keep a spaced letter suffix ("331 B").
-  - About 250 "units" are street-type words that ASSESSM_15 omits (CRES 95, RD 70, DR 53).
-    The split is a pure function of the two columns, so these are stable but wrong.
+  - 1,860 rows get a unit, measured on the stored baseline.
+    - About 1,340 look like real units: a tail used by fewer than 3 civic numbers on its
+      street and not a street word ("50 MILL ST N 101", "16B", "REAR").
+    - About 520 are the street's own tail. About 240 are a type or direction word that
+      ASSESSM_15 omits (CRES, RD, DR). The rest are numbered-road and island suffixes shared
+      by many numbers ("SHADOW LAKE RD 3" ×26, "KIRKFIELD RD 6" ×26, "STONY LAKE ISLAND 72").
+    - The split is a pure function of the two columns, so these are stable. The tail is also
+      what separates "134 SHADOW LAKE RD 55" from "134 SHADOW LAKE RD 4" in the key, so the
+      config stays.
+  - 692 numbers keep a spaced letter suffix ("331 B"), 143 carry "1/2", 4 are not digit-led
+    ("R", "H", "AA1000", "FR72"), and 8,109 rows have no number.
   - The first baseline used `number_from_full` with no unit in the key: 8 rows collided,
     because units of one building share a point. That store was new and only this session's,
     so it was deleted and re-imported from the same vault pull.

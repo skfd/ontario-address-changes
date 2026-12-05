@@ -1,12 +1,13 @@
 slug = "pvnc"
-provider = "Student Transportation Services of Central Ontario (for the PVNC Catholic DSB)"
+provider = "PVNC Catholic District School Board (Find a School app data)"
 # Peterborough Victoria Northumberland and Clarington Catholic District School Board's address
 # compilation, found 2026-12-05 by the prior-art gap pass (journal/2026-12-05-pvnc-onboard.md).
-# Item 53bd985441af4d3cb3a3f4c6cdc11cef "PVNCapp2026_gdb", owner tedmondstone_STSCO in AGOL org
-# 7t7WAQcMAP2svZzG; the org's other 26 services are bus routes, stops and school points for
-# Clarington, Lindsay, Northumberland and Peterborough, i.e. the student-transportation
-# consortium, so the provider is that consortium (inferred from the owner suffix and the
-# service list; the item has no description). Layer 4 "addressPoints" of 5 (the rest are
+# Item 53bd985441af4d3cb3a3f4c6cdc11cef "PVNCapp2026_gdb", owner tedmondstone_STSCO (Tom
+# Edmondstone) in AGOL org 7t7WAQcMAP2svZzG. The same owner publishes the "PVNC Find a School"
+# / "PVNC Catholic Find a School" apps, which this "PVNCapp" feeds, plus bus routes, stops and
+# school points for Clarington, Lindsay, Northumberland and Peterborough. The _STSCO suffix
+# reads as Student Transportation Services of Central Ontario, the busing consortium - an
+# inference; the org exposes no name and the item no description. Layer 4 "addressPoints" of 5 (the rest are
 # elementary/secondary attendance polygons): 194,692 points, 24 municipality values across
 # Peterborough (city + county townships), Kawartha Lakes, Northumberland, Clarington and
 # Quinte West. The field names (ASSESSM_*) read as an assessment-roll join: civic address,
@@ -42,14 +43,16 @@ osm_compatible = "unknown-review"
 publish_reports = false
 # No number or unit column: ASSESSM_11 (full) is "<number> <street>[ <unit>]" - "50 MILL ST N 101",
 # "347 PIDO RD 14", "331 B DIXON DR". number_unit_from_full splits it around ASSESSM_15
-# (measured 2026-12-05 on all 194,692 rows): 1,860 rows get a unit, ~1,600 of them real
-# ("101", "16B", "REAR", "A & B"); 700 numbers keep a spaced letter suffix ("331 B", "3009 G"),
-# which number_from_full would drop to "331" and leave to geometry to separate. The noise:
-# ~250 "units" that are the street type ASSESSM_15 omits ("22 CHERRY BLOSSOM CRES" under
-# street "CHERRY BLOSSOM" -> unit "CRES"; CRES 95, RD 70, DR 53, plus N/S, S, ST) - a pure
-# function of the two columns, so stable, but wrong; a publisher fix to ASSESSM_15 would re-key
-# those rows. Rows whose street is not found in the address fall back to the leading number
-# and no unit; 8,112 numberless rows ("7TH LINE") get no number.
+# (measured 2026-12-05 on the 194,690-row baseline): 1,860 rows get a unit. ~1,340 look like
+# real units (tail used by fewer than 3 civic numbers on its street and not a street word:
+# "101", "16B", "REAR", "A & B"). ~520 are the street's own tail: ~240 a type/direction word
+# ASSESSM_15 omits ("22 CHERRY BLOSSOM CRES" under street "CHERRY BLOSSOM" -> unit "CRES"), the
+# rest numbered-road and island suffixes shared by many numbers ("SHADOW LAKE RD 3" x26,
+# "KIRKFIELD RD 6" x26, "STONY LAKE ISLAND 72"). Kept anyway: a pure function of the two
+# columns, so stable, and the tail is what tells "134 SHADOW LAKE RD 55" from "134 SHADOW LAKE
+# RD 4" in the key; a publisher fix to ASSESSM_15 would re-key those rows. 692 numbers keep a
+# spaced letter suffix ("331 B", "3009 G") that number_from_full would drop; 143 carry "1/2";
+# 4 are not digit-led ("R", "H", "AA1000", "FR72"); 8,109 have none ("7TH LINE" parcels).
 number_unit_from_full = true
 # AddressPt is exactly ASSESSM_11 + ", " + ASSESSM_12 on all 194,692 rows (2026-12-05): an echo
 # that would ride along with every municipality change and keep [classes] boundary from ever
@@ -64,7 +67,7 @@ ignore_fields = ["AddressPt"]
 # not match its address, so no unit splits out and it lands on "148 THIRD ST". Without unit in
 # the key 8 collide - units of one building share a point ("347 PIDO RD 1/14/17/27").
 # Geometry is stable across republish (194,691 of 194,692 points bit-identical between the
-# two editions). The 8,112 numberless rows (assessment parcels on a
+# two editions). The 8,109 numberless rows (assessment parcels on a
 # named road with no civic number, "7TH LINE", "FAIRBAIRN ST" x91) are kept apart by geometry.
 key_field = ""
 synth_fields = ["number", "street", "unit"]
