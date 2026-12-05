@@ -18,11 +18,14 @@ osm_compatible = "yellow-review"
 # updates. Ignored outright rather than kept — the geometry itself is stored, so nothing
 # is lost.
 #
-# HOUSESTYLE (building type: Apartment/Townhouse/Detached/...) is a building attribute, not
-# address data -- the overlay-field shape. Flagged 2026-10-24: Peel filled it on 46,634
-# blank rows (43,863 -> 'Apartment') with no address moving; ignored per the owner's
-# overlay policy (vault keeps it).
-ignore_fields = ["LATITUDE", "LONGITUDE", "HOUSESTYLE"]
+# HOUSESTYLE (building type: Apartment/Townhouse/Detached/...) was ignored until 2026-12-04
+# after Peel filled it on 46,634 blank rows on 2026-10-24 (43,863 -> 'Apartment'). It is
+# a curiosity like property class (DESIGN.md §2), tracked as a background field below:
+# a fill is an improvement, a change is news, a clear is a withdrawal.
+ignore_fields = ["LATITUDE", "LONGITUDE"]
+
+[profiles]
+background = ["HOUSESTYLE"]
 
 [identity]
 # Region-wide: Mississauga (264k), Brampton (207k), Caledon (32k). NOTE: the Brampton points here
@@ -44,3 +47,9 @@ unit   = "UNIT_IDENTIFIER"
 # generic Updated Addresses table.
 [classes]
 boundary = ["WARD", "MUNICIPALITY"]
+
+# Props un-ignored in the DESIGN.md section 2 recalc. A flag filed on or before
+# this day never saw them, so its hold matches rows with them set aside
+# (flags.late_fields).
+[tracked_since]
+HOUSESTYLE = "2026-12-05"

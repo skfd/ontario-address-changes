@@ -20,19 +20,19 @@ osm_compatible = "red-review"
 # the city recorded two modifications, both real (a property reclassification and an
 # Active -> Pending flip). Both entries are pre-emptive.
 ignore_fields = [
-  # Property class, a 1:1 code/description pair (Address, Block, Park, Road, School Lease,
-  # Secondary Building, Tenant, ...): bookkeeping attached to an address, not an address
-  # change (owner 2026-12-04, as brampton PROP_CODE_DESC). Was a status class until then;
-  # stripped from the whole history with backfill_props_hash.py --reapply-ignore.
-  "PROPCODE", "PROPDESC",
+  # PROPCODE is the 1:1 code twin of PROPDESC (Property, Tenant, Address, Secondary
+  # Building, Park, ...). PROPDESC is the kind of address record, an address type, and
+  # an ordinary compared field (owner 2026-12-04; DESIGN.md §6: type vocabularies are
+  # compared, so a mass recode flags). The code would only echo it.
+  "PROPCODE",
   # A faithful 8 dp copy of the point geometry - across all 60,326 rows the worst
   # deviation is 1.35e-5, i.e. the geometry itself at higher precision. The tracker
   # rounds coordinates to 5 dp (~1.1 m), so these can only move on jitter *below* the
   # resolution anything else is compared at. And they can never carry a real move:
   # identity is synthesized from the 5 dp geometry (use_geometry), so a genuine
-  # relocation mints a new key and reports as retired + added rather than a
-  # modification - which is why Location Adjustments is unreachable here, and its 0 is
-  # correct rather than a config bug.
+  # relocation mints a new key. Since DESIGN.md §2's comebacks (2026-12-05) the report
+  # pairs the old and new key by number, street and unit and shows one moved address
+  # (diff._comebacks), from the rounded geometry - the 8 dp copies add nothing to it.
   "LATITUDE", "LONGITUDE",
   # The city property system's surrogate id (source alias "Property RSN"). Unique over
   # all 60,326 rows but near-monotonic with OBJECTID (26 inversions per 999 sampled),
@@ -62,10 +62,16 @@ full   = "ADDRESS"
 # generic Updated Addresses table.
 [classes]
 # PROPSTATUS* is the lifecycle flip (Active / Pending, seen 2026-08-03). [classes] status
-# is lifecycle only (owner 2026-12-04); PROPCODE/PROPDESC moved to ignore_fields.
+# is lifecycle only (owner 2026-12-04); PROPDESC is an ordinary compared field.
 status = ["PROPSTATUSCODE", "PROPSTATUSDESC"]
 boundary = ["PROPINFOVALUE_WARD", "CITY"]
 # Subdivision, park and church names on 11,974 rows (Coronation Park, Knox Presbyterian
 # Church, Mill Brook Village Phase l). No rename has been observed yet; classed ahead of
 # one because [classes] is report-time only and costs nothing to carry.
 place_name = ["NAME"]
+
+# Props un-ignored in the DESIGN.md section 2 recalc. A flag filed on or before
+# this day never saw them, so its hold matches rows with them set aside
+# (flags.late_fields).
+[tracked_since]
+PROPDESC = "2026-12-05"

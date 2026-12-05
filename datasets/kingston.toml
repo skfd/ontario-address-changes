@@ -28,8 +28,9 @@ ignore_fields = [
   # batches weeks after a street is created (flag 2026-09-13, #17) and
   # reassigned in sweeps. Owner 2026-10-12: kept in address-vault's raw pulls,
   # not tracked here. Postal code stays tracked. The electoral district (ward)
-  # left this list 2026-12-04: it is a boundary class below.
-  "GARBAGE_DAY", "RECYCLING_DAY", "NEIGHBOURHOOD",
+  # left this list 2026-12-04, and NEIGHBOURHOOD the same evening: both are
+  # boundary classes below, where a fill is an improvement (DESIGN.md §2).
+  "GARBAGE_DAY", "RECYCLING_DAY",
 ]
 
 [identity]
@@ -49,4 +50,10 @@ full   = "FULL_ADDRESS"
 # Ward is reported as a boundary change (owner 2026-12-04: always include ward); its
 # blank -> value fills are not changes (diff.class_fields).
 [classes]
-boundary = ["MUNICIPALITY", "ELECTORAL_DISTRICT_NAME"]
+boundary = ["MUNICIPALITY", "ELECTORAL_DISTRICT_NAME", "NEIGHBOURHOOD"]
+
+# Props un-ignored in the DESIGN.md section 2 recalc. A flag filed on or before
+# this day never saw them, so its hold matches rows with them set aside
+# (flags.late_fields).
+[tracked_since]
+NEIGHBOURHOOD = "2026-12-05"

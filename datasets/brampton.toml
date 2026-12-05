@@ -20,14 +20,18 @@ location_min_move_m = 25
 # REG_PLAN_ASSUMP_DATE is the date the city assumed a registered plan; it was
 # stamped None -> 2026-09-23 on 157 points of six subdivision streets at once
 # (flag 2026-11-10). Plan administration, not an address change.
-# PROP_CODE_DESC is the assessment property-class label; a reassessment batch
-# rewrote it on 574 rows in 54 buildings, 20 transitions both ways (flag
-# 2026-11-22, ruled technical by the owner 2026-12-04).
 ignore_fields = [
   "C_OF_A", "CITY_FILE", "DRAFT_PLAN_NUMBER", "REG_PLAN_NUMBER", "REG_PLAN_ASSUMP_DATE", "CONDO_PLAN_NUMBER",
   "PERMIT_ISSUEDATE", "PERMIT_NO", "PERMIT_TYPE", "SUB_TYPE", "WORK_TYPE",
-  "OCCUPANCY_DATE", "PROP_CODE_DESC",
+  "OCCUPANCY_DATE",
 ]
+
+# PROP_CODE_DESC, the assessment property class, is a curiosity (DESIGN.md §2): tracked
+# with the value groups at the end of this file (owner 2026-12-04). Its 2026-11-22
+# reassessment batch (574 rows in 54 buildings) was first ruled technical and ignored;
+# under the groups, Industrial -> Commercial Condo (146) and Low Rise MultiResidential
+# Apt -> Commercial Condo (68) read as news and Condo Apartment -> High Rise
+# MultiResidential Apt (144) is not a change.
 
 [identity]
 key_field = "ADDRESS_ID"                       # stable municipal address id, 100% populated (GIS_ID/OBJECTID are sequential)
@@ -50,3 +54,37 @@ full   = "FULL_ADDRESS"
 # generic Updated Addresses table.
 [classes]
 boundary = ["WARD", "CITY", "TOWNSHIP"]
+
+# Property class value groups (owner 2026-12-04, "go as drafted"): a move between groups
+# is news, a move within one is not a change, and a value in no group is its own group
+# until reviewed. Counts are rows in the 2026-12-04 pull. Open: whether residential ->
+# commercial condo inside a reassessment batch is news or a recode (revisit 2027-01-04,
+# TODO.md §4).
+[value_groups.PROP_CODE_DESC]
+Houses = ["Single Family Detached", "Semi Detached", "Freehold Townhouse", "Condo Townhouse",
+  "Link Home", "Stacked Townhouse", "Condo Single Family Detached", "Condo Semi Detached"]
+Apartments = ["High Rise MultiResidential Apt", "Condo Apartment",
+  "Low Rise MultiResidential Apt", "Low Rise Condo Apartment"]
+"Retirement & care" = ["Low Rise Retirement", "High Rise Retirement", "Group Home"]
+"Live/work" = ["Live/Work Residential", "Live/Work", "Live/Work Commercial"]
+"Commercial & office" = ["Commercial", "Commercial Condo", "Office", "High Rise Office", "Day Care"]
+Industrial = ["Industrial", "Industrial Condo"]
+"Public & institutional" = ["School", "Place Of Worship", "Government",
+  "Recreation (non commercial)", "Institutional", "Fire Station", "Police Station",
+  "Ambulance Station", "Hospital"]
+"Vacant land" = ["Non - Buildable Land", "Vacant Residential", "Vacant Commercial",
+  "Vacant Industrial", "Vacant Institutional", "Vacant - Other"]
+Farm = ["Farm"]
+"Parks & open space" = ["Municipal Park", "Open Space", "Stormwater Management Pond",
+  "Cemetery", "Conservation Authority Land"]
+"Roads & reserves" = ["Road Parcel", "One Foot Reserve", "Road Widening", "Easement",
+  "Transit Shelter", "Buffer"]
+"Utilities & rail" = ["Railway", "Communication Tower/Building", "Hydro Corridor",
+  "Hydro Transformer Station"]
+Other = ["Residential - Other", "Other", "Condo Common Elements"]
+
+# Props un-ignored in the DESIGN.md section 2 recalc. A flag filed on or before
+# this day never saw them, so its hold matches rows with them set aside
+# (flags.late_fields).
+[tracked_since]
+PROP_CODE_DESC = "2026-12-05"
