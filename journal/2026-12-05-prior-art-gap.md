@@ -37,3 +37,11 @@ NAR 202606, Overture 2026-11-18.0, OA batch as of 2026-11-19). Back-office repor
 
 Gap list with catalogue joins: regenerate with the scratch `gap_join.py` logic (ours max per
 municipality from `coverage.csv` < 5% of NAR 202606 locations).
+
+## Correction, same day
+
+The blockface line above is wrong. The NAR's `BG_X/BG_Y` (what OpenAddresses and Overture
+use) are building points, about 1 m from kitchener's own; only `BF_REPPOINT_*` (202606+) is
+the blockface point, about 40 m off. Measured in `prototype-nar/UNITS.md` (branch
+claude/nar-units-946348). After the follow-up sessions the gap is 141 municipalities,
+230,474 of 6,246,543 NAR rows (3.7%): pvnc took six, the viewer probe six.
