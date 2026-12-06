@@ -2,7 +2,7 @@
 
 Rewritten in place while the work runs. Plan: `2026-12-04-design-recalc-plan.md`.
 
-## Now (2026-12-05 05:00)
+## Now (2026-12-06 17:00)
 
 - Worktree `.claude/worktrees/recalc`, branch `design-recalc`. Its `data/` holds the
   **rehearsed stores** (copies taken 2026-12-04 22:08, through the 12-04 snapshot, then
@@ -33,7 +33,14 @@ Rewritten in place while the work runs. Plan: `2026-12-04-design-recalc-plan.md`
   - `allrows.py` + `cmprows.py` + `leaks.py`/`leaks_recalc.py`: every newly published
     "updated" row is a comeback of an addition that already published, or shows a newly
     tracked field. 3,216 outside the recalc cities; toronto 3,940 class changes.
-  - Ground truth: guelph keeps only the 10-27 "NAME gone" note; toronto 12-04 shows 7
+  - Real pulls (`catchup.py`, `hashcheck.py`): the seven rehearsed stores took the
+    archived 12-05 and 12-06 pulls through the normal importer; brampton +7 / 12
+    updated, the rest unchanged, and for each of the six others every row of the 12-06
+    pull hashes equal to the store (0 differ, 0 new or gone keys): no churn after the
+    swap. The rehearsed stores now run through 12-06.
+  - Final leak check at e9ad7f4d8: 0. No business verdict lets a 50+ group carrying a
+    tracked prop skip detection (`detect_skip.py`).
+  - Ground truth: guelph's 10-27 "NAME gone" note is held with its technical NAME flag; toronto 12-04 shows 7
     ADDRESS_CLASS_DESC / 15 CLASS_FAMILY_DESC changes; peel 10-24's 49,747 HOUSESTYLE
     fills stay held (technical flag) and are no longer shown back in time.
   - New open flags (they hold): toronto x9 class sweeps (oscillation, reversed on the next
@@ -43,10 +50,10 @@ Rewritten in place while the work runs. Plan: `2026-12-04-design-recalc-plan.md`
 ## Next (after the owner's go)
 
 1. Right after an 11:00 run: back up the live stores to `backups/<date>-design-recalc/`.
-2. Bring the seven stores to the new config. Either replay just the days since 12-04 onto
-   the rehearsed stores (fast; verify like `verify_restore.py`: stripped under the old
-   config they must equal live) or redo the full rebuilds on the live stores (toronto
-   ~4.6 h, the others ~2 h in sequence; brampton/burlington via the restores).
+2. Bring the seven stores to the new config: `catchup.py` the rehearsed stores up to the
+   live ones (minutes), verify each against live (stripped under the old config they must
+   equal it; `verify_restore.py`), copy them in. Fallback: full rebuilds on the live
+   stores (toronto ~4.6 h, the others ~2 h in sequence).
 3. Set `[tracked_since]` in the seven TOMLs to the swap day (scratch `tracked_since.py
    REPO DATE`), merge the branch, render once, read the docs diff, commit.
 4. All before the next 11:00 run: the old config importing into a converted store churns
@@ -56,9 +63,13 @@ Rewritten in place while the work runs. Plan: `2026-12-04-design-recalc-plan.md`
 
 - Go for the merge (= publication) and the live swap.
 - toronto CLASS_FAMILY_DESC: 2,211 of the 3,940 class changes are it alone (a sibling
-  point changed class; it oscillates with the export). Recommend re-ignoring it and
-  keeping ADDRESS_CLASS_DESC.
-- brampton 2026-11-22: keep held until the 2027-01-04 revisit; its rule "ignore
-  PROP_CODE_DESC" stops being true, so the note needs updating.
+  point changed class; it oscillates with the export). Recommend re-ignoring it (a strip
+  of the toronto store, not rehearsed yet) and keeping ADDRESS_CLASS_DESC: off the
+  oscillation days 1,704 of its changes stay and only 99 reverse.
+- Old technical verdicts on now-tracked fields still hold what the recalc was meant to
+  show (`tracked_flags.py`): peel-region 10-24 `[HOUSESTYLE]` 48,135 fills + 111 value
+  changes; durham 08-18 `[POSTAL_CODE]` 969 fills; brampton 11-22 `[PROP_CODE_DESC]` 299
+  class changes; kingston 09-13 6 refills; guelph 10-27 `[NAME]` its column note.
+  Re-rule (by hand) or keep held.
 - Verdicts on the 11 new flags (toronto oscillation reads technical).
 - The open decisions in DESIGN.md §6 "Gaps".
