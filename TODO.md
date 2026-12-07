@@ -102,16 +102,14 @@ Still open inside them (as of 2026-10-31):
       that has a few weeks); haldimand's ADDR_PT holds house suffixes on 19 of 25 filled
       rows (a cleanup would be ~50 retire+add pairs).
 
-**NAR units on our points: decision pending (2026-12-05, branch `claude/nar-units-946348`).**
-- [ ] Read [prototype-nar/UNITS.md](prototype-nar/UNITS.md) and decide its six open questions.
-      The NAR's unit rows attach to our points on a plain civic key: 99.3% of Toronto's
-      855k units (849,509 gained on 61,090 buildings), 97.5–99.7% in kitchener, mississauga
-      and london, 72% in grey's parcel layer; Mississauga gains only ~15–24k because
-      peel-region already lists most of its units. Proposed: a separate NAR tier store plus
-      a link table (never rows in a city store); the city's units win wherever any store
-      covering the municipality lists some; NAR unit changes are improvements or
-      withdrawals, one quiet line per vintage, never news. Nothing is built past the
-      prototype. The store and link table can be built now; the quiet line and the
+**NAR units on our points: decided 2026-12-06 (DESIGN.md §7), not built.**
+- [ ] Build it, back-office only: NAR releases as vault sources; `data/nar/nar.db` (identity
+      `ADDR_GUID`, one snapshot per vintage); `tools/nar_link.py` from
+      `prototype-nar/units/units.py match`, rebuilding `unit_link` for every point-layer
+      city after each vintage and after a re-key or re-baseline; parcel layers (grey-type)
+      skipped. Precedence and totals per §7. Match rates and pitfalls (ambiguous civics,
+      letter-in-number, Mississauga held by two stores) in
+      [prototype-nar/UNITS.md](prototype-nar/UNITS.md). The quiet per-vintage line and the
       improvement/withdrawal display wait on the design-recalc branch, which builds those.
 - [ ] Toronto store sits ~17 m off the NAR in a constant direction (ours 6 m N, 16 m E,
       median over 1:1 pairs; kitchener 0 m). Check toronto's source CRS handling.

@@ -223,3 +223,24 @@ Written 2026-12-04, when §2 was settled; the code above predates it. Nothing he
 - **Columns gone from every row**, the city-page note and the **comeback rule** (erase a
   removal or clear when the address returns) are not built.
 - **Verdict words**: flags still take business / technical / bug.
+
+### 7. NAR units on our points
+
+Owner, 2026-12-06, on `prototype-nar/UNITS.md` (match rates and reasoning there). Not built.
+
+- **A separate tier.** Each NAR release goes into the vault; the NAR lives in its own store
+  (`data/nar/nar.db`, identity `ADDR_GUID`, one snapshot per vintage) and attaches to our
+  points through a recomputed link table. NAR rows are never written into a city store.
+- **The city's units win.** At any civic where any store covering the municipality lists a
+  unit, the city's units are the list and the NAR's are only counted. NAR units show only
+  where the city lists none, always on our building's point; NAR coordinates are never shown.
+- **Never news.** A NAR release's unit changes are improvements, withdrawals or
+  reorganisations under §2, shown as one quiet line per release. A large new building gets
+  no special treatment.
+- **Back-office first.** Units stay off the public site until there is a per-address view
+  to hang them on. When they go public: only on published cities, with StatCan's
+  attribution line.
+- **Point layers only.** Parcel layers (grey-type: 72% attach, half the NAR's rural
+  locations lack a building point) get no NAR units until a better match exists.
+- **Kept out of the city's numbers.** Row counts, month totals and articles stay the
+  city's; a separate "+N units from the NAR" figure is allowed.

@@ -200,19 +200,14 @@ reassignments in one pair) is read off that line.
 - The NAR's own rows in municipalities we do not cover (the gap tier) are a separate
   decision, out of scope here.
 
-## Open decisions for the owner
+## Decisions (owner, 2026-12-06; settled in DESIGN.md §7)
 
-1. **Design**: NAR tier store plus link table, not rows in the city stores (above). Approve?
-2. **Precedence**: city's units win at any civic where it lists one (recommended), or union
-   the two lists with a dedupe rule, or NAR only where the city is a building-level layer?
-3. **Classing**: NAR unit changes are never news: improvement, withdrawal or
-   reorganisation, one quiet line per vintage. Agree, or should a large new building's
-   units (≥100) ride the city's "new address" event visibly?
-4. **Public or back-office first**: show units on city pages now, with the attribution above,
-   or keep them back-office until there is a per-address view to hang them on?
-5. **Parcel layers**: accept 72% in grey-type layers, or build the spatial tier (number +
-   nearest point) and audit it by hand first?
-6. **Totals**: keep NAR units out of the city's counts and articles (recommended)?
+1. **Design**: NAR tier store plus link table, not rows in the city stores. Approved.
+2. **Precedence**: the city's units win at any civic where any covering store lists one.
+3. **Classing**: never news; one quiet line per vintage. Large new buildings get nothing extra.
+4. **Back-office first**, until there is a per-address view to hang units on.
+5. **Parcel layers are skipped**: point layers only; no spatial tier for now.
+6. **Totals**: NAR units stay out of the city's counts and articles.
 
 ## Reproduce
 
