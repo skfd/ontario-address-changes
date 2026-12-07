@@ -118,6 +118,9 @@ Still open inside them (as of 2026-10-31):
       202507, 202512, 202606; 202512 came from postal-codes, prototype-nar/data lacked it).
       2022, 2023 and 202406 are also in postal-codes and read fine; loading them means
       rebuilding the store from 2022 (`nar_import.py` refuses an older release), ~15 min.
+- [ ] **Offsite backup grows by `data/nar/nar.db`** (several GB): `backup-offsite.ps1` sends all
+      of `data\` to restic. The store is rebuildable from the release zips, which kk-backups
+      already holds, so excluding `data/nar` would be reasonable. Owner's call; not changed.
 - [ ] Toronto store sits ~17 m off the NAR in a constant direction (ours 6 m N, 16 m E,
       median over 1:1 pairs; kitchener 0 m). Check toronto's source CRS handling.
 
