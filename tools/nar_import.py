@@ -134,6 +134,10 @@ def import_release(zip_path, data_dir):
     v = vintage_of(zip_path)
     filename = f"{v}.zip"
     conn = db.init_db(ds)
+    # 6M rows keyed on random GUIDs: SQLite's default 2 MB page cache turns every index
+    # insert into disk I/O (the first try wrote 4.5 GB of WAL in 10 min without finishing).
+    conn.execute("PRAGMA cache_size = -8000000")      # 8 GB
+    conn.execute("PRAGMA temp_store = MEMORY")
     if conn.execute("SELECT 1 FROM snapshots WHERE filename = ?", (filename,)).fetchone():
         print(f"{v}: already imported")
         conn.close()
@@ -148,7 +152,7 @@ def import_release(zip_path, data_dir):
     best = {}
     for rec in records(zip_path):
         best[rec["identity_key"]] = rec
-    recs = list(best.values())
+    recs = sorted(best.values(), key=lambda r: r["identity_key"])   # inserts in key order
     print(f"  {len(recs):,} addresses ({time.time() - t0:.0f} s)")
     content = hashlib.sha1()
     for line in sorted(f"{r['identity_key']}|{r['payload_hash']}" for r in recs):
@@ -168,7 +172,7 @@ def import_release(zip_path, data_dir):
     cols = ", ".join(COLS)
     if prev is None:
         conn.execute(f"INSERT INTO addresses (min_snapshot_id, max_snapshot_id, {cols}) "
-                     f"SELECT ?, ?, {cols} FROM staging", (curr_id, curr_id))
+                     f"SELECT ?, ?, {cols} FROM staging ORDER BY identity_key", (curr_id, curr_id))
         kept = 0
     else:
         kept = conn.execute("""
@@ -181,6 +185,7 @@ def import_release(zip_path, data_dir):
             INSERT INTO addresses (min_snapshot_id, max_snapshot_id, {cols})
             SELECT ?, ?, {cols} FROM staging s
             WHERE s.identity_key NOT IN (SELECT identity_key FROM addresses WHERE max_snapshot_id = ?)
+            ORDER BY s.identity_key
         """, (curr_id, curr_id, curr_id))
     conn.execute("DROP TABLE staging")
     conn.commit()
