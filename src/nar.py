@@ -65,6 +65,14 @@ DIRS = {"NORTH": "N", "N": "N", "SOUTH": "S", "S": "S", "EAST": "E", "E": "E", "
         "W": "W", "NORTHEAST": "NE", "NE": "NE", "NORTHWEST": "NW", "NW": "NW",
         "SOUTHEAST": "SE", "SE": "SE", "SOUTHWEST": "SW", "SW": "SW"}
 NAME_WORDS = {"SAINT": "ST", "STE": "ST", "MOUNT": "MT", "FORT": "FT"}
+# Stores whose canonical street is the bare name, with type and direction in their own props.
+# Without the rebuild a number on both halves of a road (Bristol Rd E / W) collapses to one key
+# and the name tier leaves it unmatched (prototype: mississauga 99.5% with it, peel 94.8% without).
+STREET_FROM_PROPS = {
+    "mississauga": ("STNAME", "SUFFIX", "DIRECTION"),
+    "peel-region": ("STREETNAME", "STREETTYPE", "STREETDIRECTION"),
+}
+
 # Types that lead the name in Ontario ("Highway 6", "Concession 2", "Sideroad 10").
 PREFIX_TYPES = {"HWY", "CONC", "SIDERD", "LINE", "RD", "TLINE", "RTE", "CH", "RUE", "AUT"}
 

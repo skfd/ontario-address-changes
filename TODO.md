@@ -102,15 +102,22 @@ Still open inside them (as of 2026-10-31):
       that has a few weeks); haldimand's ADDR_PT holds house suffixes on 19 of 25 filled
       rows (a cleanup would be ~50 retire+add pairs).
 
-**NAR units on our points: decided 2026-12-06 (DESIGN.md §7), not built.**
-- [ ] Build it, back-office only: NAR releases as vault sources; `data/nar/nar.db` (identity
-      `ADDR_GUID`, one snapshot per vintage); `tools/nar_link.py` from
-      `prototype-nar/units/units.py match`, rebuilding `unit_link` for every point-layer
-      city after each vintage and after a re-key or re-baseline; parcel layers (grey-type)
-      skipped. Precedence and totals per §7. Match rates and pitfalls (ambiguous civics,
-      letter-in-number, Mississauga held by two stores) in
-      [prototype-nar/UNITS.md](prototype-nar/UNITS.md). The quiet per-vintage line and the
-      improvement/withdrawal display wait on the design-recalc branch, which builds those.
+**NAR units on our points: built back-office 2026-12-06 (DESIGN.md §7).** The build item is in
+[TODO-archive/2026-12-06-nar-units.md](TODO-archive/2026-12-06-nar-units.md); the report is
+`logs/nar-units.md` (`tools/nar_link.py`).
+- [ ] **NAR releases as vault sources: parked.** address-vault's `Source` takes only
+      GeoJSON/shapefile (`addressvault/sources.py` `_VALID_FORMAT`), and a release is a zip of
+      CSVs, so this needs address-vault code (a CSV-zip format, a semi-annual schedule). Not
+      widened into that repo. Meanwhile the zips are safe: `~/Code/postal-codes/data/raw/nar`
+      holds all seven releases (2022 to 2026-06) and kk-backups copies them to R2 daily.
+- [ ] **On each new NAR release** (semi-annual; next expected ~2026-12/2027-01): put the zip
+      in `~/Code/postal-codes/data/raw/nar`, then `python tools/nar_import.py <zip>` and
+      `python tools/nar_link.py`. Re-run `nar_link.py` after any city re-key or re-baseline.
+      Not scheduled.
+- [ ] **Decision: load the older releases?** `data/nar/nar.db` starts at 202412 (202412,
+      202507, 202512, 202606; 202512 came from postal-codes, prototype-nar/data lacked it).
+      2022, 2023 and 202406 are also in postal-codes and read fine; loading them means
+      rebuilding the store from 2022 (`nar_import.py` refuses an older release), ~15 min.
 - [ ] Toronto store sits ~17 m off the NAR in a constant direction (ours 6 m N, 16 m E,
       median over 1:1 pairs; kitchener 0 m). Check toronto's source CRS handling.
 

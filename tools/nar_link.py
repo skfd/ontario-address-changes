@@ -113,8 +113,9 @@ def load_nar_release(conn, sid, munis):
     return result, counts
 
 
-def load_store(path, munis):
-    """-> (snapshot id, date, {municipality: {civic key: [OurRow]}}, {municipality: rows})."""
+def load_store(path, munis, street_props=None):
+    """-> (snapshot id, date, {municipality: {civic key: [OurRow]}}, {municipality: rows}).
+    street_props: (name, type, direction) props to rebuild a bare-name street from."""
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     snap = con.execute("SELECT id, downloaded FROM snapshots WHERE coalesce(skipped, 0) = 0 "
                        "ORDER BY id DESC LIMIT 1").fetchone()
@@ -124,16 +125,20 @@ def load_store(path, munis):
     sid, sdate = snap
     rows = con.execute(
         "SELECT identity_key, number, street, unit, longitude, latitude, "
-        "instr(coalesce(props, ''), ': \"Structure') > 0 FROM addresses "
+        "instr(coalesce(props, ''), ': \"Structure') > 0, "
+        + ("props" if street_props else "NULL") + " FROM addresses "
         "WHERE min_snapshot_id <= ? AND max_snapshot_id >= ?", (sid, sid)).fetchall()
     con.close()
     names = munis.assign([r[4] if r[4] is not None else float("nan") for r in rows],
                          [r[5] if r[5] is not None else float("nan") for r in rows])
     civics = collections.defaultdict(lambda: collections.defaultdict(list))
     per_muni = collections.Counter()
-    for (key, number, street, unit, lon, lat, structure), m in zip(rows, names):
+    for (key, number, street, unit, lon, lat, structure, props), m in zip(rows, names):
         if m is None or not number:
             continue
+        if street_props and props:
+            p = json.loads(props)
+            street = " ".join(str(p[k]) for k in street_props if p.get(k)) or street
         per_muni[m] += 1
         civics[m][nar.our_key(m, number, street)].append(
             nar.OurRow(key, nar.norm_unit(unit), lat, lon, bool(structure)))
@@ -160,7 +165,7 @@ def build(data_dir, logs_dir, polygons):
         path = os.path.join(data_dir, ds.slug, f"{ds.slug}.db")
         if not os.path.exists(path):
             continue
-        got = load_store(path, munis)
+        got = load_store(path, munis, nar.STREET_FROM_PROPS.get(ds.slug))
         if got is None:
             continue
         sid, sdate, civics, per_muni = got
@@ -255,10 +260,16 @@ def summarise(vintage, links, counts, meta, link_slugs, cur_units, prev_units, p
                     seen.add(l["loc_guid"])
                     total_gained += l["nar_units"]
             if prev_units is not None:
-                q = {"improvement": 0, "withdrawal": 0, "reorganisation": 0, "buildings_improved": 0}
+                q = {"improvement": 0, "withdrawal": 0, "reorganisation": 0, "buildings_improved": 0,
+                     "improvement_new_buildings": 0, "new_buildings": 0}
                 shown_now = {l["loc_guid"] for l in ls if l["shown"]}
                 for g in shown_now:
                     b = nar.quiet_line(prev_units.get(g, frozenset()), cur_units.get(g, frozenset()))
+                    if g not in prev_units:          # a building new in the NAR this release
+                        if b["improvement"]:
+                            q["improvement_new_buildings"] += b["improvement"]
+                            q["new_buildings"] += 1
+                        continue
                     for k, v in b.items():
                         q[k] += v
                     if b["improvement"]:
@@ -313,15 +324,17 @@ def write_report(report, logs_dir):
     L += ["", f"Parcel layers, no links (`nar_units = false`): {', '.join(sorted(skipped)) or 'none'}.", ""]
     for rel in rels[1:]:
         L += [f"## Quiet line, {rels[rels.index(rel) - 1]['vintage']} → {rel['vintage']}", "",
-              "At buildings where NAR units show. Improvement: units newly listed; withdrawal: no longer",
-              "listed; reorganisation: a removal and an addition at one building (a relabel). Never news.", "",
-              "| store | units listed (improvement) | buildings | no longer listed (withdrawal) | relabelled |",
-              "|---|---|---|---|---|"]
+              "At buildings where NAR units show. All improvements, withdrawals or reorganisations",
+              "(a removal and an addition at one building: a relabel) under DESIGN.md §2; never news.",
+              "Units of a building new in the NAR attach to the city's own \"new\" event, if any.", "",
+              "| store | units listed at standing buildings | buildings | units at buildings new in the NAR | new buildings | no longer listed (withdrawal) | relabelled |",
+              "|---|---|---|---|---|---|---|"]
         for slug, r in sorted(rel["stores"].items(), key=lambda kv: -((kv[1].get("quiet_line") or {}).get("improvement", 0))):
             q = r.get("quiet_line")
             if not q or not any(q.values()):
                 continue
             L.append(f"| {slug} | {q['improvement']:,} | {q['buildings_improved']:,} | "
+                     f"{q['improvement_new_buildings']:,} | {q['new_buildings']:,} | "
                      f"{q['withdrawal']:,} | {q['reorganisation']:,} |")
         L.append("")
     with open(os.path.join(logs_dir, "nar-units.md"), "w", newline="\n", encoding="utf-8") as fh:

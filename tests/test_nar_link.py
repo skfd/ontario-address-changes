@@ -203,12 +203,14 @@ def test_import_and_link_end_to_end():
         tower2 = [r for r in tower if r["ADDR_GUID"] != "t3"] + [
             _a("T", g, "100", "King", "ST", lab) for g, lab in (("t9", "3A"), ("t10", "10"), ("t11", "11"))]
         house2 = house + [_a("H", "h-bsmt", "8", "Elm", "ST", "BSMT")]
-        _release(r2, tower2 + house2, locs)
+        new = [_a("N", "n-base", "50", "Oak", "AVE"), _a("N", "n1", "50", "Oak", "AVE", "1"),
+               _a("N", "n2", "50", "Oak", "AVE", "2")]                       # a building new in the NAR
+        _release(r2, tower2 + house2 + new, locs + [{"LOC_GUID": "N", "BG_LATITUDE": "43.7", "BG_LONGITUDE": "-79.7"}])
 
         nar_import.main([r2, r1, "--data-dir", data])   # given out of order: sorted by release
         con = sqlite3.connect(os.path.join(data, "nar", "nar.db"))
         assert [r[0] for r in con.execute("SELECT filename FROM snapshots ORDER BY id")] == ["202507.zip", "202606.zip"]
-        assert con.execute("SELECT count(*) FROM addresses WHERE max_snapshot_id = 2").fetchone()[0] == len(tower2 + house2)
+        assert con.execute("SELECT count(*) FROM addresses WHERE max_snapshot_id = 2").fetchone()[0] == len(tower2 + house2 + new)
         assert con.execute("SELECT count(*) FROM addresses WHERE identity_key = 't1'").fetchone()[0] == 1   # unchanged span
         props = json.loads(con.execute("SELECT props FROM addresses WHERE identity_key = 't1'").fetchone()[0])
         assert props["LOC_GUID"] == "T" and "MAIL_STEET_DIR" not in props and "BG_X" not in props
@@ -217,7 +219,8 @@ def test_import_and_link_end_to_end():
 
         # toronto: a point layer listing no units; grey: a parcel layer listing a unit at the house
         _city_store(data, "toronto", [("tor-100", "100", "King St", None, -79.5, 43.5),
-                                      ("tor-8", "8", "Elm St", None, -79.6, 43.6)])
+                                      ("tor-8", "8", "Elm St", None, -79.6, 43.6),
+                                      ("tor-50", "50", "Oak Avenue", None, -79.7, 43.7)])
         _city_store(data, "grey", [("g-8", "8", "Elm Street", None, -79.6, 43.6),
                                    ("g-8u", "8", "Elm Street", "1", -79.6, 43.6)])
         poly = os.path.join(tmp, "poly.geojson")
@@ -230,13 +233,15 @@ def test_import_and_link_end_to_end():
                            "ORDER BY vintage, loc_guid").fetchall()
         con.close()
         assert rows == [("202507", "toronto", "H", "tor-8", 0, 0), ("202507", "toronto", "T", "tor-100", 3, 1),
-                        ("202606", "toronto", "H", "tor-8", 1, 0), ("202606", "toronto", "T", "tor-100", 5, 1)]
+                        ("202606", "toronto", "H", "tor-8", 1, 0), ("202606", "toronto", "N", "tor-50", 2, 1),
+                        ("202606", "toronto", "T", "tor-100", 5, 1)]
         latest = report["releases"][-1]["stores"]
-        assert latest["toronto"]["units_gained"] == 5 and latest["toronto"]["units_counted_only"] == 1
+        assert latest["toronto"]["units_gained"] == 7 and latest["toronto"]["units_counted_only"] == 1
         assert latest["toronto"]["unit_rate"] == 1.0
         assert latest["grey"]["point_layer"] is False and "units_gained" not in latest["grey"]
         assert latest["toronto"]["quiet_line"] == {"improvement": 2, "withdrawal": 0, "reorganisation": 1,
-                                                   "buildings_improved": 1}
+                                                   "buildings_improved": 1, "improvement_new_buildings": 2,
+                                                   "new_buildings": 1}
         md = open(os.path.join(logs, "nar-units.md"), encoding="utf-8").read()
         assert "| toronto |" in md and "grey" in md
     finally:
