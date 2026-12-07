@@ -126,9 +126,41 @@ def _update_serial(datasets, args, tiers=None):
     return done, failed, refused
 
 
+# Hosts that serve many tracked sources and should see one pull at a time.
+# cgis.com hosts every SLIMS client (timmins, lanark and the viewer-probe
+# municipalities, 2026-12-05: 7 sources, heading for ~30); each pull is a ~1 MB
+# viewer page plus two whole-dataset exports. Their stores are small, so the
+# size-sorted queue put them all at its tail, where six workers would have hit
+# the host at once. A serial host's datasets run as one chain on one worker,
+# with SERIAL_HOST_PAUSE seconds between pulls.
+SERIAL_HOSTS = frozenset({"www.cgis.com", "cgis.com"})
+SERIAL_HOST_PAUSE = 5
+
+
+def _host(ds):
+    from urllib.parse import urlsplit
+    return (urlsplit(ds.data_url).hostname or "").lower()
+
+
+def _parallel_tasks(queue):
+    """Split a size-ordered queue into worker tasks: one list per dataset,
+    except that every dataset on a SERIAL_HOSTS host joins its host's single
+    chain. Chains go first: a chain of small pulls is long in total, and it
+    holds only one worker."""
+    chains, singles = {}, []
+    for ds in queue:
+        host = _host(ds)
+        if host in SERIAL_HOSTS:
+            chains.setdefault(host, []).append(ds)
+        else:
+            singles.append([ds])
+    return list(chains.values()) + singles
+
+
 def _update_parallel(datasets, args, tiers=None):
     """Run each city as a worker subprocess (update --city X --no-report),
-    printing each city's output as a block when it finishes."""
+    printing each city's output as a block when it finishes. Datasets on a
+    SERIAL_HOSTS host run one after another on a single worker."""
     import subprocess
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -140,7 +172,7 @@ def _update_parallel(datasets, args, tiers=None):
     tiers = tiers or {}
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
-    def worker(ds):
+    def run_one(ds):
         cmd = [sys.executable, os.path.abspath(__file__),
                "update", "--city", ds.slug, "--no-report",
                "--probe", tiers.get(ds.slug, "full")]
@@ -151,22 +183,31 @@ def _update_parallel(datasets, args, tiers=None):
                               encoding="utf-8", errors="replace", env=env)
         return ds, proc, time.perf_counter() - t0
 
+    def worker(task):
+        results = []
+        for i, ds in enumerate(task):
+            if i:
+                time.sleep(SERIAL_HOST_PAUSE)
+            results.append(run_one(ds))
+        return results
+
     done = []
     failed = []
     refused = []
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        for future in as_completed([pool.submit(worker, ds) for ds in queue]):
-            ds, proc, secs = future.result()
-            print(proc.stdout, end="")
-            if proc.returncode == 0:
-                _record_timing(ds.slug, secs)
-                done.append(ds)
-            else:
-                if proc.stderr:
-                    print(proc.stderr, end="")
-                failed.append(ds)
-                if proc.returncode == EXIT_REFUSED_ONLY:
-                    refused.append(ds)
+        futures = [pool.submit(worker, task) for task in _parallel_tasks(queue)]
+        for future in as_completed(futures):
+            for ds, proc, secs in future.result():
+                print(proc.stdout, end="")
+                if proc.returncode == 0:
+                    _record_timing(ds.slug, secs)
+                    done.append(ds)
+                else:
+                    if proc.stderr:
+                        print(proc.stderr, end="")
+                    failed.append(ds)
+                    if proc.returncode == EXIT_REFUSED_ONLY:
+                        refused.append(ds)
     done.sort(key=lambda ds: ds.slug)
     failed.sort(key=lambda ds: ds.slug)
     return done, failed, refused
