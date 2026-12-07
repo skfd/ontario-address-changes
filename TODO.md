@@ -125,8 +125,8 @@ Still open inside them (as of 2026-10-31):
 - [ ] **Low NAR match rates (below 75%, 2026-12-06 run):** hastings 62%, kingsville 70%, lanark 71%,
       blue-mountains 72%, sdg 73%, prince-edward-county 74%, wellington 74% (grey-assigned-addresses
       4% is a partial layer). All are point layers, so `nar_units` stays true; likely street-name
-      spelling gaps between their streets and the NAR's. Sample the unmatched NAR civics in
-      `logs/nar-units.json` before adding vocabulary to `src/nar.py`.
+      spelling gaps between their streets and the NAR's. Sample the NAR unit rows in their
+      municipalities that have no `unit_link` row (nar.db) before adding vocabulary to `src/nar.py`.
 - [ ] **The NAR stopped publishing ~18% of building points from 202507** (blank `BG_*`; 202412's
       `REPPOINT_*` covered all). At those buildings the nearest-point tie-break falls back to
       Structure. 202606's blockface point `BF_REPPOINT_*` could stand in for linking only. Not done.
