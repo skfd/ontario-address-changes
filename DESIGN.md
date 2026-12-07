@@ -226,7 +226,11 @@ Written 2026-12-04, when §2 was settled; the code above predates it. Nothing he
 
 ### 7. NAR units on our points
 
-Owner, 2026-12-06, on `prototype-nar/UNITS.md` (match rates and reasoning there). Not built.
+Owner, 2026-12-06, on `prototype-nar/UNITS.md` (match rates and reasoning there). Built
+back-office the same day: `tools/nar_import.py` loads a release into `data/nar/nar.db`,
+`tools/nar_link.py` rebuilds its `unit_link` table and writes `logs/nar-units.md`; rules in
+`src/nar.py`; a parcel layer carries `nar_units = false` in its TOML. The quiet line and the
+improvement/withdrawal display are not built (they come with the §6 gaps).
 
 - **A separate tier.** Each NAR release goes into the vault; the NAR lives in its own store
   (`data/nar/nar.db`, identity `ADDR_GUID`, one snapshot per vintage) and attaches to our

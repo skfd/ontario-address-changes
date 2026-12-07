@@ -202,6 +202,9 @@ reassignments in one pair) is read off that line.
 
 ## Decisions (owner, 2026-12-06; settled in DESIGN.md §7)
 
+Built back-office on 2026-12-06: `tools/nar_import.py`, `tools/nar_link.py`, `src/nar.py`;
+the report is `logs/nar-units.md`. This prototype (`units/units.py`) is kept as the record.
+
 1. **Design**: NAR tier store plus link table, not rows in the city stores. Approved.
 2. **Precedence**: the city's units win at any civic where any covering store lists one.
 3. **Classing**: never news; one quiet line per vintage. Large new buildings get nothing extra.
