@@ -40,6 +40,7 @@ class Dataset:
     keep_fields: list = field(default_factory=list)  # ignored fields still stored in props for consumers
     classes: dict = field(default_factory=dict)  # change class -> source props (see _VALID_CLASSES)
     retired_values: list = field(default_factory=list)  # status values meaning retired: such a flip reads as a removal (diff.compute_diff)
+    nar_units: bool = True  # false: a parcel layer -- no NAR unit links (DESIGN.md §7, tools/nar_link.py)
 
     @property
     def has_street(self):
@@ -151,6 +152,10 @@ def _parse(path):
             if on:
                 raise ValueError(f"{path}: unit_from_full and {other} - pick one")
 
+    nar_units = raw.get("nar_units", True)
+    if not isinstance(nar_units, bool):
+        raise ValueError(f"{path}: nar_units must be true or false")
+
     identity = raw.get("identity", {})
     # Geometry is the default disambiguator for a synthesized key. Dropping it
     # without adding another one would collapse every same-address row onto one
@@ -198,6 +203,7 @@ def _parse(path):
         keep_fields=keep,
         classes=classes,
         retired_values=[str(v) for v in raw.get("retired_values", [])],
+        nar_units=nar_units,
     )
 
 

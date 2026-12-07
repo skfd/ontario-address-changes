@@ -6,6 +6,8 @@ provider = "Gorham and Ware (Lakehead Region Conservation Authority map service)
 data_url = "https://co-gis.nvca.on.ca:6443/arcgis/rest/services/LRCA/LRCA_Municipal/MapServer/39"
 access = "arcgis"
 format = "geojson"
+# Parcel polygons, not address points: no NAR unit links (DESIGN.md §7, owner 2026-12-06).
+nar_units = false
 # Native layer SR; the geojson export arrives in WGS84, so this guards a future export-CRS switch.
 source_crs = "EPSG:3857"
 license_name = ""
