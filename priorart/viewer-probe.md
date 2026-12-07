@@ -6,6 +6,12 @@ behalf). Scope: every municipality in `priorart/cache/gaps.csv` whose sibling-ca
 `layer`: 52 rows below), plus a cheap sweep of the 99 `none` ones as CGIS SLIMS clients,
 which found six more. Journal: `journal/2026-12-05-viewer-probe.md`.
 
+**Updated 2026-12-07** (owner's answers; `journal/2026-12-07-viewer-probe-onboarding.md`): the
+21 ready CGIS clients and Huron Shores are onboarded, and so are the clean parcel fallbacks for
+Essex, Espanola, Red Lake, and Deep River with Head, Clara and Maria (one county-wide
+`renfrew-parcels`). Kearney and Armstrong stay queued in TODO.md §2. Belleville and Fort
+Frances stay listed only.
+
 ## What the viewers turned out to be
 
 - **CGIS "publicmaps" (SLIMS Viewer)** - 28 of the 52 point at cgis.com. The SLIMS clients
@@ -25,7 +31,7 @@ which found six more. Journal: `journal/2026-12-05-viewer-probe.md`.
   calls; the one public map ("St Thomas Public") sits behind a terms-and-conditions Accept. Not
   accepted, not probed further; nothing the vault can pull either way.
 
-Verdicts: **onboard** (done this session), **ready** (point layer verified, queued in TODO.md),
+Verdicts: **onboard** (done; dated 12-05 or 12-07), **ready** (point layer verified, queued in TODO.md),
 **fallback** (parcels carrying civic addresses only - owner decision), **dead** (nothing
 pullable), **skip** (covered elsewhere).
 
@@ -40,7 +46,7 @@ MultiPoint explode; "join" is the share of civic rows that found a parcel `locat
 | St Thomas | 20,169 | CartoVista cmap2.stthomas.ca/CartoVistaServer/maps/view | proprietary DataServices; map behind a terms Accept | - | - | site disclaimer | dead for the vault; lead: Thames Valley DSB `addresspoints-20220127v4` (Jan 2022 merge, no licence) |
 | Lakeshore | 16,206 | Geocortex maps.lakeshore.ca -> gisweb.countyofessex.ca LakeshorePortal `Cloud_Public` | gis.lakeshore.ca/arcgis/rest/services `Fire/FireFieldMap/MapServer/10` "Address Point" (same rows: `Other/FindPollingStation/MapServer/1`; `Geocortex/GeoEss_REST_Secured/MapServer/170`, the service the public site loads, 504s on query) | 16,789 | 2026-12-04 | none published | **onboard** `lakeshore` |
 | Clarence-Rockland | 11,347 | Geocortex alacarte.prescott-russell.on.ca | token-gated; public site shows parcels only | - | - | - | dead |
-| Essex | 9,584 | Geocortex maps.essex.ca -> gisweb Essex `Public` | gisservices.countyofessex.ca `Essex/EssexGE/MapServer/26` "Essex Assessment_light" (ARN + CIVIC only). Points: only `Essex_Fire_Mobile/MapServer/7` trailer-park/condo (1,352). `EssexGE/25`, `Essex_Fire_Mobile/8` join owner names. `Planning/CoastalResilience/MapServer/101` "Address Pts" is a Leamington-only coastal-study geocode (10,760 there, 0 in Essex or LaSalle) | 9,682 parcels | not stamped | none published | fallback (clean) |
+| Essex | 9,584 | Geocortex maps.essex.ca -> gisweb Essex `Public` | gisservices.countyofessex.ca `Essex/EssexGE/MapServer/26` "Essex Assessment_light" (ARN + CIVIC only). Points: only `Essex_Fire_Mobile/MapServer/7` trailer-park/condo (1,352). `EssexGE/25`, `Essex_Fire_Mobile/8` join owner names. `Planning/CoastalResilience/MapServer/101` "Address Pts" is a Leamington-only coastal-study geocode (10,760 there, 0 in Essex or LaSalle) | 9,682 parcels | not stamped | none published | **onboard** `essex` (parcels, 12-07) |
 | Russell | 8,523 | Prescott-Russell Geocortex | token-gated | - | - | - | dead |
 | Port Hope | 8,141 | Northumberland servers | - | - | - | - | skip: pvnc covers |
 | Kenora | 7,847 | kenora.maps.arcgis.com | services1.arcgis.com/JRuvhl3gJt1CdF2J `Ownership/FeatureServer/0`: roll numbers only | 9,861 parcels | 2026-06 | none | dead (no address) |
@@ -57,57 +63,59 @@ MultiPoint explode; "join" is the share of civic rows that found a parcel `locat
 | Kapuskasing | 4,326 | CGIS publicmaps `Kapuskasing` | civic 103662 joined to Assessment Parcels 107064 | 3,526 (100%) | 2026-11-24 | CGIS disclaimer only | **onboard** `kapuskasing` |
 | Fort Frances | 4,040 | toff.maps.arcgis.com (private org) | services3.arcgis.com/9ouU7arjjeTIH2K0 `Fort_Frances_Infrastructure/FeatureServer/13` Property_Lines, ADDRESS + STREETNAME | 3,806 parcels (3,374 numbered) | 2022-03-04 | none | fallback (frozen since 2022) |
 | Champlain | 4,023 | Prescott-Russell Geocortex | token-gated | - | - | - | dead |
-| Espanola | 2,564 | AGOL WAB espanola.maps.arcgis.com | services5.arcgis.com/hBzKXYlsDR65jdAs `parcel_3_view/FeatureServer/0`, Location only | 2,744 parcels (2,702 with Location) | 2026-07-22 | none | fallback (clean) |
+| Espanola | 2,564 | AGOL WAB espanola.maps.arcgis.com | services5.arcgis.com/hBzKXYlsDR65jdAs `parcel_3_view/FeatureServer/0`, Location only | 2,744 parcels (2,702 with Location) | 2026-07-22 | none | **onboard** `espanola` (parcels, 12-07) |
 | East Ferris | 2,180 | CGIS publicmaps `EastFerris` | civic 49684 joined to Parcels 49682 | 2,962 (99.8%) | 2026-06-24 | CGIS (no disclaimer text on page) | **onboard** `east-ferris` |
 | Iroquois Falls | 2,101 | CGIS publicmaps `IroquoisFalls` | civic 60404 joined to Parcels 60402 | 3,706 (83.2%) | 2026-09-01 | CGIS (no disclaimer text on page) | **onboard** `iroquois-falls` |
-| Deep River | 1,983 | Renfrew VertiGIS (renfrewcounty.geocortex.com) | county `SiteStructureAddressPoint` has no Deep River rows (A3); `CountyPublic_PropertyParcelData/FeatureServer/1` roll prefix 4796 (Street_Num, Street_Name, no owner) | 2,066 parcels (1,898 numbered) | 2026-11-03 | county Hub: no redistribution without permission | fallback (clean) |
+| Deep River | 1,983 | Renfrew VertiGIS (renfrewcounty.geocortex.com) | county `SiteStructureAddressPoint` has no Deep River rows (A3); `CountyPublic_PropertyParcelData/FeatureServer/1` roll prefix 4796 (Street_Num, Street_Name, no owner) | 2,066 parcels (1,898 numbered) | 2026-11-03 | county Hub: no redistribution without permission | **onboard** `renfrew-parcels` (county-wide, 12-07) |
 | Casselman | 1,802 | Prescott-Russell Geocortex | token-gated | - | - | - | dead |
-| Red Lake | 1,779 | gisportal.redlake.ca (0 public items) | arcgis.redlake.ca:6443 `Property` folder: token required. `Hosted/WebOwn_GeneralDispView/FeatureServer/0` addr_civic + roll + disposition | 3,284 parcels | 2026-03-17 | none | fallback (clean) |
-| Callander | 1,772 | CGIS publicmaps `Callander` | civic 90348 joined to Parcel Boundaries 90332 | 2,332 (100%) | 2026-08-19 | CGIS disclaimer only | ready |
+| Red Lake | 1,779 | gisportal.redlake.ca (0 public items) | arcgis.redlake.ca:6443 `Property` folder: token required. `Hosted/WebOwn_GeneralDispView/FeatureServer/0` addr_civic + roll + disposition | 3,284 parcels | 2026-03-17 | none | **onboard** `red-lake` (parcels, 12-07; 3,280 after 4 duplicates) |
+| Callander | 1,772 | CGIS publicmaps `Callander` | civic 90348 joined to Parcel Boundaries 90332 | 2,332 (100%) | 2026-08-19 | CGIS disclaimer only | **onboard** `callander` (12-07) |
 | Blind River | 1,644 | CGIS publicmaps `BlindRiver` | 10 datasets, no civic or parcel dataset | - | - | - | dead |
-| Magnetawan | 1,609 | CGIS publicmaps `Magnetawan` | civic 51292 joined to Parcels 51678 | 2,454 (100%) | 2026-12-04 | CGIS | ready |
+| Magnetawan | 1,609 | CGIS publicmaps `Magnetawan` | civic 51292 joined to Parcels 51678 | 2,454 (100%) | 2026-12-04 | CGIS | **onboard** `magnetawan` (12-07) |
 | Perry | 1,568 | CGIS CommunityPAL (legacy) | no SLIMS client | - | - | - | dead |
 | East Hawkesbury | 1,533 | Prescott-Russell Geocortex | token-gated | - | - | - | dead |
 | Marathon | 1,528 | none (PDF maps; old viewer page redirects) | not a CGIS SLIMS client | - | - | - | dead |
-| Atikokan | 1,471 | CGIS publicmaps `Atikokan` | civic 51712 joined to Parcel Boundaries 51710 | 2,115 (90.8%) | 2026-04-13 | CGIS | ready |
-| Powassan | 1,442 | CGIS publicmaps `Powassan` | civic 85292 joined to Assessment Parcels 87132 | 1,632 (100%) | 2026-08-20 | CGIS | ready |
+| Atikokan | 1,471 | CGIS publicmaps `Atikokan` | civic 51712 joined to Parcel Boundaries 51710 | 2,115 (90.8%) | 2026-04-13 | CGIS | **onboard** `atikokan` (12-07) |
+| Powassan | 1,442 | CGIS publicmaps `Powassan` | civic 85292 joined to Assessment Parcels 87132 | 1,632 (100%) | 2026-08-20 | CGIS | **onboard** `powassan` (12-07) |
 | Neebing | 1,221 | CGIS CommunityPAL (legacy) | no SLIMS client | - | - | - | dead |
 | Black River-Matheson | 1,172 | CGIS CommunityPAL (legacy) | no SLIMS client | - | - | - | dead |
-| Bonfield | 1,122 | CGIS publicmaps `Bonfield` | civic 98102 joined to Property Boundaries 99756 | 1,390 (100%) | 2026-11-03 | CGIS | ready |
-| Armour | 1,063 | CGIS publicmaps `Armour` | civic 43388 joined to Parcel Boundaries 90372 | 1,591 (100%) | 2026-08-20 | CGIS | ready |
-| Kearney | 1,049 | CGIS publicmaps `Kearney` | civic 1632 vs Parcels 51386: **0% join** (roll formats differ); civic alone has numbers only | 2,252 | - | CGIS | not ready: needs a join check (CPAL Address Search 51384 may be the better partner) |
-| Strong | 889 | CGIS publicmaps `Strong` | civic 35544 joined to Parcels 94620 | 1,223 (100%) | 2026-09-03 | CGIS | ready |
-| McMurrich/Monteith | 700 | CGIS publicmaps `McMurrichMonteith` | civic 92650 joined to Parcel Boundaries 94728 | 1,014 (100%) | 2026-10-27 | CGIS | ready |
-| Chisholm | 614 | CGIS publicmaps `Chisholm` | civic 34702 joined to Parcel Boundaries 98464 | 787 (100%) | 2026-09-17 | CGIS | ready |
-| Burk's Falls | 543 | CGIS publicmaps `BurksFalls` | civic 42594 joined to Parcel Boundaries 98548 | 522 (100%) | 2026-09-21 | CGIS | ready |
-| Ryerson | 532 | CGIS publicmaps `Ryerson` | civic 99194 joined to Parcel Boundaries 99290 | 892 (100%) | 2026-10-09 | CGIS | ready |
-| Papineau-Cameron | 514 | CGIS publicmaps `Papineau-Cameron` | civic 90370 joined to Parcel Boundaries 90368 | 826 (99.7%) | 2026-08-20 | CGIS | ready |
-| South River | 512 | CGIS publicmaps `SouthRiver` | civic 51550 joined to Land Parcels 51542 | 764 (91.8%) | 2025-11-24 | CGIS | ready (42 number+roll+5dp collisions: check identity) |
-| Moosonee | 502 | CGIS publicmaps `Moosonee` | civic 39122 joined to Parcel Boundaries 94614 | 698 (100%) | 2026-09-01 | CGIS | ready |
-| Sundridge | 465 | CGIS publicmaps `Sundridge` | civic 45414 joined to Parcel Boundaries 98470 | 667 (100%) | 2026-09-18 | CGIS | ready |
-| Chapple | 300 | CGIS publicmaps `Chapple` | civic 58542 joined to Parcels Boundaries 95070 | 415 (100%) | 2026-09-17 | CGIS | ready |
-| Calvin | 287 | CGIS publicmaps `Calvin` | civic 103788 joined to Parcel Boundaries 103786 | 396 (100%) | 2026-11-26 | CGIS | ready |
-| Head, Clara and Maria | 169 | Renfrew VertiGIS | county points hold 3 rows; `CountyPublic_PropertyParcelData/1` roll prefix 4798 | 602 parcels (336 numbered) | 2026-11-03 | county Hub: no redistribution | fallback (clean, tiny) |
+| Bonfield | 1,122 | CGIS publicmaps `Bonfield` | civic 98102 joined to Property Boundaries 99756 | 1,390 (100%) | 2026-11-03 | CGIS | **onboard** `bonfield` (12-07) |
+| Armour | 1,063 | CGIS publicmaps `Armour` | civic 43388 joined to Parcel Boundaries 90372 | 1,591 (100%) | 2026-08-20 | CGIS | **onboard** `armour` (12-07) |
+| Kearney | 1,049 | CGIS publicmaps `Kearney` | civic 1632 vs Parcels 51386: **0% join** (roll formats differ); civic alone has numbers only | 2,252 | - | CGIS | queued: re-checked 12-07, both parcel exports (51386 and CPAL Address Search 51384, a polygon layer) carry no attributes, only the roll key, so no street name reaches the export |
+| Strong | 889 | CGIS publicmaps `Strong` | civic 35544 joined to Parcels 94620 | 1,223 (100%) | 2026-09-03 | CGIS | **onboard** `strong` (12-07) |
+| McMurrich/Monteith | 700 | CGIS publicmaps `McMurrichMonteith` | civic 92650 joined to Parcel Boundaries 94728 | 1,014 (100%) | 2026-10-27 | CGIS | **onboard** `mcmurrich-monteith` (12-07) |
+| Chisholm | 614 | CGIS publicmaps `Chisholm` | civic 34702 joined to Parcel Boundaries 98464 | 787 (100%) | 2026-09-17 | CGIS | **onboard** `chisholm` (12-07) |
+| Burk's Falls | 543 | CGIS publicmaps `BurksFalls` | civic 42594 joined to Parcel Boundaries 98548 | 522 (100%) | 2026-09-21 | CGIS | **onboard** `burks-falls` (12-07) |
+| Ryerson | 532 | CGIS publicmaps `Ryerson` | civic 99194 joined to Parcel Boundaries 99290 | 892 (100%) | 2026-10-09 | CGIS | **onboard** `ryerson` (12-07) |
+| Papineau-Cameron | 514 | CGIS publicmaps `Papineau-Cameron` | civic 90370 joined to Parcel Boundaries 90368 | 826 (99.7%) | 2026-08-20 | CGIS | **onboard** `papineau-cameron` (12-07) |
+| South River | 512 | CGIS publicmaps `SouthRiver` | civic 51550 joined to Land Parcels 51542 | 764 (91.8%) | 2025-11-24 | CGIS | **onboard** `south-river` (12-07; the 42 collisions are exact duplicate unnumbered points, dropped: 722 rows) |
+| Moosonee | 502 | CGIS publicmaps `Moosonee` | civic 39122 joined to Parcel Boundaries 94614 | 698 (100%) | 2026-09-01 | CGIS | **onboard** `moosonee` (12-07) |
+| Sundridge | 465 | CGIS publicmaps `Sundridge` | civic 45414 joined to Parcel Boundaries 98470 | 667 (100%) | 2026-09-18 | CGIS | **onboard** `sundridge` (12-07) |
+| Chapple | 300 | CGIS publicmaps `Chapple` | civic 58542 joined to Parcels Boundaries 95070 | 415 (100%) | 2026-09-17 | CGIS | **onboard** `chapple` (12-07) |
+| Calvin | 287 | CGIS publicmaps `Calvin` | civic 103788 joined to Parcel Boundaries 103786 | 396 (100%) | 2026-11-26 | CGIS | **onboard** `calvin` (12-07) |
+| Head, Clara and Maria | 169 | Renfrew VertiGIS | county points hold 3 rows; `CountyPublic_PropertyParcelData/1` roll prefix 4798 | 602 parcels (336 numbered) | 2026-11-03 | county Hub: no redistribution | **onboard** `renfrew-parcels` (county-wide, 12-07) |
 
 ### Found by the CGIS sweep of the `none` municipalities
 
 | Municipality | NAR rows | Client | Datasets | Count | Edited | Verdict |
 |---|---:|---|---|---:|---|---|
-| Cochrane | 2,843 | `Cochrane` | civic 59764 joined to Assessment Parcels 59768 | 2,600 (99.1%) | 2026-07-30 | ready (head of queue) |
-| Huron Shores | 1,215 | `HuronShores` | civic 40892 (`street_number` empty; number in `address_with_qualifier`) joined to Parcels 71394 | 1,736 (100%) | 2026-12-01 | not ready: field map must use `address_with_qualifier` |
-| Mattawa | 992 | `Mattawa` | civic 79288 joined to Parcel Boundaries 79290 | 872 (100%) | 2026-05-13 | ready |
-| Smooth Rock Falls | 634 | `SmoothRockFalls` | civic 79296 joined to Parcel Boundaries 79294 | 727 (100%) | 2026-08-11 | ready |
-| Armstrong | 425 | `Armstrong` | "Address" 11116 (`address_street_number`) + Assessment Parcels 87154 (`address_formatted`) | - | - | not ready: the fetcher wants `street_number` / `location`; needs a column-name option |
-| Joly | 158 | `Joly` | civic 95120 joined to Parcel Boundaries 98082 | 313 (100%) | 2026-11-24 | ready |
+| Cochrane | 2,843 | `Cochrane` | civic 59764 joined to Assessment Parcels 59768 | 2,600 (99.1%) | 2026-07-30 | **onboard** `cochrane` (12-07) |
+| Huron Shores | 1,215 | `HuronShores` | civic 40892 (`street_number` empty; number in `address_with_qualifier`) joined to Parcels 71394 | 1,736 (100%) | 2026-12-01 | **onboard** `huron-shores` (12-07, number = `address_with_qualifier`) |
+| Mattawa | 992 | `Mattawa` | civic 79288 joined to Parcel Boundaries 79290 | 872 (100%) | 2026-05-13 | **onboard** `mattawa` (12-07) |
+| Smooth Rock Falls | 634 | `SmoothRockFalls` | civic 79296 joined to Parcel Boundaries 79294 | 727 (100%) | 2026-08-11 | **onboard** `smooth-rock-falls` (12-07) |
+| Armstrong | 425 | `Armstrong` | "Address" 11116 (`address_street_number`) + Assessment Parcels 87154 (`address_formatted`) | - | - | queued: the vault fetcher wants `street_number` / `location`; needs a column-name option in address-vault |
+| Joly | 158 | `Joly` | civic 95120 joined to Parcel Boundaries 98082 | 313 (100%) | 2026-11-24 | **onboard** `joly` (12-07) |
 
 ## Licences
 
-None of the onboarded or ready layers carries a licence. Lakeshore's server has no
-copyrightText and the Geocortex landing page is a liability disclaimer. The CGIS clients show
-CGIS's CommunityPAL "Users Should Confirm Information" disclaimer (same text on every client
-that shows one; East Ferris and Iroquois Falls show none); the only OGL-Ontario line on those
+None of the onboarded layers carries a licence. Lakeshore's server has no copyrightText and
+the Geocortex landing page is a liability disclaimer. The CGIS clients show CGIS's standard
+viewer disclaimer ("CGIS conducts reasonable ..."; four slightly different wordings across the
+21 read on 2026-12-07); East Ferris, Iroquois Falls, Cochrane, Magnetawan, Mattawa, Smooth Rock
+Falls and Huron Shores show none; the only OGL-Ontario line on those
 pages is the attribution of the LIO basemap tiles, not the municipal data. All onboarded
-datasets are `publish_reports = false`, `osm_compatible = "unknown-review"`.
+datasets are `publish_reports = false`, `osm_compatible = "unknown-review"`, except
+`renfrew-parcels`, which carries the county's restrictive disclaimer like `renfrew` (`red-review`).
 
 ## Privacy note on parcel fallbacks
 
@@ -115,5 +123,7 @@ The vault's arcgis fetcher asks for `outFields=*`, so pulling a parcel layer arc
 column. Belleville's MPAC layer and Essex's assessment layers 25 / Fire_Mobile 8 carry owner
 names; they are listed for completeness, not as candidates. The clean ones (Essex
 `_light`, Espanola, Red Lake GeneralDispView, Renfrew county parcels for Deep River and HCM)
-carry no personal data. CGIS pulls archive only the civic points plus the joined `location`;
+carry no personal data; their full field lists were re-read on 2026-12-07 before onboarding.
+They are marked `nar_units = false`, the existing parcel-layer flag the NAR unit build skips
+(src/registry.py, as on grey and windsor). CGIS pulls archive only the civic points plus the joined `location`;
 the parcels' other columns never reach the vault.

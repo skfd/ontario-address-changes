@@ -62,33 +62,22 @@ the order to work them):
 | — | Belleville, Northumberland, Kenora | still no machine-readable layer (re-probed 2026-10-30, unchanged) | quarterly re-probe, next ~2027-01-30 |
 
 **Viewer-probe queue, 2026-12-05** ([priorart/viewer-probe.md](priorart/viewer-probe.md) has the
-evidence; six onboarded that day: lakeshore, west-nipissing, temiskaming-shores, kapuskasing,
-east-ferris, iroquois-falls). Every ready row is a CGIS SLIMS client the vault's `slims` access
-pulls as is: clone `datasets/east-ferris.toml`, swap client, ids, counts and terms, baseline.
-- [ ] Licence asks for the six (LICENSING.md, 2026-12-05 section): Lakeshore GIS, and the five
-      CGIS municipalities (the lanark / timmins ask, same wording).
-- [ ] **Before working the ready rows:** cgis.com now serves 7 tracked sources and would serve 28.
-      Check whether the daily run's parallel workers can hit one host at once (each CGIS pull is
-      a ~1 MB viewer page plus two exports) and serialise same-host pulls if so.
-- [ ] **Ready, biggest first** (client: civic id / parcel id, points, join): Cochrane 59764/59768
-      2,600 99.1%; Callander 90348/90332 2,332; Magnetawan 51292/51678 2,454; Atikokan
-      51712/51710 2,115 90.8%; Powassan 85292/87132 1,632; Bonfield 98102/99756 1,390; Armour
-      43388/90372 1,591; Mattawa 79288/79290 872; Strong 35544/94620 1,223; McMurrichMonteith
-      92650/94728 1,014; SmoothRockFalls 79296/79294 727; Chisholm 34702/98464 787; BurksFalls
-      42594/98548 522; Ryerson 99194/99290 892; Papineau-Cameron 90370/90368 826; SouthRiver
-      51550/51542 764 (42 synth collisions - check identity first); Moosonee 39122/94614 698;
-      Sundridge 45414/98470 667; Chapple 58542/95070 415; Calvin 103788/103786 396; Joly
-      95120/98082 313.
-- [ ] **Not ready, small code or config first:** Kearney (civic 1632 joins 0% to Parcels 51386 -
-      try CPAL Address Search 51384); Huron Shores (number is in `address_with_qualifier`, not
-      `street_number`); Armstrong (columns `address_street_number` / `address_formatted` - the
-      fetcher needs a column-name option).
-- [ ] **Parcel fallbacks, owner decision** (no point layer exists; parcels carry the civic
-      address). Clean, no personal data: Essex `EssexGE/MapServer/26` (9,682), Espanola
-      `parcel_3_view` (2,744), Red Lake `WebOwn_GeneralDispView` (3,284), Deep River and Head,
-      Clara & Maria from Renfrew `CountyPublic_PropertyParcelData` (roll prefixes 4796 / 4798).
-      Not candidates as they stand, because a pull archives every column: Belleville (owner-
-      derived VADIM code, frozen 2025-01), Fort Frances (frozen 2022-03).
+evidence). Onboarded: six on 2026-12-05 (lakeshore, west-nipissing, temiskaming-shores,
+kapuskasing, east-ferris, iroquois-falls); on 2026-12-07 the 21 ready CGIS clients, huron-shores,
+and the parcel layers essex, espanola, red-lake and renfrew-parcels. Closed items:
+[TODO-archive/2026-12-07-viewer-probe-queue.md](TODO-archive/2026-12-07-viewer-probe-queue.md).
+- [ ] Licence asks (LICENSING.md, 2026-12-05 and 2026-12-07 sections): Lakeshore GIS; the 27
+      CGIS municipalities (the lanark / timmins ask, same wording); Essex, Espanola, Red Lake.
+      renfrew-parcels rides on the open Renfrew County ask (§3).
+- [ ] **Kearney** (CGIS `Kearney`, civic 1632, 2,252 points): both parcel exports (Parcels
+      51386, and CPAL Address Search 51384, a polygon layer) carry no attributes, only the
+      roll key, so no street name ever reaches the public export (re-checked 2026-12-07). The
+      civic dataset alone has street_number + property_num, no street. Options: track numbers
+      only (weak), or wait for CGIS to publish the parcel attributes. Owner's call; parked.
+- [ ] **Armstrong** (CGIS `Armstrong`, "Address" 11116 + Assessment Parcels 87154, NAR 425):
+      the columns are `address_street_number` / `address_formatted`, and address-vault's
+      `fetch/slims.py` hard-codes `street_number` / `location`. Needs a column-name option in
+      address-vault (another repo), then a `datasets/armstrong.toml` like the others.
 
 Closed rows, closed items and the August probe notes:
 [TODO-archive/2026-11-27-s2-data-sources.md](TODO-archive/2026-11-27-s2-data-sources.md).
