@@ -1,5 +1,5 @@
 slug = "renfrew-parcels"
-provider = "County of Renfrew"
+provider = "County of Renfrew (property parcels)"
 # Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md) for Deep River and Head,
 # Clara & Maria, the two Renfrew members the county's SiteStructureAddressPoint layer (tracked
 # as `renfrew`) barely covers: Deep River has no rows there, Head, Clara & Maria three. The
@@ -31,7 +31,10 @@ publish_reports = false
 
 [identity]
 # PROPNUM is unique on all but one of 56,674 rows (2026-12-07); keyed with the address and the
-# 5 dp centroid so that one pair stays apart. Qualifier is a house-number suffix (13 + "A" =
+# 5 dp centroid so that one pair stays apart: roll 474600002036250 is two vacant pieces with
+# no address, different shapes, so only the position separates them (use_geometry = false
+# would merge them). The cost, as on grey / windsor: a reshaped parcel reads as retired +
+# added, not as a location adjustment. Qualifier is a house-number suffix (13 + "A" =
 # 13A, 1,800 rows), so it joins the basis too: 13 and 13A on one roll are two addresses.
 key_field = ""
 synth_fields = ["number", "street"]

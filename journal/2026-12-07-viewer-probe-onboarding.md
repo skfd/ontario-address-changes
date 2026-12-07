@@ -35,9 +35,9 @@ read today. Baselined one at a time with a 5 s pause, `--no-report`, then one re
 unnumbered points (same roll, same position, e.g. roll 495400000100100 twice at -79.35498,
 45.83228): the import drops them, 764 -> 722. Nothing to tell them apart, so no identity change.
 
-Terms: the 12-05 note said every disclaimer was the same "Users Should Confirm Information"
-text. Re-read: the 17 clients that show one show CGIS's standard disclaimer ("CGIS conducts
-reasonable ...") in four slightly different wordings (md5 prefixes 05471660, 69c07edd,
+Terms: the 12-05 note called the disclaimer one text, quoting "Users Should Confirm
+Information". Re-read: the 17 clients that show one all carry CGIS's standard sentence
+("CGIS conducts reasonable ..."), in four slightly different wordings (md5 prefixes 05471660, 69c07edd,
 e26f09f4, 885dabb7; none lacks the standard sentence). Cochrane, Magnetawan, Mattawa and Smooth
 Rock Falls show none. The TOMLs say "standard viewer disclaimer, wording varies".
 
@@ -91,7 +91,9 @@ each pull the same 56,674 polygons, 86 MB a day. One dataset pulls it once, and
 - Deep River: 2,069 parcels against 1,758 NAR locations.
 - Head, Clara & Maria: 601 against 168.
 
-It overlaps `renfrew` everywhere else, which the "vault tracks everything" rule allows. Its
+It overlaps `renfrew` everywhere else, which the "vault tracks everything" rule allows. This
+departs from the ask (two town datasets, licence none), so it is parked as an owner check in
+TODO §2. The card says "County of Renfrew (property parcels)" to keep it apart from `renfrew`. Its
 licence line is the county's restrictive disclaimer, the same as `renfrew`.
 
 Classes are deferred on red-lake and renfrew-parcels. `disposition` and `LandUse` are land-use
@@ -104,7 +106,7 @@ categories, not address statuses, and with no history there is nothing to class.
 | municipalities covered (≥1 row) | 290 | 312 |
 | gap municipalities (ours < 5 % NAR locations) | 141 | 113 |
 | NAR rows in gap municipalities | 230,474 | 193,391 |
-| reach of the gap rows: viewer / on-server | 37 / 5 | 17 / 3 |
+| reach of the gap rows: viewer / on-server (gaps.py's printed tally) | 36 / 5 | 16 / 3 |
 
 28 left the list, 37,083 NAR rows: the 26 onboarded municipalities plus **Machar** (825). Machar
 leaves on spillover only: 51 South River points fall inside its boundary, which clears 5 % of its

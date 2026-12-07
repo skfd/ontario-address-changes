@@ -69,6 +69,12 @@ and the parcel layers essex, espanola, red-lake and renfrew-parcels. Closed item
 - [ ] Licence asks (LICENSING.md, 2026-12-05 and 2026-12-07 sections): Lakeshore GIS; the 27
       CGIS municipalities (the lanark / timmins ask, same wording); Essex, Espanola, Red Lake.
       renfrew-parcels rides on the open Renfrew County ask (§3).
+- [ ] **Owner check: renfrew-parcels is county-wide** (56,674 parcels, ~86 MB a pull, overlaps
+      `renfrew`), not the two town datasets asked for. Reason: address-vault's arcgis fetch has
+      no where-clause and the tracker no row filter, so two town datasets would pull the whole
+      layer twice a day. Its licence line is the county's restrictive disclaimer, not "none"
+      (true to the source; gated either way). Keep it, or add a where option to address-vault
+      and split it into deep-river / head-clara-maria. Journal 2026-12-07.
 - [ ] **Kearney** (CGIS `Kearney`, civic 1632, 2,252 points): both parcel exports (Parcels
       51386, and CPAL Address Search 51384, a polygon layer) carry no attributes, only the
       roll key, so no street name ever reaches the public export (re-checked 2026-12-07). The
