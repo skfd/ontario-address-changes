@@ -44,8 +44,11 @@ csv.field_size_limit(1 << 24)
 
 ADDR_RE = re.compile(r"(^|/)address_35_part_\d+\.csv$", re.IGNORECASE)
 LOC_RE = re.compile(r"(^|/)location_35_part_\d+\.csv$", re.IGNORECASE)
-# Old releases spell one column MAIL_STEET_DIR.
-RENAME = {"MAIL_STEET_DIR": "MAIL_STREET_DIR"}
+# Old releases spell one column MAIL_STEET_DIR, and 202412 calls the building point
+# REPPOINT_* (the same point as later releases' BG_*: 4 cm apart, median, on 20k Toronto
+# buildings against 202606).
+RENAME = {"MAIL_STEET_DIR": "MAIL_STREET_DIR", "REPPOINT_LATITUDE": "BG_LATITUDE",
+          "REPPOINT_LONGITUDE": "BG_LONGITUDE"}
 PROP_COLS = ["LOC_GUID", "CIVIC_NO", "CIVIC_NO_SUFFIX", "OFFICIAL_STREET_NAME",
              "OFFICIAL_STREET_TYPE", "OFFICIAL_STREET_DIR", "CSD_ENG_NAME", "CSD_FRE_NAME",
              "CSD_TYPE_ENG_CODE", "MAIL_STREET_NAME", "MAIL_STREET_TYPE", "MAIL_STREET_DIR",
@@ -91,8 +94,9 @@ def _f(s):
 def payload_hash(rec):
     basis = "|".join([
         rec["number"] or "", rec["street"] or "", rec["unit"] or "", rec["full"] or "",
-        "" if rec["longitude"] is None else f"{rec['longitude']:.6f}",
-        "" if rec["latitude"] is None else f"{rec['latitude']:.6f}",
+        # 5 dp (~1 m), as the city stores hash: releases re-round the same point by centimetres
+        "" if rec["longitude"] is None else f"{rec['longitude']:.5f}",
+        "" if rec["latitude"] is None else f"{rec['latitude']:.5f}",
         rec["props"],
     ])
     return hashlib.sha1(basis.encode("utf-8")).hexdigest()

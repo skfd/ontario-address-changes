@@ -143,6 +143,7 @@ ADDR_HDR = ["LOC_GUID", "ADDR_GUID", "APT_NO_LABEL", "CIVIC_NO", "CIVIC_NO_SUFFI
             "MAIL_STEET_DIR", "MAIL_MUN_NAME", "MAIL_PROV_ABVN", "MAIL_POSTAL_CODE", "BG_X", "BG_Y",
             "BU_N_CIVIC_ADD", "BU_USE"]
 LOC_HDR = ["LOC_GUID", "CSD_CODE", "BG_LATITUDE", "BG_LONGITUDE"]
+LOC_HDR_202412 = ["LOC_GUID", "CSD_CODE", "REPPOINT_LATITUDE", "REPPOINT_LONGITUDE"]
 
 
 def _csv(header, rows):
@@ -154,10 +155,13 @@ def _csv(header, rows):
     return "﻿" + buf.getvalue()
 
 
-def _release(path, addrs, locs):
+def _release(path, addrs, locs, loc_hdr=LOC_HDR):
+    if loc_hdr is LOC_HDR_202412:
+        locs = [{"LOC_GUID": l["LOC_GUID"], "REPPOINT_LATITUDE": l.get("BG_LATITUDE"),
+                 "REPPOINT_LONGITUDE": l.get("BG_LONGITUDE")} for l in locs]
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("Addresses/Address_35_part_1.csv", _csv(ADDR_HDR, addrs))
-        z.writestr("Locations/Location_35_part_1.csv", _csv(LOC_HDR, locs))
+        z.writestr("Locations/Location_35_part_1.csv", _csv(loc_hdr, locs))
 
 
 def _a(loc, guid, num, name, ty, apt=""):
@@ -198,7 +202,7 @@ def test_import_and_link_end_to_end():
         house = [_a("H", "h-base", "8", "Elm", "ST")]
         locs = [{"LOC_GUID": "T", "BG_LATITUDE": "43.5", "BG_LONGITUDE": "-79.5"},
                 {"LOC_GUID": "H", "BG_LATITUDE": "43.6", "BG_LONGITUDE": "-79.6"}]
-        _release(r1, tower + house, locs)
+        _release(r1, tower + house, locs, LOC_HDR_202412)   # the old REPPOINT_* header
         # next release: one unit relabelled (t3 gone, t9 new), two new units, the house gains a basement
         tower2 = [r for r in tower if r["ADDR_GUID"] != "t3"] + [
             _a("T", g, "100", "King", "ST", lab) for g, lab in (("t9", "3A"), ("t10", "10"), ("t11", "11"))]
@@ -212,6 +216,7 @@ def test_import_and_link_end_to_end():
         assert [r[0] for r in con.execute("SELECT filename FROM snapshots ORDER BY id")] == ["202507.zip", "202606.zip"]
         assert con.execute("SELECT count(*) FROM addresses WHERE max_snapshot_id = 2").fetchone()[0] == len(tower2 + house2 + new)
         assert con.execute("SELECT count(*) FROM addresses WHERE identity_key = 't1'").fetchone()[0] == 1   # unchanged span
+        assert con.execute("SELECT count(*) FROM addresses WHERE latitude IS NULL").fetchone()[0] == 0
         props = json.loads(con.execute("SELECT props FROM addresses WHERE identity_key = 't1'").fetchone()[0])
         assert props["LOC_GUID"] == "T" and "MAIL_STEET_DIR" not in props and "BG_X" not in props
         con.close()
