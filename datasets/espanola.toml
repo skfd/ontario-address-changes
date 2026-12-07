@@ -1,0 +1,37 @@
+slug = "espanola"
+provider = "Town of Espanola"
+# Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md): the town's AGOL Web
+# AppBuilder viewer (espanola.maps.arcgis.com) has no address points; its parcel layer is a
+# public hosted view carrying only the civic location: 2,744 polygons, fields OBJECTID_12,
+# OBJECTID_1 and Location (no owner, no roll, no assessment values). Data last edited
+# 2026-07-22. Owner decision 2026-12-07: onboard it, vault-only.
+#
+# THIS IS A PARCEL LAYER, NOT AN ADDRESS-POINT LAYER: one row per parcel at its centroid; 42
+# parcels have no Location and 434 a street or legal description with no number
+# ("MERRITT CON 5 LOT 3 PCL 1506"); multi-civic lots read "21-39 YUSKO CRES".
+data_url = "https://services5.arcgis.com/hBzKXYlsDR65jdAs/arcgis/rest/services/parcel_3_view/FeatureServer/0"
+access = "arcgis"
+format = "geojson"
+# Parcel polygons, not address points: no NAR unit links (DESIGN.md §7, tools/nar_link.py).
+nar_units = false
+source_crs = "EPSG:26917"
+# No licence on the item, the view or the viewer (read 2026-12-05).
+license_name = "None published (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+number_from_full = true
+street_from_full = true
+
+[identity]
+# No id worth keying on: OBJECTID_12 is the view's row number, OBJECTID_1 repeats on 75
+# values. Location + the 5 dp centroid (the default synth basis).
+key_field = ""
+synth_fields = ["full"]
+
+[fields]                                        # canonical name -> source property
+full = "Location"
+
+# OBJECTID_1 is a foreign parcel-fabric id of unknown stability; left tracked day one, ignore
+# it if it churns alone.
+# [classes] deferred: one attribute column.

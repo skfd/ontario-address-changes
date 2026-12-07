@@ -1,0 +1,42 @@
+slug = "red-lake"
+provider = "Municipality of Red Lake"
+# Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md): Red Lake's own ArcGIS
+# Server (arcgis.redlake.ca:6443) keeps its `Property` folder behind a token, but the hosted
+# view WebOwn_GeneralDispView is public: 3,284 parcel polygons with roll_vadim, addr_civic,
+# globalid_1 and disposition ("Land Use Disposition": "Private - Developed", "Municipal -
+# Vacant", ... -- an ownership category, no owner names, no mailing address). Owner decision
+# 2026-12-07: onboard it, vault-only.
+#
+# THIS IS A PARCEL LAYER, NOT AN ADDRESS-POINT LAYER: one row per parcel at its centroid; 549
+# parcels have a blank addr_civic (" ") and 562 more a street or lot description with no number
+# ("MCNEELY BAY", "LOT 2 PLAN 23M920"). 4 duplicate parcels (same address, roll and centroid;
+# one pair is identical down to the geometry, only globalid_1 differs) drop at import:
+# 3,284 -> 3,280 rows on 2026-12-07.
+data_url = "https://arcgis.redlake.ca:6443/arcgis/rest/services/Hosted/WebOwn_GeneralDispView/FeatureServer/0"
+access = "arcgis"
+format = "geojson"
+# Parcel polygons, not address points: no NAR unit links (DESIGN.md §7, tools/nar_link.py).
+nar_units = false
+# Native SR is UTM 15N; the geojson export arrives in WGS84, so this guards a future switch.
+source_crs = "EPSG:26915"
+# No licence on the service or the (empty) public portal gisportal.redlake.ca (read 2026-12-05).
+license_name = "None published (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+number_from_full = true
+street_from_full = true
+
+[identity]
+# globalid_1 is unique today but is a copied column on a hosted view (the real GlobalID was
+# renamed in a join), so a regenerated view could reissue it. roll_vadim repeats on 149
+# values. Full address + roll + the 5 dp centroid.
+key_field = ""
+synth_fields = ["full"]
+synth_props = ["roll_vadim"]
+
+[fields]                                        # canonical name -> source property
+full = "addr_civic"
+
+# [classes] deferred: `disposition` is a land-use category, not an address status; with no
+# history yet there is nothing to say which class (if any) its flips belong to.

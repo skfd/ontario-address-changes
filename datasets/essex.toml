@@ -1,0 +1,40 @@
+slug = "essex"
+provider = "Town of Essex"
+# Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md): the Town of Essex publishes
+# no address points (its Geocortex viewer maps.essex.ca draws from the County of Essex's GIS),
+# but the county's EssexGE service carries "Essex Assessment_light", the town's assessment
+# parcels with the civic address: 9,682 polygons, ARN + CIVIC and nothing else (no owner, no
+# mailing address, no assessment values). The sibling layers EssexGE/25 and
+# Essex_Fire_Mobile/8 join owner names and are NOT to be tracked: a pull archives every column.
+# Owner decision 2026-12-07: onboard the clean parcel layer, vault-only.
+#
+# THIS IS A PARCEL LAYER, NOT AN ADDRESS-POINT LAYER: one row per assessment parcel, located at
+# its centroid; 958 parcels carry a road name with no number ("  13TH CON RD"), and a
+# multi-civic building is one parcel ("127-131 TALBOT ST N").
+data_url = "https://gisservices.countyofessex.ca/arcgis/rest/services/Essex/EssexGE/MapServer/26"
+access = "arcgis"
+format = "geojson"
+# Parcel polygons, not address points: no NAR unit links (DESIGN.md §7, tools/nar_link.py).
+nar_units = false
+# Native SR is UTM 17N; the geojson export arrives in WGS84, so this guards a future switch.
+source_crs = "EPSG:26917"
+# No licence on the service, the county hub or the town's viewer (read 2026-12-05).
+license_name = "None published (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# CIVIC is the only address column: number is its leading civic run, street the rest.
+number_from_full = true
+street_from_full = true
+
+[identity]
+# ARN repeats on 14 values (2026-12-07, 9,682 rows) and CIVIC on 167, so neither alone is a
+# key: synthesize from the full address + ARN + the 5 dp centroid.
+key_field = ""
+synth_fields = ["full"]
+synth_props = ["ARN"]
+
+[fields]                                        # canonical name -> source property
+full = "CIVIC"                                  # "13252 13TH CON RD"; 16 blank
+
+# [classes] deferred: two attribute columns, nothing to class.
