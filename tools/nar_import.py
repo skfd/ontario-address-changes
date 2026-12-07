@@ -52,7 +52,9 @@ PROP_COLS = ["LOC_GUID", "CIVIC_NO", "CIVIC_NO_SUFFIX", "OFFICIAL_STREET_NAME",
              "MAIL_MUN_NAME", "MAIL_PROV_ABVN", "MAIL_POSTAL_CODE", "BG_DLS_LSD", "BG_DLS_QTR",
              "BG_DLS_SCTN", "BG_DLS_TWNSHP", "BG_DLS_RNG", "BG_DLS_MRD", "BU_N_CIVIC_ADD",
              "BU_USE"]
-LOC_PROPS = ["CSD_CODE", "FED_CODE", "ER_CODE"]
+# FED_CODE / ER_CODE (federal ridings, economic regions) are left out: bookkeeping, and the
+# 2023 federal redistribution would rewrite them on most rows in one release.
+LOC_PROPS = ["CSD_CODE"]
 COLS = db._STAGING_COLS
 
 
