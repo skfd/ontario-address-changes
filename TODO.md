@@ -117,10 +117,19 @@ Still open inside them (as of 2026-10-31):
 - [ ] **Decision: load the older releases?** `data/nar/nar.db` starts at 202412 (202412,
       202507, 202512, 202606; 202512 came from postal-codes, prototype-nar/data lacked it).
       2022, 2023 and 202406 are also in postal-codes and read fine; loading them means
-      rebuilding the store from 2022 (`nar_import.py` refuses an older release), ~15 min.
+      rebuilding the store from 2022 (`nar_import.py` refuses an older release): about 5 min
+      a release (the four took 19 min on 2026-12-06), then `nar_link.py`.
 - [ ] **Offsite backup grows by `data/nar/nar.db`** (several GB): `backup-offsite.ps1` sends all
       of `data\` to restic. The store is rebuildable from the release zips, which kk-backups
       already holds, so excluding `data/nar` would be reasonable. Owner's call; not changed.
+- [ ] **Low NAR match rates (below 75%, 2026-12-06 run):** hastings 62%, kingsville 70%, lanark 71%,
+      blue-mountains 72%, sdg 73%, prince-edward-county 74%, wellington 74% (grey-assigned-addresses
+      4% is a partial layer). All are point layers, so `nar_units` stays true; likely street-name
+      spelling gaps between their streets and the NAR's. Sample the unmatched NAR civics in
+      `logs/nar-units.json` before adding vocabulary to `src/nar.py`.
+- [ ] **The NAR stopped publishing ~18% of building points from 202507** (blank `BG_*`; 202412's
+      `REPPOINT_*` covered all). At those buildings the nearest-point tie-break falls back to
+      Structure. 202606's blockface point `BF_REPPOINT_*` could stand in for linking only. Not done.
 - [ ] Toronto store sits ~17 m off the NAR in a constant direction (ours 6 m N, 16 m E,
       median over 1:1 pairs; kitchener 0 m). Check toronto's source CRS handling.
 
