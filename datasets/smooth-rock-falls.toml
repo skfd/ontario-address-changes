@@ -1,0 +1,42 @@
+slug = "smooth-rock-falls"
+provider = "Town of Smooth Rock Falls"
+# Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md): Town of Smooth Rock Falls is a client of
+# CGIS's SLIMS Viewer (cgis.com/publicmaps/?c=SmoothRockFalls), the stack timmins is tracked from, and
+# publishes a "Civic Addresses" dataset 79296 ("Civic addresses pulled from the municipal tax system unless the municipality has") (created 2026-05-11, config updated
+# 2026-08-11, tiles rebuilt daily) with the public whole-file geobuf export. Tracked through
+# the vault's `slims` access (address-vault fetch/slims.py); onboarded 2026-12-07.
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Parcel Boundaries" 79294 by the 15-digit roll for the
+# `location` string and explodes each roll's MultiPoint into one Point per position.
+# Measured 2026-12-05: 717 rolls -> 727 points (8 rolls carry 2..3 points); 717 of
+# 717 rolls found a parcel location (100.0%). NAR 202606: 634 rows. Extent lon
+# -81.638..-81.597, lat 49.236..49.294.
+data_url = "https://www.cgis.com/api2/public/SmoothRockFalls/geometry/79296.geobuf?join=79294"
+access = "slims"
+format = "geojson"
+# The export is lon/lat, so no source_crs.
+# Terms read 2026-12-07: the client shows no disclaimer text at all. No licence, no reuse
+# grant: vault-only.
+license_name = "None published (read 2026-12-07)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number. Measured
+# 2026-12-05: all 727 points have a street_number and `location` leads with it exactly on
+# 691 of them.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point (roll repeats across a MultiPoint's siblings;
+# `location` stays out because it comes from the fragile parcel join). 0 collisions on 727 points (2026-12-05).
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published
+full   = "location"                             # joined from Parcel Boundaries by roll
+# unit: no column, and no "UNIT" tails in `location`. No ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.

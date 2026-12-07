@@ -1,0 +1,44 @@
+slug = "callander"
+provider = "Municipality of Callander"
+# Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md): Municipality of Callander is a client of
+# CGIS's SLIMS Viewer (cgis.com/publicmaps/?c=Callander), the stack timmins is tracked from, and
+# publishes a "Civic Addresses" dataset 90348 (created 2026-08-19, config updated
+# 2026-12-07, tiles rebuilt daily) with the public whole-file geobuf export. Tracked through
+# the vault's `slims` access (address-vault fetch/slims.py); onboarded 2026-12-07.
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Parcel Boundaries" 90332 by the 15-digit roll for the
+# `location` string and explodes each roll's MultiPoint into one Point per position.
+# Measured 2026-12-05: 2,222 rolls -> 2,332 points (55 rolls carry 2..45 points); 2,221 of
+# 2,222 rolls found a parcel location (100.0%). NAR 202606: 1,772 rows. Extent lon
+# -79.503..-79.318, lat 46.114..46.238.
+data_url = "https://www.cgis.com/api2/public/Callander/geometry/90348.geobuf?join=90332"
+access = "slims"
+format = "geojson"
+# The export is lon/lat, so no source_crs.
+# Terms read 2026-12-07: only CGIS's standard viewer disclaimer ("CGIS conducts reasonable
+# ...", wording varies a little per client). No licence, no reuse grant: vault-only.
+license_name = "None published - CGIS viewer disclaimer only (read 2026-12-07)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number. Measured
+# 2026-12-05: 1,874 of 2,332 points have a street_number and `location` leads with it
+# exactly on 1,874 of them. The 458 unnumbered points (457 with a road or lot
+# name as location) import with no number, keyed by roll + position.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point (roll repeats across a MultiPoint's siblings;
+# `location` stays out because it comes from the fragile parcel join). 0 collisions on 2,332 points (2026-12-05).
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published; absent on 458 points; letter suffixes on 38
+full   = "location"                             # joined from Parcel Boundaries by roll
+# unit: no column. 17 locations carry a "UNIT" tail ('HIGHWAY 654 W W UNIT S/S'); left in `full`
+# day one. No ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.

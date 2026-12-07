@@ -1,0 +1,44 @@
+slug = "south-river"
+provider = "Village of South River"
+# Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md): Village of South River is a client of
+# CGIS's SLIMS Viewer (cgis.com/publicmaps/?c=SouthRiver), the stack timmins is tracked from, and
+# publishes a "Civic Addresses" dataset 51550 ("Aims_SouthRiver_CivicAddresses for CPAL") (created 2025-11-24, config updated
+# 2025-11-24, tiles rebuilt daily) with the public whole-file geobuf export. Tracked through
+# the vault's `slims` access (address-vault fetch/slims.py); onboarded 2026-12-07.
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Land Parcels" 51542 by the 15-digit roll for the
+# `location` string and explodes each roll's MultiPoint into one Point per position.
+# Measured 2026-12-05: 709 rolls -> 764 points (50 rolls carry 2..4 points); 651 of
+# 709 rolls found a parcel location (91.8%). NAR 202606: 512 rows. Extent lon
+# -79.394..-79.354, lat 45.827..45.857.
+data_url = "https://www.cgis.com/api2/public/SouthRiver/geometry/51550.geobuf?join=51542"
+access = "slims"
+format = "geojson"
+# The export is lon/lat, so no source_crs.
+# Terms read 2026-12-07: only CGIS's standard viewer disclaimer ("CGIS conducts reasonable
+# ...", wording varies a little per client). No licence, no reuse grant: vault-only.
+license_name = "None published - CGIS viewer disclaimer only (read 2026-12-07)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number. Measured
+# 2026-12-05: 601 of 764 points have a street_number and `location` leads with it
+# exactly on 593 of them. The 163 unnumbered points (56 with a road or lot
+# name as location) import with no number, keyed by roll + position.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point (roll repeats across a MultiPoint's siblings;
+# `location` stays out because it comes from the fragile parcel join). 42 collisions on 764 points (2026-12-05); the import drops them (exact duplicates).
+# They are unnumbered duplicate points: same roll, same position, nothing to tell them apart.
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published; absent on 163 points
+full   = "location"                             # joined from Land Parcels by roll
+# unit: no column, and no "UNIT" tails in `location`. No ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.
