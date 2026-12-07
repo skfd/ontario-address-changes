@@ -114,9 +114,6 @@ Still open inside them (as of 2026-10-31):
       2022, 2023 and 202406 are also in postal-codes and read fine; loading them means
       rebuilding the store from 2022 (`nar_import.py` refuses an older release): about 5 min
       a release (the four took 19 min on 2026-12-06), then `nar_link.py`.
-- [ ] **Offsite backup grows by `data/nar/nar.db`** (several GB): `backup-offsite.ps1` sends all
-      of `data\` to restic. The store is rebuildable from the release zips, which kk-backups
-      already holds, so excluding `data/nar` would be reasonable. Owner's call; not changed.
 - [ ] **Low NAR match rates (below 75%, 2026-12-06 run):** hastings 62%, kingsville 70%, lanark 71%,
       blue-mountains 72%, sdg 73%, prince-edward-county 74%, wellington 74% (grey-assigned-addresses
       4% is a partial layer). All are point layers, so `nar_units` stays true; likely street-name
