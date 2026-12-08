@@ -146,6 +146,7 @@ research notes are not rendered; the site links to them here on GitHub.
 | 2026-11 | oakville | 0 | Nothing changed: 29 reads, the file unchanged since 30 October 2026 |
 | 2026-11 | ottawa | +10 | All 72 numbers on Ivory St, Riverside South, leave the file (**23 and 27 Nov**) two months after arriving, with nothing filed in their place and no public record of why; 724 Morgan St gains A–H (**16 Nov**) for a permitted 3-storey, 8-unit apartment building; 1200 Southwood Dr gains A–G (**9 Nov**) where the permit is for one detached house; 281 main/subordinate switches |
 | 2026-11 | peel-region | 0 | Nothing changed: 30 reads, the file unchanged since 24 October 2026 |
+| 2026-11 | perth-county | +17 | 32 Napier St in Mitchell arrives as Units 1–8 (**3 Nov**) on a roll of its own beside 34 Napier's, with no plain 32 ever on file; 510 Wallace Ave N in Listowel is retired as 105 Campbell St E Units 1–4 appear on the same spot and roll; 6434A and 6434B Rd 124 arrive on 4300 Line 61's roll in Perth East; nothing public on any of them; 6 of 24 "additions" are moved points, one of them 6375-6377 Apple Blossom Way narrowing to 6377 |
 | 2026-11 | prince-edward-county | 0 | Nothing changed: 30 reads, the file unchanged since 28 October 2026 |
 | 2026-11 | sarnia | 0 | Nothing changed: 30 reads, the file unchanged since 20 August 2026 |
 | 2026-11 | welland | 0 | Nothing changed: 30 reads, the file unchanged since 16 October 2026 |
