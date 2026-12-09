@@ -300,7 +300,9 @@ kingston, the retracted frozen list, the 2026-08-20 tuning pass, the 2026-09-08 
   groups is news, a change within a group is not. Look at a month of cross-group moves and
   decide whether residential -> commercial condo inside a reassessment batch (2026-11-22:
   Low Rise MultiResidential Apt -> Commercial Condo, 68 rows; Industrial -> Commercial
-  Condo, 146) is news or a recode, then adjust the groups.
+  Condo, 146) is news or a recode, then adjust the groups. Until then 2026-11-22's 299
+  class changes stay held by its technical `[PROP_CODE_DESC]` flag (owner 2026-12-06);
+  re-rule it with the decision.
 
 - [ ] **Wellington: revisit around 2026-12-10 (decided 2026-12-03: wait).** On 2026-11-30
   13:59 the county's `Wellington_County_Base_Data_view` dropped every street field

@@ -19,10 +19,13 @@ Rewritten in place while the work ran; now final. Plan: `2026-12-04-design-recal
   stay as ruled; haliburton 11-14 stays open. toronto CLASS_FAMILY/CLASS_FAMILY_DESC
   re-ignored (store stripped).
 - Site (210a3e7e9): 12 pages gone (days left with only fills or erased blinks; nothing
-  links to them), 7 new (toronto class changes, burlington PROPDESC, guelph
+  links to them: grep of docs/ and articles/ for each path, 2026-12-09), 7 new (toronto class changes, burlington PROPDESC, guelph
   LANDMKNAME/ADDLOCINFO clears). Peel 10-24 now shows 111 HOUSESTYLE changes in bulk and
   quiet lines: HOUSESTYLE filled in for 48,135, WARD no longer published for 1,638.
   Durham 08-18: POSTAL_CODE filled in for 969. About 3,500 retired + new pairs read as moves.
+- Final checks on main: leak check 0 over every HEAD-held city-day; toronto flags eight
+  sweeps, not the rehearsal's nine (09-22 was CLASS_FAMILY_DESC alone, now ignored);
+  NAR `unit_link` joins on identity_key, so the swap leaves it valid.
 - `[tracked_since]` = 2026-12-09 in the seven TOMLs: flags filed on or before that day
   match rows with the newly tracked props set aside.
 
