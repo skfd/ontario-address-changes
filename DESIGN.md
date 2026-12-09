@@ -217,7 +217,8 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
 
 #### Gaps between §2 and today's code
 
-Updated 2026-12-04 night, after the build (branch `design-recalc`, merged with the recalc).
+Updated 2026-12-09, after the build and the recalc went live (stores swapped, branch
+`design-recalc` merged; `journal/2026-12-05-design-recalc-state.md`).
 
 - **Units listed and points corrected** are improvements in §2 but still publish as news
   through `auto_business.py`'s business filings, and location moves still read as news.
