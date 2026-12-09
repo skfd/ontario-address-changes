@@ -46,6 +46,12 @@ ignore_fields = [
 # parcel layers.
 keep_fields = ["ROLL_REFERENCE", "ROADSEGMENTID", "PARCELID"]
 
+# 2026-12-09 republish (vs 2026-10-11) nudged 59,511 points one step of the 5-dp grid in a
+# uniform direction: 46,685 exactly -1e-5 lat, resultant of the unit moves 0.86, 99% within
+# 1.38 m. No address moved. Ruled technical 2026-12-09 (flag 2026-12-09); the 73 moves of
+# 2 m or more still publish as Location Adjustments.
+location_min_move_m = 2
+
 [identity]
 key_field = "PROPERTY_UNIT_ID"                # stable municipal point id, 100% populated (OBJECTID is sequential)
 synth_fields = ["number", "street", "unit"]   # fallback only if a row ever lacks PROPERTY_UNIT_ID

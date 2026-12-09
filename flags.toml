@@ -2302,7 +2302,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "4,525 rows changed the same field set [location] (100% of the day's 4,525 modifications)"
 detected = "2026-12-04"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-09"
+rule = ""
+note = "Owner agreed with Claude's reading: Same rolling Markham point clean-up as standing ruling S-2, failed only its size cap because it hit apartment and condo buildings: 4,525 location-only rows are 133 building points. 4,392 are unit rows riding their parent point, every unit of a building moving the same distance and bearing (4300 Steeles Ave E x253 at 36 m, 610 Bullock Dr x245 at 17 m, 62 Suncrest Blvd x205, 48 Suncrest Blvd x184, 111/110/50/60 Inverlochy Blvd x159/152/140/138, 55 Austin Dr x143, 170 Dudley Ave x141, 1 Royal Orchard Blvd x140). 127 buildings are in Markham and 6 in Vaughan. Moves run 10-89 m per building (median 15 m, p90 39 m), bearings all round the compass (resultant 0.02), so not a uniform shift. None of the keys moved in the previous 30 snapshots (no oscillation), and the vault has no anomaly row. No adds, removals or other edits that day. Compared with 11-20 (690 rows), the unit rows make it bigger, not the building count. What would settle it: a map check that a couple of the big ones (4300 Steeles Ave E, 610 Bullock Dr) now sit on their buildings. A bare 'business' files it under the same reading as S-2."
 
 [[flag]]
 slug = "brampton"
@@ -2405,7 +2409,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "67 rows changed the same field set [location] (99% of the day's 68 modifications)"
 detected = "2026-12-05"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-09"
+rule = ""
+note = "Owner agreed with Claude's reading: Looks like the Vaughan point clean-up (standing ruling S-1), but it missed S-1's uniform-shift check by a little: resultant 0.53, and the limit is 0.5. The day has 67 location-only moves, all in MUNICIPALITY=Vaughan, 3-35 m (median 10 m; 64 of them 5-20 m). 42 are on Boticelli Way: the even numbers moved about 10 m ENE and odd 55/75/79 moved about 10 m WSW, so the two sides were pulled apart onto their own lots. That is the same shape as york 11-26's Markham townhouse lanes, which you ruled business. Borjana Blvd 1-21 all moved about 10 m N together, a block nudge like Arthur Plaxton Way on 12-03 (business). The other 15 rows are on 9 streets (Card Lumber Cres 4, Celeste Dr 3, ...) and point in mixed directions; the largest moves are 46 Briarose Ave 35 m and 181 Celebration Ave 23 m. The Boticelli evens are what push the resultant over the limit. Not a datum shift: the moves go in opposite directions on the same street. None of the 67 keys moved in the previous 30 snapshots. The vault has no anomaly row. Every street name falls between Bo and Ch, so the work seems to be going street by street in alphabetical order. The rest of the day is 2 adds and 1 renumber/rename (11 Christidis Dr -> 6 DeChalies Rd). What would settle it: a map check that Boticelli Way's points now sit on their own lots on each side of the street. A bare 'business' accepts this reading."
 
 [[flag]]
 slug = "barrie"
@@ -2439,7 +2447,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "59,485 rows changed the same field set [location] (100% of the day's 59,581 modifications)"
 detected = "2026-12-09"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "datasets/kitchener.toml: location_min_move_m = 2"
+note = "Republish re-snapped 59,511 points one 5-dp grid step in one direction (46,685 exactly -1e-5 lat; unit-move resultant 0.86; 99% within 1.38 m). No address moved; vault 100% rewritten on +0.3% features is the same republish. 73 moves >= 2 m still publish."
 
 [[flag]]
 slug = "york"
@@ -2448,7 +2460,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "242 rows changed the same field set [location] (100% of the day's 242 modifications)"
 detected = "2026-12-09"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-09"
+rule = ""
+note = "Standing ruling S-1 (business, until 2027-03-04, where MUNICIPALITY=Vaughan): Vaughan's building-level point corrections: unit rows move with their building's point, rural lots re-placed. Checks passed on this day: vault: no anomaly row for the day; where MUNICIPALITY=Vaughan: 100.0% of rows (242/242; needs 95%); uniform shift: resultant 0.48 over 242 distinct moves (242 rows; needs under 0.5); oscillation: 0.0% of keys (0/242) had a location-only change in the previous 30 snapshots (needs under 5%); size: 242 rows (cap 3x the largest business day, 4,525 on 2026-12-04, = 13,575)."
 
 [[flag]]
 slug = "haliburton"
