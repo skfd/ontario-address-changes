@@ -42,6 +42,10 @@ FLAG_MIN_CITY_SHARE = 0.01     # of the previous snapshot's row count
 FLAG_MIN_SECTION_SHARE = 0.25  # of the day's modified rows (mass-modified only)
 
 VERDICTS = ("business", "technical", "bug")
+# DESIGN.md §3's words for the same verdicts, accepted on input and filed as the
+# ledger's own (news = business, not a change = technical).
+VERDICT_ALIASES = {"news": "business", "not a change": "technical",
+                   "not-a-change": "technical"}
 
 _HEADER = """\
 # Flag ledger: change events held off the public site pending review.
@@ -125,13 +129,24 @@ def _transition_detail(rows, fs):
     return "top: " + ", ".join(parts) + tail
 
 
-def detect(ds, d, city_size):
+def detect(ds, d, city_size, known=()):
     """Signatures over one day's diff (compute_diff output, pre-render).
 
     `city_size` is the previous snapshot's row count — the denominator for
     "big for this city". Returns flag dicts without slug/date/detected; the
     caller stamps those. Baseline diffs must not be passed here.
+
+    `known` is the field sets the ledger already has mass-modified entries for on
+    this city-day. A row one of them names (flags._hold_sets: a flag filed before
+    change kinds named fills that read as improvements now) is not flagged again,
+    so a day already reviewed keeps its verdict (kingston 2026-06-26: [POSTAL_CODE,
+    full, unit] ruled business, which would otherwise re-flag as [full, unit]).
+    A dict maps each set to the props its flag never saw (late_fields), which the
+    row is matched without; a plain set means none.
     """
+    if not isinstance(known, dict):
+        known = {k: frozenset() for k in known}
+    known = {tuple(sorted(k)): frozenset(v) for k, v in known.items()}
     out = []
 
     def city_mass(n):
@@ -150,21 +165,28 @@ def detect(ds, d, city_size):
 
     groups = {}
     for m in d["modified"]:
+        if known and any(k in _hold_sets(m, late) for k, late in known.items()):
+            continue
         groups.setdefault(_fieldset(m), []).append(m)
-    n_mod = len(d["modified"])
+    # A comeback (diff._comebacks: a re-keyed or returning address, compared as one
+    # row) was an addition and a removal before; it flags on the addition's bar,
+    # big for the city, so a day that never flagged does not start to just because
+    # its moved points now read as moves (brantford 2026-06-17: 106 re-keyed).
+    n_mod = sum(1 for m in d["modified"] if not m.get("comeback"))
     for fs, rows in sorted(groups.items()):
         n = len(rows)
+        regular = sum(1 for m in rows if not m.get("comeback"))
         if n < FLAG_MIN_ROWS:
             continue
-        if not (n >= n_mod * FLAG_MIN_SECTION_SHARE or
+        if not ((regular >= FLAG_MIN_ROWS and regular >= n_mod * FLAG_MIN_SECTION_SHARE) or
                 (city_size and n >= city_size * FLAG_MIN_CITY_SHARE)):
             continue
         if _class_exempt(fs, ds.classes):
             continue
         out.append({"signature": "mass-modified", "fields": list(fs),
                     "scope": f"{n:,} rows changed the same field set "
-                             f"[{', '.join(fs)}] ({n / n_mod:.0%} of the day's "
-                             f"{n_mod:,} modifications)",
+                             f"[{', '.join(fs)}] ({n / len(d['modified']):.0%} of the day's "
+                             f"{len(d['modified']):,} modifications)",
                     "detail": _transition_detail(rows, fs)})
     return out
 
@@ -246,6 +268,7 @@ def review(slug, date, verdict, note, rule="", reviewed=None, path=LEDGER_PATH):
     day with no open entry raises -- filing against a quiet day is a typo, not
     an intent. Returns the keys of the entries it closed.
     """
+    verdict = VERDICT_ALIASES.get(" ".join(str(verdict).lower().split()), verdict)
     if verdict not in VERDICTS:
         raise ValueError(f"verdict must be one of {VERDICTS}, not {verdict!r}")
     note = " ".join(str(note or "").split())
@@ -379,7 +402,44 @@ def _without(fs, area):
     return rest or tuple(fs)
 
 
-def apply_holds(d, held, area=()):
+def late_fields(fl, tracked_since):
+    """Lower-cased source props tracked only after flag ``fl`` was filed
+    (registry Dataset.tracked_since vs the flag's ``detected`` date). The flag never
+    saw them, so its field set is matched against a row with them set aside: toronto's
+    [location] days ruled technical keep holding their oscillating points now that
+    ADDRESS_CLASS_DESC rides along on them. A flag filed on the tracking day itself
+    counts as not having seen them (the noon run may have filed it under the old
+    config); setting a prop aside only ever holds more, never less."""
+    if not tracked_since:
+        return frozenset()
+    filed = str(fl.get("detected") or fl.get("date") or "")
+    return frozenset(p for p, day in tracked_since.items() if filed <= day)
+
+
+def _hold_sets(m, late=frozenset()):
+    """Every field set a held mass-modified flag may name for row m. A flag filed
+    before change kinds (DESIGN.md §2) named the row's whole changed set; one filed
+    since names its news and withdrawal changes. Matching any of them keeps every
+    row held that was held before, whichever reading filed the flag.
+
+    ``late`` (late_fields): props the flag could not see; each set is offered with
+    them removed too, which is the set the row showed when the flag was filed."""
+    changes = m["changes"]
+    imp = m.get("improvements") or []
+    dropped = m.get("dropped") or []
+    news = [c for c in changes if c.get("kind", "news") == "news"]
+    sets = {_fieldset(m), _fieldset({"changes": changes + imp}),
+            _fieldset({"changes": changes + imp + dropped})}
+    if dropped:
+        sets.add(_fieldset({"changes": changes + dropped}))
+    if news:
+        sets.add(_fieldset({"changes": news}))
+    if late:
+        sets |= {s for s in (tuple(f for f in fs if f.lower() not in late) for fs in sets) if s}
+    return sets
+
+
+def apply_holds(d, held, area=(), tracked=None):
     """Filtered copy of a diff with each held flag's rows removed, plus
     (signature, text) operator notes saying what was held (console/log only,
     never the site).
@@ -387,29 +447,74 @@ def apply_holds(d, held, area=()):
     ``area`` (diff.area_fields): a held mass-modified field set also holds the rows
     whose set differs from it only by boundary fields riding along. Tracking ward
     split windsor 2026-11-26's held [Legal1, Zoning, full, street, street_suffix]
-    into a [.., Ward, ..] twin that would otherwise have reached the site unreviewed."""
+    into a [.., Ward, ..] twin that would otherwise have reached the site unreviewed.
+
+    Improvements (``d["improved"]``) are held with their row: a held row's
+    improvements go too, and a held field set holds the improvement-only rows it
+    names, so a day ruled technical when its postal fills still read as news stays
+    off the site now that they read as improvements.
+
+    ``tracked`` (Dataset.tracked_since): a flag filed before a prop was tracked
+    matches rows with that prop set aside (late_fields)."""
     area = {f.lower() for f in area}
     if not held:
         return d, []
-    d = {"added": d["added"], "removed": d["removed"], "modified": d["modified"]}
+    d = dict(d)
+    d.setdefault("improved", [])
     notes = []
+    held_keys = set()
     for fl in held:
         sig = fl["signature"]
         why = "open" if fl.get("status", "open") != "reviewed" else fl.get("verdict", "")
         if sig == "mass-added" and d["added"]:
             notes.append((sig, f"held {len(d['added']):,} added ({why} {sig} flag)"))
             d["added"] = []
+            # an addition read as a comeback is held with the additions it came from
+            back = [m for m in d["modified"] if m.get("comeback")]
+            if back:
+                held_keys |= {m.get("identity_key") for m in back}
+                d["modified"] = [m for m in d["modified"] if not m.get("comeback")]
         elif sig == "mass-removed" and d["removed"]:
             notes.append((sig, f"held {len(d['removed']):,} removed ({why} {sig} flag)"))
             d["removed"] = []
         elif sig == "mass-modified":
             fs = tuple(sorted(fl.get("fields", [])))
             target = _without(fs, area)
-            keep = [m for m in d["modified"] if _fieldset(m) != fs
-                    and _without(_fieldset(m), area) != target]
+
+            late = late_fields(fl, tracked)
+
+            def hit(sets):
+                if late:
+                    sets = sets | {s for s in (tuple(f for f in x if f.lower() not in late)
+                                               for x in sets) if s}
+                return any(s == fs or _without(s, area) == target for s in sets)
+
+            def returns_only(m):
+                # a value coming back after a clear (diff._value_comebacks) read as a
+                # fill when the flag was filed: the flag's field set covers it (kingston
+                # 2026-09-13: ward fills ruled technical, six of them refills)
+                return all(c.get("comeback") for c in m["changes"]) and \
+                    {c["field"] for c in m["changes"] if c["field"].lower() not in late} <= set(fs)
+            keep = [m for m in d["modified"] if not (hit(_hold_sets(m)) or returns_only(m))]
             n = len(d["modified"]) - len(keep)
-            if n:
-                notes.append((sig, f"held {n:,} modified [{', '.join(fs)}] "
-                                   f"({why} {sig} flag)"))
+            held_keys |= {m.get("identity_key") for m in d["modified"]} -                 {m.get("identity_key") for m in keep}
+            imp_keep = [m for m in d["improved"] if not hit({_fieldset(m)})]
+            n_imp = len(d["improved"]) - len(imp_keep)
+            # a column note (diff._column_notes) on a column the flag names is part of
+            # the held event (lambton 2026-09-15: the NG911 schema switch ruled technical
+            # would otherwise list 22 raw column names on the city page)
+            named = {f.lower() for f in fs}
+            if d.get("dataset_notes") and named:
+                d["dataset_notes"] = [x for x in d["dataset_notes"]
+                                      if x["field"].lower() not in named
+                                      and str(x.get("canonical", "")).lower() not in named]
+            if n or n_imp:
+                notes.append((sig, f"held {n:,} modified [{', '.join(fs)}]"
+                                   + (f" + {n_imp:,} improved" if n_imp else "")
+                                   + f" ({why} {sig} flag)"))
                 d["modified"] = keep
+                d["improved"] = imp_keep
+    if held_keys:
+        held_keys.discard(None)
+        d["improved"] = [m for m in d["improved"] if m.get("identity_key") not in held_keys]
     return d, notes

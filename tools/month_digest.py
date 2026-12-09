@@ -220,8 +220,9 @@ def _held_diff(ds, ledger, prev, cur):
     """compute_diff for one consecutive pair, with the site's flag holds applied."""
     d = diff.compute_diff(ds, prev["id"], cur["id"])
     held = flags.holds_for(ledger, ds.slug, diff.snap_date(cur))
-    d, notes = flags.apply_holds(d, held, diff.area_fields(ds))
-    return d, [t for _, t in notes]
+    d, notes = flags.apply_holds(d, held, diff.area_fields(ds), ds.tracked_since)
+    # the site's buckets: news only in "modified"; improvements and withdrawals apart
+    return diff.split_kinds(d), [t for _, t in notes]
 
 
 def _props(r):
@@ -319,13 +320,14 @@ def digest(ds, month):
     # A held mass event is held for the whole month, not just its day: strip the
     # same field sets from the endpoint diff so net can't smuggle back what the
     # site is holding.
-    held_fieldsets = {tuple(sorted(f.get("fields", [])))
+    held_fieldsets = {(tuple(sorted(f.get("fields", []))), flags.late_fields(f, ds.tracked_since))
                       for s in in_month
                       for f in flags.holds_for(ledger, ds.slug, diff.snap_date(s))
                       if f["signature"] == "mass-modified"}
     if held_fieldsets:
         net["modified"] = [m for m in net["modified"]
-                           if flags._fieldset(m) not in held_fieldsets]
+                           if not any(fs in flags._hold_sets(m, late) for fs, late in held_fieldsets)]
+    net = diff.split_kinds(net)
     net_cats = _categorize(ds, net["modified"])
 
     split_groups, added_rest = report._group_splits(

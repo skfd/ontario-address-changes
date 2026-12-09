@@ -41,9 +41,10 @@ osm_compatible = "green-self"
 # could be fixed after the fact by regenerating; that store churn could not.
 ignore_fields = [
   # Duplicates of the geometry. Windsor synthesizes identity from the address plus the
-  # rounded centroid, so a real relocation already reports as retired + added rather than
-  # as a modification - which means a populated X/Y could only ever manufacture updates
-  # no real move underlies, never mask one.
+  # rounded centroid, so a real relocation mints a new key; since DESIGN.md §2's
+  # comebacks (2026-12-05) the report pairs the two keys by number, street and unit and
+  # shows one moved address (diff._comebacks), read from the geometry. A populated X/Y
+  # could only ever manufacture updates no real move underlies, never mask one.
   "X", "Y",
   # Artefacts of the spatial join this layer is built from (addresses onto parcels):
   # Join_Count is how many features matched, TARGET_FID and JOIN_FID are row indices of

@@ -10,6 +10,48 @@ _REQUIRED = ("slug", "provider", "data_url", "access", "format")
 _VALID_ACCESS = ("arcgis", "static", "slims")  # slims: CGIS SLIMS Viewer geobuf export (address-vault fetch/slims.py)
 _VALID_FORMAT = ("geojson", "shapefile")
 _VALID_CLASSES = ("place_name", "status", "boundary")
+_VALID_PROFILES = ("background",)
+
+
+def _value_groups(path, raw):
+    """[value_groups.<PROP>] group = [values] -> {prop lower: {value: group}}.
+
+    A value may sit in one group only: a value in two would make the same move both
+    news and not a change. Values outside every group count as a group of their own
+    (diff.field_changes), so a list need not be exhaustive to be safe."""
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: value_groups must be a table of [value_groups.<PROP>]")
+    out = {}
+    for prop, groups in raw.items():
+        if not isinstance(groups, dict) or not groups:
+            raise ValueError(f"{path}: value_groups.{prop} must be a table of group = [values]")
+        seen = {}
+        for group, values in groups.items():
+            if not isinstance(values, list) or not values or                     not all(isinstance(v, str) and v.strip() for v in values):
+                raise ValueError(f"{path}: value_groups.{prop}.{group} must be a "
+                                 "non-empty list of strings")
+            for v in values:
+                if v in seen:
+                    raise ValueError(f"{path}: value_groups.{prop}: {v!r} is in both "
+                                     f"{seen[v]!r} and {group!r}")
+                seen[v] = group
+        out[prop.lower()] = seen
+    return out
+
+
+def _tracked_since(path, raw):
+    """[tracked_since] PROP = "YYYY-MM-DD" -> {prop lower: date}: the day a source
+    prop came out of ignore_fields. A flag filed before it never saw the prop, so its
+    hold matches a row with the prop set aside (flags.late_fields)."""
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: tracked_since must be a table of PROP = \"YYYY-MM-DD\"")
+    out = {}
+    for prop, day in raw.items():
+        day = str(day)
+        if len(day) != 10 or day[4] != "-" or day[7] != "-" or not day.replace("-", "").isdigit():
+            raise ValueError(f"{path}: tracked_since.{prop} must be a YYYY-MM-DD date, not {day!r}")
+        out[prop.lower()] = day
+    return out
 
 
 @dataclass
@@ -40,6 +82,9 @@ class Dataset:
     keep_fields: list = field(default_factory=list)  # ignored fields still stored in props for consumers
     classes: dict = field(default_factory=dict)  # change class -> source props (see _VALID_CLASSES)
     retired_values: list = field(default_factory=list)  # status values meaning retired: such a flip reads as a removal (diff.compute_diff)
+    value_groups: dict = field(default_factory=dict)  # lower-cased source prop -> {value: group}; a move within a group is not a change (diff.field_changes)
+    background: list = field(default_factory=list)  # [profiles] background: source props whose fill is an improvement and clear a withdrawal (diff.field_kinds)
+    tracked_since: dict = field(default_factory=dict)  # lower-cased source prop -> YYYY-MM-DD it left ignore_fields; older flags hold with it set aside (flags.late_fields)
     nar_units: bool = True  # false: a parcel layer -- no NAR unit links (DESIGN.md §7, tools/nar_link.py)
 
     @property
@@ -176,6 +221,14 @@ def _parse(path):
             raise ValueError(f"{path}: identity.prefer field {prefer['field']!r} is in "
                              "ignore_fields - it would pick the stored row while its "
                              "own changes go unseen")
+    value_groups = _value_groups(path, raw.get("value_groups", {}))
+    profiles = raw.get("profiles", {})
+    bad = [k for k in profiles if k not in _VALID_PROFILES]
+    if bad:
+        raise ValueError(f"{path}: unknown profiles {bad}; valid: {_VALID_PROFILES}")
+    background = profiles.get("background", [])
+    if not isinstance(background, list) or not all(isinstance(v, str) and v for v in background):
+        raise ValueError(f"{path}: profiles.background must be a list of source prop names")
     return Dataset(
         slug=raw["slug"],
         provider=raw["provider"],
@@ -203,6 +256,9 @@ def _parse(path):
         keep_fields=keep,
         classes=classes,
         retired_values=[str(v) for v in raw.get("retired_values", [])],
+        value_groups=value_groups,
+        background=background,
+        tracked_since=_tracked_since(path, raw.get("tracked_since", {})),
         nar_units=nar_units,
     )
 

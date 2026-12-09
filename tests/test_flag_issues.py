@@ -27,6 +27,14 @@ def test_first_line_names_the_verdict_and_the_rest_is_the_note():
     assert v["vault"] is None
 
 
+def test_design_words_file_as_the_ledger_words():
+    """DESIGN.md §3: news / not a change are §2's words for business / technical."""
+    assert fi.parse_verdict("news: a new subdivision")["verdict"] == "business"
+    assert fi.parse_verdict("Not a change - assessment recode")["verdict"] == "technical"
+    assert fi.parse_verdict("**not-a-change**, feed restyle")["verdict"] == "technical"
+    assert fi.parse_verdict("newsworthy? not sure") is None
+
+
 def test_verdict_prefix_and_case_are_tolerated():
     assert fi.parse_verdict("Verdict: Business -- new subdivision")["verdict"] == "business"
     assert fi.parse_verdict("BUG\nreplayed batch")["verdict"] == "bug"

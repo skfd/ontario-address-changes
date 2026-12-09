@@ -100,5 +100,7 @@ def test_zero_survives_in_non_kept_props():
 
 def test_real_toronto_config_keeps_importer_fields():
     ds = {d.slug: d for d in __import__("src.registry", fromlist=["x"]).load_all()}["toronto"]
-    assert "ADDRESS_CLASS_DESC" in ds.keep_fields
+    # the importer reads ADDRESS_CLASS_DESC from props: kept (stored, unhashed) or,
+    # since the DESIGN.md section 2 recalc, tracked (stored and hashed)
+    assert "ADDRESS_CLASS_DESC" in ds.keep_fields or "ADDRESS_CLASS_DESC" not in ds.ignore_fields
     assert set(ds.keep_fields) <= set(ds.ignore_fields)

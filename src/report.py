@@ -365,7 +365,7 @@ def _location_mass(rows):
             "max_m": max(dists) if dists else None}
 
 
-def _prepare(ds, d, new_id, is_baseline=False):
+def _prepare(ds, d, new_id, is_baseline=False, columns=frozenset(), held_rows=frozenset()):
     """Cap rows, attach addr + history, split modifications into categories."""
     for r in d["added"] + d["removed"]:
         r["addr"] = _addr(r)
@@ -417,6 +417,12 @@ def _prepare(ds, d, new_id, is_baseline=False):
     hist = diff.compute_histories(ds, keys, new_id)
     for r in added + removed + split_children:
         r["history"] = hist.get(r["identity_key"], [])
+    # improvements shown back in time, on the address's first appearance (§2)
+    born = added + split_children
+    later = diff.later_improvements(ds, [r["identity_key"] for r in born], new_id, columns,
+                                    held_rows)
+    for r in born:
+        r["later"] = later.get(r["identity_key"], [])
 
     return {"added": added, "removed": removed, "modified": modified,
             "split_groups": split_groups, "added_rest_count": len(added_rest),
@@ -426,6 +432,8 @@ def _prepare(ds, d, new_id, is_baseline=False):
             "renumbered_rest_count": len(renumbered_rest),
             "renamed_groups": renamed_groups, "place_name": place_name,
             "status_groups": status_groups, "boundary_groups": boundary_groups,
+            "improved_lines": diff.quiet_lines(d.get("improved", []), "filled in"),
+            "withdrawn_lines": diff.quiet_lines(d.get("withdrawn", []), "no longer published"),
             "counts": counts}
 
 
@@ -480,12 +488,13 @@ def _changed(counts):
             + counts["place_name"] + counts["status"] + counts["boundary"])
 
 
-def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignored):
+def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignored,
+                   columns=frozenset(), held_rows=frozenset()):
     """Write the day's report page and return its counts, or None when the day
     has nothing to show. An empty day is a snapshot whose only movement was in
     fields since ignored or held -- reprocessing emptied it -- and a page
     saying so is noise; the index marks only the newest check as "No changes"."""
-    p = _prepare(ds, d, snap["id"], is_baseline)
+    p = _prepare(ds, d, snap["id"], is_baseline, columns, held_rows)
     if not is_baseline and not (p["counts"]["added"] or p["counts"]["removed"]
                                 or _changed(p["counts"])):
         return None
@@ -506,6 +515,7 @@ def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignore
         "renamed_groups": p["renamed_groups"],
         "place_name": p["place_name"], "status_groups": p["status_groups"],
         "boundary_groups": p["boundary_groups"],
+        "improved_lines": p["improved_lines"], "withdrawn_lines": p["withdrawn_lines"],
         "configured_classes": set(ds.classes),
         "added_count": counts["added"], "removed_count": counts["removed"],
         "modified_count": counts["modified"], "modified_location_count": counts["modified_location"],
@@ -519,6 +529,21 @@ def _render_report(ds, snap, d, is_baseline, spark, source_url, compared, ignore
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     return counts
+
+
+def _dataset_notes(ds, diffs):
+    """Columns the city stopped or started publishing, newest first, for the city
+    page (DESIGN.md §2: a fact about the dataset, like the licence badge, not a
+    change to any address)."""
+    out = []
+    for snap, d, is_base in diffs:
+        date = diff.snap_date(snap)
+        for n in d.get("dataset_notes", []):
+            verb = "stopped publishing" if n["kind"] == "gone" else "started publishing"
+            out.append({"date": date, "friendly_date": _friendly_date(date),
+                        "text": f"{ds.provider} {verb} {n['field']}"})
+    out.sort(key=lambda n: (n["date"], n["text"]), reverse=True)
+    return out
 
 
 def _spark_series(history, idx):
@@ -543,8 +568,15 @@ def _detect_flags(ds, snaps, diffs):
     duplicating what is already recorded.
     """
     detected = []
+    known = {}
+    for fl in flags.load_ledger():
+        if fl.get("slug") == ds.slug and fl.get("signature") == "mass-modified":
+            fs = tuple(sorted(fl.get("fields", [])))
+            day = known.setdefault(fl.get("date"), {})
+            day[fs] = day.get(fs, frozenset()) | flags.late_fields(fl, ds.tracked_since)
     for i in range(len(snaps) - 1):
-        found = flags.detect(ds, diffs[i + 1][1], snaps[i]["row_count"])
+        found = flags.detect(ds, diffs[i + 1][1], snaps[i]["row_count"],
+                             known.get(diff.snap_date(snaps[i + 1]), ()))
         detected += flags.stamp(found, ds.slug, diff.snap_date(snaps[i + 1]))
     appended = flags.record(detected)
     for fl in appended:
@@ -606,16 +638,25 @@ def generate_all(datasets):
         # Hold flagged events off the public pages. Holds run before series/counts
         # so sparklines match what is shown.
         added_held_sids = set()
+        held_rows = set()   # (date, identity_key) a hold kept off that day's page
+        # column events before holds: a held column note still means that day's values
+        # in the column are no fill of any address (diff.later_improvements)
+        columns = {(diff.snap_date(s), n["field"]) for s, dd, _ in diffs
+                   for n in dd.get("dataset_notes", [])}
         held_diffs = [diffs[0]]
         for snap, d, _ in diffs[1:]:
             held = flags.holds_for(ledger, ds.slug, diff.snap_date(snap))
-            d, notes = flags.apply_holds(d, held, diff.area_fields(ds))
+            before = {m["identity_key"] for k in ("modified", "improved") for m in d.get(k, [])}
+            d, notes = flags.apply_holds(d, held, diff.area_fields(ds), ds.tracked_since)
+            after = {m["identity_key"] for k in ("modified", "improved") for m in d.get(k, [])}
+            held_rows |= {(diff.snap_date(snap), k) for k in before - after}
             for sig, text in notes:
                 print(f"  {ds.slug} {diff.snap_date(snap)}: {text}")
                 if sig == "mass-added":
                     added_held_sids.add(snap["id"])
-            held_diffs.append((snap, d, False))
+            held_diffs.append((snap, diff.split_kinds(d), False))
         diffs = held_diffs
+        dataset_notes = _dataset_notes(ds, diffs)
 
         new_by_snap = diff.new_streets_by_snapshot(ds)
         # Street debuts come from the store, not the diff, so a held mass-add
@@ -646,7 +687,7 @@ def generate_all(datasets):
 
         for idx, (snap, d, is_base) in enumerate(diffs):
             counts = _render_report(ds, snap, d, is_base, _spark_series(series, idx), source_url,
-                                    compared, ignored)
+                                    compared, ignored, columns, held_rows)
             if counts is None:
                 continue
             date = diff.snap_date(snap)
@@ -693,6 +734,7 @@ def generate_all(datasets):
                 slug=ds.slug, newest_date=meta[0]["date"],
                 new_streets=new_streets,
                 tracking_since=baseline["friendly_date"] if baseline else None,
+                dataset_notes=dataset_notes,
                 compared_fields=compared, ignored_fields=ignored))
 
         latest = meta[0]

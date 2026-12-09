@@ -145,7 +145,7 @@
 <script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 
-{% macro render_history(events) -%}
+{% macro render_history(events, later=none) -%}
   {%- if not events -%}
     <span class="history-none">First appearance</span>
   {%- else -%}
@@ -156,6 +156,7 @@
       {%- endfor -%}
     </span>
   {%- endif -%}
+  {%- for ev in later or [] %}<span class="history-later" style="color: var(--text-dim); font-size: 12px"> · {{ ev.field }} filled in later, {{ ev.date }}</span>{% endfor -%}
 {%- endmacro %}
 
 {% macro maplink(r) -%}
@@ -315,7 +316,7 @@
         <tbody>
           {% for r in g.rows %}
           <tr><td>{{ r.addr }}</td><td>{{ r.unit or '' }}</td>
-            <td>{{ render_history(r.history) }}</td><td>{{ maplink(r) }}</td></tr>
+            <td>{{ render_history(r.history, r.later) }}</td><td>{{ maplink(r) }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -328,7 +329,7 @@
       <tbody id="t-added">
         {% for r in added %}
         <tr><td>{{ r.addr }}</td><td>{{ r.street or '' }}</td><td>{{ r.unit or '' }}</td>
-          <td>{{ render_history(r.history) }}</td><td>{{ maplink(r) }}</td></tr>
+          <td>{{ render_history(r.history, r.later) }}</td><td>{{ maplink(r) }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -458,6 +459,17 @@
     {% if location_mass|default(none) %}</details>{% endif %}
     {% else %}<p class="empty">No location adjustments.</p>{% endif %}
   </div>
+
+  {%- if improved_lines|default([]) or withdrawn_lines|default([]) %}
+  <div class="section">
+    <h2>Information Updates</h2>
+    <p class="explainer">The city published more, or less, about addresses that did not themselves change. Filled-in values are also shown on each address's first appearance.</p>
+    <ul style="color: var(--text-dim); font-size: 13px; line-height: 1.6; margin: 0; padding-left: 18px">
+      {% for l in improved_lines %}<li>{{ l.text }}</li>{% endfor %}
+      {% for l in withdrawn_lines %}<li>{{ l.text }}</li>{% endfor %}
+    </ul>
+  </div>
+  {%- endif %}
 
   <div class="generated-at">Data pulled {{ pulled }} · source licence: {{ license_name }}</div>
 

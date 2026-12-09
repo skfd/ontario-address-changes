@@ -31,8 +31,9 @@ ignore_fields = [
   "PIN", "GPID", "ROLL_NO",
   # Derived Y/N copy of UNIT_NO; 1,871 unit rows recomputed N->Y on 2026-10-27.
   "HAS_UNIT",
-  # Building/landmark labels, not address parts; all blanked by the source on 2026-10-27.
-  "NAME", "LANDMKNAME", "ADDLOCINFO",
+  # NAME, LANDMKNAME and ADDLOCINFO (building and landmark labels) left this list
+  # 2026-12-04: names are curiosities (DESIGN.md §2). The source blanked all three on
+  # 2026-10-27; that reads as a note on the city page, not a change to any address.
 ]
 
 # Ignored for change detection (above) but still written to props: the parcel /
@@ -56,4 +57,13 @@ full   = "ADDRESS"
 # generic Updated Addresses table.
 [classes]
 status = ["STATUS"]
+place_name = ["NAME", "LANDMKNAME"]
 boundary = ["PLACE", "WARD"]
+
+# Props un-ignored in the DESIGN.md section 2 recalc. A flag filed on or before
+# this day never saw them, so its hold matches rows with them set aside
+# (flags.late_fields).
+[tracked_since]
+NAME = "2026-12-09"
+LANDMKNAME = "2026-12-09"
+ADDLOCINFO = "2026-12-09"

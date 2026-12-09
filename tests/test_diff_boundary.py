@@ -39,17 +39,15 @@ def _reference_diff(ds, old_id, new_id):
     conn.close()
     added = sorted((new[k] for k in new.keys() - old.keys()), key=diff.addr_sort_key)
     removed = sorted((old[k] for k in old.keys() - new.keys()), key=diff.addr_sort_key)
-    modified = []
+    modified, improved = [], []
+    kw = diff.field_kinds(ds)
     for k in old.keys() & new.keys():
         if old[k]["payload_hash"] != new[k]["payload_hash"]:
-            ch = diff.field_changes(old[k], new[k], ds.ignore_fields, ds.fields,
-                                    diff.class_fields(ds), diff.area_fields(ds))
-            if ch and not diff._below_location_floor(ds, old[k], new[k], ch):
-                m = dict(new[k])
-                m["changes"] = ch
-                modified.append(m)
+            diff._modification(ds, old[k], new[k], kw, modified, improved)
     modified.sort(key=diff.addr_sort_key)
-    return {"added": added, "removed": removed, "modified": modified}
+    improved.sort(key=diff.addr_sort_key)
+    return {"added": added, "removed": removed, "modified": modified,
+            "improved": improved, "dataset_notes": []}
 
 
 def test_boundary_diff_matches_full_active_sets():
@@ -79,21 +77,28 @@ def test_boundary_diff_matches_full_active_sets():
         assert len(ids) == 4
         for i in range(len(ids)):
             for j in range(i + 1, len(ids)):
-                got = diff.compute_diff(ds, ids[i], ids[j])
+                got = diff.compute_diff(ds, ids[i], ids[j], comebacks=False)
                 want = _reference_diff(ds, ids[i], ids[j])
                 assert got == want, f"pair {ids[i]}->{ids[j]}: {got} != {want}"
 
         # Spot-check the content, so the two cannot agree on being wrong.
         first, after_skip = ids[0], ids[1]
-        dd = diff.compute_diff(ds, first, after_skip)
+        dd = diff.compute_diff(ds, first, after_skip, comebacks=False)
         assert [r["full"] for r in dd["added"]] == ["5 Elm Rd"]
         assert [r["full"] for r in dd["removed"]] == ["3 Oak Ave"]
         assert [m["full"] for m in dd["modified"]] == ["2 Main St"]
-        back = diff.compute_diff(ds, ids[1], ids[2])
+        back = diff.compute_diff(ds, ids[1], ids[2], comebacks=False)
         assert [r["full"] for r in back["added"]] == ["3 Oak Ave"], back
-        span = diff.compute_diff(ds, ids[0], ids[3])
+        span = diff.compute_diff(ds, ids[0], ids[3], comebacks=False)
         assert [r["full"] for r in span["added"]] == ["5 Elm Rd", "6 Elm Rd"], span
         assert [r["full"] for r in span["removed"]] == ["4 Elm Rd"], span
+
+        # DESIGN.md §2 check 3: 3 Oak Ave blinks out and back with identical content,
+        # so with comebacks on neither its removal nor its return is news.
+        gone = diff.compute_diff(ds, first, after_skip)
+        assert [r["full"] for r in gone["removed"]] == [], gone
+        back = diff.compute_diff(ds, ids[1], ids[2])
+        assert back["added"] == [] and back["modified"] == [], back
 
         # The start index must serve the diff and nothing else: a plain index on
         # min_snapshot_id took over every "active at S" query and turned each into

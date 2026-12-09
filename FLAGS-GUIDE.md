@@ -16,6 +16,11 @@ You decide what kind of change it was:
 - **technical**: the feed changed, the city did not.
 - **bug**: the data is not true of the world.
 
+DESIGN.md §2's words work too: `news` files as business and `not a change` as
+technical. The ledger, labels and standing rulings keep the old words. There is no
+`improvement` verdict yet: improvements (fills, values coming back) no longer flag,
+and units listed or points corrected still go through business.
+
 How to tell business from technical:
 
 - **Business** is anything a reader would see as an address change. That

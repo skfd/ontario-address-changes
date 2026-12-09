@@ -8,7 +8,8 @@ Valid class names (`registry._VALID_CLASSES`, anything else raises):
 - `status` — lifecycle flips only: Active / Retired / Proposed / Pending / Reserved, and
   promotions like ottawa ADDRTYPE SUBORD -> MAIN (owner, 2026-12-04). A type vocabulary
   (address type, point type, site type) is not a status: leave it compared, so a mass
-  recode flags. Property class is bookkeeping: `ignore_fields`.
+  recode flags. Property class is a curiosity: `[profiles] background`, with
+  `[value_groups]` where its vocabulary is fine-grained (below).
   If the feed keeps retired rows instead of dropping them, set top-level
   `retired_values = ["Retired"]` (the feed's own spelling): a flip into one then reports as
   a removal (greater-sudbury, renfrew). Flips back out stay status changes.
@@ -16,11 +17,31 @@ Valid class names (`registry._VALID_CLASSES`, anything else raises):
 - `place_name` — the place or landmark *name* itself changing (hastings `Landmark_Name`,
   peterborough-county, toronto).
 
-A boundary or status field going from blank to a value is a fill, not a change (`diff.class_fields`,
-2026-12-04): a ward or place name joined onto a new street's points weeks later shows
-nothing; a boundary field blanked with nothing else changing is not a change either.
-Value to another value still reports, and place names are not covered. Ward is always a `boundary`
+Change kinds (DESIGN.md §2, `diff.field_kinds`). In a *background* field (`boundary`,
+`[profiles] background`, `[value_groups]` props, postal codes by name) a fill is an
+improvement (quiet line, shown back in time, never flags) and a clear a withdrawal (quiet
+line); a value replaced is news. A `status` fill is dropped, a status clear a withdrawal.
+`place_name` and unprofiled fields are news on every move. Ward is always a `boundary`
 class, never `ignore_fields` (owner, 2026-12-04).
+
+```toml
+[profiles]
+background = ["HOUSESTYLE"]          # peel-region: building type, a curiosity
+
+[value_groups.PROP_CODE_DESC]        # brampton: a move within a group is not a change
+Apartments = ["Condo Apartment", "High Rise MultiResidential Apt", ...]
+Industrial = ["Industrial", "Industrial Condo"]
+```
+
+A value may sit in one group only (registry refuses otherwise); a value in no group is a
+group of its own, so a new value reads as news until a review places it. Sample the
+field's values before grouping, and put the groups to the owner.
+
+Taking a prop **out of `ignore_fields`** also needs `[tracked_since] PROP = "YYYY-MM-DD"`
+(the day the store rebuild lands). Flags filed on or before that day never saw the prop,
+so their holds match rows with it set aside (`flags.late_fields`); without the line, a
+day ruled technical as `[location]` publishes every point that now also changes the prop
+(toronto ADDRESS_CLASS_DESC, 265 rows, caught by the 2026-12-05 recalc rehearsal).
 
 The built-in categories need no config: Location Adjustments (`{latitude, longitude}`),
 Renumbered (`{number, full}`), Street Renames (`{street, full}`).
