@@ -22,11 +22,15 @@ location_min_move_m = 50
 # diffing snapshots: these drove ~all "modified" rows with no real address change.
 ignore_fields = [
   "CENTRELINE_MEASURE", "CENTRELINE_OFFSET", "CENTRELINE_ID", "CENTRELINE_SIDE",
-  # CLASS_FAMILY and ADDRESS_CLASS are the codes of CLASS_FAMILY_DESC and
-  # ADDRESS_CLASS_DESC, which are compared since 2026-12-04: an address type is an
-  # ordinary compared field (DESIGN.md §6). Measured that day: 7 and 14 rows changed
-  # between the 12-03 and 12-04 pulls; the desc pairs 1:1 with ADDRESS_CLASS.
-  "CLASS_FAMILY",
+  # ADDRESS_CLASS is the code of ADDRESS_CLASS_DESC, which is compared since the
+  # DESIGN.md section 2 recalc: an address type is an ordinary compared field (§6). The
+  # desc pairs 1:1 with the code. Off the export's oscillation days 1,704 of its
+  # changes stay and 99 reverse, so it reads as real.
+  # CLASS_FAMILY_DESC (and its code CLASS_FAMILY) stays ignored (owner, 2026-12-06):
+  # it lists the classes of the address's sibling points, so it echoes a neighbour's
+  # class change onto every sibling - 2,211 of the recalc's 3,940 class changes were
+  # it alone - and swings with the export (02-12 -> 03-17 reversed 3,331 of 3,335).
+  "CLASS_FAMILY", "CLASS_FAMILY_DESC",
   "ADDRESS_ID", "ADDRESS_ID_LINK", "ADDRESS_POINT_ID_LINK",
   "ADDRESS_CLASS",
   # Components/companions of the mapped canonical fields, fully contained in them:
@@ -80,5 +84,4 @@ boundary = ["MUNICIPALITY", "MUNICIPALITY_NAME", "WARD", "WARD_NAME"]
 # this day never saw them, so its hold matches rows with them set aside
 # (flags.late_fields).
 [tracked_since]
-ADDRESS_CLASS_DESC = "2026-12-05"
-CLASS_FAMILY_DESC = "2026-12-05"
+ADDRESS_CLASS_DESC = "2026-12-09"
