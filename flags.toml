@@ -363,10 +363,11 @@ scope = "957 rows changed the same field set [POSTAL_CODE] (99% of the day's 969
 detail = "top: None -> 'L1M 0N1' (70), None -> 'L1E 0M3' (66), None -> 'L1X 0V6' (47)"
 detected = "2026-08-20"
 status = "reviewed"
-verdict = "technical"
-reviewed = "2026-08-20"
+verdict = "business"
+reviewed = "2026-12-09"
 rule = "datasets/durham.toml: ignore_fields += POSTAL_CODE"
-note = "Null->postal-code backfill on 957 rows in one day (L1M/L1E/L1X blocks); enrichment rollout, not an address change; more area batches expected."
+note = "Owner 2026-12-06: re-ruled business in the DESIGN.md section 2 recalc - a fill is an improvement (one quiet line, shown back in time), not a feed change to hide. Earlier: Null->postal-code backfill on 957 rows in one day (L1M/L1E/L1X blocks); enrichment rollout, not an address change; more area batches expected."
+overrode = "technical 2026-08-20"
 
 [[flag]]
 slug = "guelph"
@@ -1628,10 +1629,11 @@ scope = "46,634 rows changed the same field set [HOUSESTYLE] (96% of the day's 4
 detail = "top: None -> 'Apartment' (43,863), None -> 'Townhouse' (1,484), None -> 'Detached' (1,081)"
 detected = "2026-10-24"
 status = "reviewed"
-verdict = "technical"
-reviewed = "2026-10-26"
+verdict = "business"
+reviewed = "2026-12-09"
 rule = "datasets/peel-region.toml: ignore_fields += HOUSESTYLE; backfill_props_hash --reapply-ignore --city peel-region (441,766 rows, DB backed up)"
-note = "HOUSESTYLE (building type) filled on 46,634 blank rows (None->Apartment 43,863, Townhouse 1,484, Detached 1,081); no number/street/unit moved. Building attribute filled on half-filled nodes, the overlay-field shape: technical, ignored like ward/garbage overlays."
+note = "Owner 2026-12-06: re-ruled business in the DESIGN.md section 2 recalc - a fill is an improvement (one quiet line, shown back in time), not a feed change to hide. Earlier: HOUSESTYLE (building type) filled on 46,634 blank rows (None->Apartment 43,863, Townhouse 1,484, Detached 1,081); no number/street/unit moved. Building attribute filled on half-filled nodes, the overlay-field shape: technical, ignored like ward/garbage overlays."
+overrode = "technical 2026-10-26"
 
 [[flag]]
 slug = "guelph"
@@ -2055,7 +2057,7 @@ status = "reviewed"
 verdict = "technical"
 reviewed = "2026-12-04"
 rule = "datasets/brampton.toml: ignore_fields += PROP_CODE_DESC; backfill_props_hash --reapply-ignore --city brampton (256,037 rows)"
-note = "Assessment reassessment batch: 574 rows changed only PROP_CODE_DESC (20 transitions, both ways, 54 buildings); number, street, unit, location untouched. Property-class bookkeeping, like the plan/permit fields brampton already ignores."
+note = "Assessment reassessment batch: 574 rows changed only PROP_CODE_DESC (20 transitions, both ways, 54 buildings); number, street, unit, location untouched. Property-class bookkeeping, like the plan/permit fields brampton already ignores. [2026-12-09: PROP_CODE_DESC is tracked again with value groups; this day stays held until the 2027-01-04 revisit (owner, 2026-12-06), so the rule's ignore_fields no longer applies.]"
 
 [[flag]]
 slug = "norfolk"
@@ -2447,4 +2449,138 @@ fields = ["location"]
 scope = "242 rows changed the same field set [location] (100% of the day's 242 modifications)"
 detected = "2026-12-09"
 status = "open"
+
+[[flag]]
+slug = "haliburton"
+date = "2026-11-14"
+signature = "mass-modified"
+fields = ["location"]
+scope = "376 rows changed the same field set [location] (97% of the day's 386 modifications)"
+detected = "2026-12-09"
+status = "open"
+
+[[flag]]
+slug = "lambton"
+date = "2026-09-15"
+signature = "mass-modified"
+fields = ["full"]
+scope = "56,158 rows changed the same field set [full] (100% of the day's 56,210 modifications)"
+detail = "top: '1576 Coventry Court' -> '1576 Coventry Court City of Sarnia ON' (4), '1958 Kenwick Street' -> '1958 Kenwick Street City of Sarnia ON' (3), '2190 London Line' -> '2190 London Line City of Sarnia ON' (3)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "datasets/lambton.toml remapped to the NG911 schema (commit e0785864, 2026-09-15); vault schema already filed"
+note = "Owner 2026-12-06: technical. Re-reading of the reviewed NG911 schema switch under the section 2 change kinds: the same points with the full address re-composed, not address changes."
+
+[[flag]]
+slug = "toronto"
+date = "2025-09-09"
+signature = "mass-modified"
+fields = ["ADDRESS_CLASS_DESC"]
+scope = "3,416 rows changed the same field set [ADDRESS_CLASS_DESC] (57% of the day's 6,037 modifications)"
+detail = "top: 'Land' -> 'Structure' (3,188), 'Structure Entrance' -> 'Structure' (114), 'Structure' -> 'Land' (50)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "Detection stays on: a sweep of 50+ rows flags again and holds; datasets/toronto.toml keeps CLASS_FAMILY/CLASS_FAMILY_DESC in ignore_fields (derived, echo noise)."
+note = "Owner 2026-12-06: technical. Export-wide ADDRESS_CLASS_DESC sweeps that oscillate and reverse on the next swing (02-12 -> 03-17 reverses 3,331 of 3,335); off these days 1,704 class changes stay and only 99 reverse, so those publish."
+
+[[flag]]
+slug = "toronto"
+date = "2026-02-12"
+signature = "mass-modified"
+fields = ["ADDRESS_CLASS_DESC"]
+scope = "2,226 rows changed the same field set [ADDRESS_CLASS_DESC] (63% of the day's 3,551 modifications)"
+detail = "top: 'Land' -> 'Structure' (1,659), 'Structure Entrance' -> 'Structure' (457), 'Structure' -> 'Land' (60)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "Detection stays on: a sweep of 50+ rows flags again and holds; datasets/toronto.toml keeps CLASS_FAMILY/CLASS_FAMILY_DESC in ignore_fields (derived, echo noise)."
+note = "Owner 2026-12-06: technical. Export-wide ADDRESS_CLASS_DESC sweeps that oscillate and reverse on the next swing (02-12 -> 03-17 reverses 3,331 of 3,335); off these days 1,704 class changes stay and only 99 reverse, so those publish."
+
+[[flag]]
+slug = "toronto"
+date = "2026-02-20"
+signature = "mass-modified"
+fields = ["ADDRESS_CLASS_DESC"]
+scope = "63 rows changed the same field set [ADDRESS_CLASS_DESC] (74% of the day's 85 modifications)"
+detail = "top: 'Structure Entrance' -> 'Structure' (58), 'Land' -> 'Structure' (3), 'Structure Entrance' -> 'Land Entrance' (1)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "Detection stays on: a sweep of 50+ rows flags again and holds; datasets/toronto.toml keeps CLASS_FAMILY/CLASS_FAMILY_DESC in ignore_fields (derived, echo noise)."
+note = "Owner 2026-12-06: technical. Export-wide ADDRESS_CLASS_DESC sweeps that oscillate and reverse on the next swing (02-12 -> 03-17 reverses 3,331 of 3,335); off these days 1,704 class changes stay and only 99 reverse, so those publish."
+
+[[flag]]
+slug = "toronto"
+date = "2026-03-17"
+signature = "mass-modified"
+fields = ["ADDRESS_CLASS_DESC"]
+scope = "4,607 rows changed the same field set [ADDRESS_CLASS_DESC] (83% of the day's 5,526 modifications)"
+detail = "top: 'Structure' -> 'Land' (3,523), 'Structure' -> 'Structure Entrance' (832), 'Land' -> 'Structure' (135)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "Detection stays on: a sweep of 50+ rows flags again and holds; datasets/toronto.toml keeps CLASS_FAMILY/CLASS_FAMILY_DESC in ignore_fields (derived, echo noise)."
+note = "Owner 2026-12-06: technical. Export-wide ADDRESS_CLASS_DESC sweeps that oscillate and reverse on the next swing (02-12 -> 03-17 reverses 3,331 of 3,335); off these days 1,704 class changes stay and only 99 reverse, so those publish."
+
+[[flag]]
+slug = "toronto"
+date = "2026-06-22"
+signature = "mass-modified"
+fields = ["ADDRESS_CLASS_DESC"]
+scope = "73 rows changed the same field set [ADDRESS_CLASS_DESC] (100% of the day's 73 modifications)"
+detail = "top: 'Structure Entrance' -> 'Structure' (71), 'Structure Entrance' -> 'Land Entrance' (2)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "Detection stays on: a sweep of 50+ rows flags again and holds; datasets/toronto.toml keeps CLASS_FAMILY/CLASS_FAMILY_DESC in ignore_fields (derived, echo noise)."
+note = "Owner 2026-12-06: technical. Export-wide ADDRESS_CLASS_DESC sweeps that oscillate and reverse on the next swing (02-12 -> 03-17 reverses 3,331 of 3,335); off these days 1,704 class changes stay and only 99 reverse, so those publish."
+
+[[flag]]
+slug = "toronto"
+date = "2026-07-09"
+signature = "mass-modified"
+fields = ["ADDRESS_CLASS_DESC"]
+scope = "4,945 rows changed the same field set [ADDRESS_CLASS_DESC] (83% of the day's 5,990 modifications)"
+detail = "top: 'Land' -> 'Structure' (3,522), 'Structure Entrance' -> 'Structure' (1,127), 'Structure' -> 'Land' (155)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "Detection stays on: a sweep of 50+ rows flags again and holds; datasets/toronto.toml keeps CLASS_FAMILY/CLASS_FAMILY_DESC in ignore_fields (derived, echo noise)."
+note = "Owner 2026-12-06: technical. Export-wide ADDRESS_CLASS_DESC sweeps that oscillate and reverse on the next swing (02-12 -> 03-17 reverses 3,331 of 3,335); off these days 1,704 class changes stay and only 99 reverse, so those publish."
+
+[[flag]]
+slug = "toronto"
+date = "2026-09-14"
+signature = "mass-modified"
+fields = ["ADDRESS_CLASS_DESC", "location"]
+scope = "51 rows changed the same field set [ADDRESS_CLASS_DESC, location] (91% of the day's 56 modifications)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "Detection stays on: a sweep of 50+ rows flags again and holds; datasets/toronto.toml keeps CLASS_FAMILY/CLASS_FAMILY_DESC in ignore_fields (derived, echo noise)."
+note = "Owner 2026-12-06: technical. Export-wide ADDRESS_CLASS_DESC sweeps that oscillate and reverse on the next swing (02-12 -> 03-17 reverses 3,331 of 3,335); off these days 1,704 class changes stay and only 99 reverse, so those publish."
+
+[[flag]]
+slug = "toronto"
+date = "2026-09-18"
+signature = "mass-modified"
+fields = ["ADDRESS_CLASS_DESC"]
+scope = "50 rows changed the same field set [ADDRESS_CLASS_DESC] (54% of the day's 92 modifications)"
+detail = "top: 'Structure Entrance' -> 'Structure' (47), 'Structure Entrance' -> 'Land' (1), 'Land' -> 'Structure' (1)"
+detected = "2026-12-09"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-09"
+rule = "Detection stays on: a sweep of 50+ rows flags again and holds; datasets/toronto.toml keeps CLASS_FAMILY/CLASS_FAMILY_DESC in ignore_fields (derived, echo noise)."
+note = "Owner 2026-12-06: technical. Export-wide ADDRESS_CLASS_DESC sweeps that oscillate and reverse on the next swing (02-12 -> 03-17 reverses 3,331 of 3,335); off these days 1,704 class changes stay and only 99 reverse, so those publish."
 
