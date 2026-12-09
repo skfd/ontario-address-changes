@@ -168,10 +168,12 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
   ward change is a new councillor). Property class and building type are tracked as
   background fields (brampton `PROP_CODE_DESC` with value groups, peel-region
   `HOUSESTYLE`); address types are ordinary compared fields (burlington `PROPDESC`,
-  toronto `ADDRESS_CLASS_DESC` / `CLASS_FAMILY_DESC`).
+  toronto `ADDRESS_CLASS_DESC`).
 - Ignored: garbage day, recycling day, collection type, land-inventory codes (thunder-bay
-  `CTB_TYPE`), and code twins of a compared description (burlington `PROPCODE`, toronto
-  `ADDRESS_CLASS` / `CLASS_FAMILY`).
+  `CTB_TYPE`), code twins of a compared description (burlington `PROPCODE`, toronto
+  `ADDRESS_CLASS`), and fields derived from other rows: toronto `CLASS_FAMILY_DESC` lists
+  the classes of an address's sibling points, so it echoes a neighbour's change (owner,
+  2026-12-06: 2,211 of the recalc's 3,940 toronto class changes were it alone).
 - **`[classes] status` is lifecycle only** (owner, 2026-12-04): Active / Retired /
   Proposed / Pending / Reserved, and ottawa's SUBORD -> MAIN promotions. Type vocabularies
   (address, point or site type) are ordinary compared fields, so a mass recode flags for
@@ -204,7 +206,10 @@ coordinates, ids), including for licence-blocked cities; that is accepted.
 - **Holds outlive re-readings.** A held flag holds every row whose field set it names
   under any reading: whole row, without improvements, news only, with dropped column
   changes (`flags._hold_sets`). Detection skips rows an existing flag already names, so a
-  reviewed day keeps its verdict.
+  reviewed day keeps its verdict. A prop taken out of `ignore_fields` is listed under
+  `[tracked_since]`: a flag filed on or before that day matches rows with it set aside
+  (`flags.late_fields`). A fill held on its day is not shown back in time, and a column
+  note goes with the held flag that names its column.
 - Ward was ignored in caledon, kingston, mississauga, newmarket and windsor until
   2026-12-04; their stores were rebuilt from the vault's pulls with ward tracked
   (`tools/rebuild_from_pulls.py`, un-ignored fields), so their history reads as if it
@@ -228,3 +233,28 @@ Updated 2026-12-04 night, after the build (branch `design-recalc`, merged with t
   another row (toronto entrances) still reads as added or retired.
 - **Property class revisit**: whether residential -> commercial condo inside a
   reassessment batch is news or a recode, around 2027-01-04 (TODO.md §4).
+
+### 7. NAR units on our points
+
+Owner, 2026-12-06, on `prototype-nar/UNITS.md` (match rates and reasoning there). Built
+back-office the same day: `tools/nar_import.py` loads a release into `data/nar/nar.db`,
+`tools/nar_link.py` rebuilds its `unit_link` table and writes `logs/nar-units.md`; rules in
+`src/nar.py`; a parcel layer carries `nar_units = false` in its TOML. The quiet line and the
+improvement/withdrawal display are not built (they come with the §6 gaps).
+
+- **A separate tier.** Each NAR release goes into the vault; the NAR lives in its own store
+  (`data/nar/nar.db`, identity `ADDR_GUID`, one snapshot per vintage) and attaches to our
+  points through a recomputed link table. NAR rows are never written into a city store.
+- **The city's units win.** At any civic where any store covering the municipality lists a
+  unit, the city's units are the list and the NAR's are only counted. NAR units show only
+  where the city lists none, always on our building's point; NAR coordinates are never shown.
+- **Never news.** A NAR release's unit changes are improvements, withdrawals or
+  reorganisations under §2, shown as one quiet line per release. A large new building gets
+  no special treatment.
+- **Back-office first.** Units stay off the public site until there is a per-address view
+  to hang them on. When they go public: only on published cities, with StatCan's
+  attribution line.
+- **Point layers only.** Parcel layers (grey-type: 72% attach, half the NAR's rural
+  locations lack a building point) get no NAR units until a better match exists.
+- **Kept out of the city's numbers.** Row counts, month totals and articles stay the
+  city's; a separate "+N units from the NAR" figure is allowed.

@@ -1,0 +1,46 @@
+slug = "east-ferris"
+provider = "Municipality of East Ferris"
+# Found 2026-12-05 behind the municipality's public viewer (priorart/viewer-probe.md): the sibling
+# catalogue had it as viewer-only (cgis.com/publicmaps/?c=EastFerris&m=standard). That viewer is
+# CGIS's SLIMS Viewer, the stack timmins and lanark are tracked from, and the client publishes a
+# "Civic Addresses" dataset 49684 ("Civic Addresses child"; created 2025-10-27, config updated
+# 2026-06-24, tiles rebuilt daily) with the public whole-file geobuf export. Tracked through the
+# vault's `slims` access (address-vault fetch/slims.py).
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Parcels" 49682 ("Assessment Parcels") by the 15-digit
+# roll for the `location` string and explodes each roll's MultiPoint into one Point per position.
+# Measured 2026-12-05: 2,781 rolls -> 2,962 points (117 rolls carry 2..13 points); 2,775 rolls
+# found a parcel location (99.8%). The civic config also lists a `prime_sub` column the export
+# never emits (the timmins pattern). NAR 202606: 2,180 rows. Extent lon -79.38..-79.18, lat
+# 46.16..46.32; North Bay (tracked) is the neighbour to the west.
+data_url = "https://www.cgis.com/api2/public/EastFerris/geometry/49684.geobuf?join=49682"
+access = "slims"
+format = "geojson"
+# The export is lon/lat, so no source_crs.
+# Terms read 2026-12-05: the East Ferris client shows no disclaimer text at all (the CGIS
+# CommunityPAL disclaimer other clients carry is absent from its config). No licence, no reuse
+# grant: vault-only.
+license_name = "None published (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number. Measured
+# 2026-12-05: 2,403 of 2,962 points have a street_number and `location` leads with it exactly on
+# all of them. Of the 559 unnumbered, 552 carry a road or lot description as location
+# ("SOUTH SHORE RD", "CON 1 PT LOT 10"); they import with no number, keyed by roll + position.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point. 0 collisions on 2,962 points (2026-12-05).
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published; absent on 559 points
+full   = "location"                             # joined from Parcels by roll
+# unit: no column; the five "UNIT" tails are side-of-road notes ("GROULX RD UNIT W/S"), not
+# units. No ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.

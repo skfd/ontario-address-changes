@@ -13,7 +13,7 @@
 [[skipped]]
 name = "City of Belleville"
 status = "Dead endpoint"
-detail = "gis.city.belleville.on.ca services root is empty (and its TLS cert is broken). Re-probed 2026-08-20 and 2026-10-30: the city's AGOL org (BellevilleGIS, 71 public services, hub 70 datasets) has no address layer - its Parcels carry ROLL/ParcelID only - and Hastings County's CivicAddresses excludes the separated city (no MUNICIPALI code for Belleville)."
+detail = "gis.city.belleville.on.ca services root is empty (and its TLS cert is broken). Re-probed 2026-08-20, 2026-10-30 and 2026-12-05: the city's AGOL org (BellevilleGIS, 74 public services) has no address points; the only civic addresses are on Revised_Taxation_Rate_Areas_Parcels (20,765 parcels, frozen since 2025-01), a parcel fallback at best - and Hastings County's CivicAddresses excludes the separated city (no MUNICIPALI code for Belleville)."
 
 [[skipped]]
 name = "Northumberland County"
@@ -23,7 +23,7 @@ detail = "Re-probed 2026-08-20 and 2026-10-30: the server is back (moved /arcgis
 [[skipped]]
 name = "Essex County"
 status = "No address layer"
-detail = "Re-probed 2026-10-30: still no county-wide points (hub 120 datasets, cwserver OpenData 5 services). The county AGOL org does hold a Kingsville layer, MESH_WFL1/FeatureServer/0 'KingAddress_Sep25' (10,270 points, CIVIC/HOUSE_NO/STREET, owner rpalmini_kingsville, last edited 2025-10-28, no licence) - a dated snapshot inside a staff working map, tracked as kingsville from 2026-10-30, gated. Amherstburg, Tecumseh, Leamington and Kingsville are tracked; LaSalle, Lakeshore, Essex and Pelee have nothing."
+detail = "Re-probed 2026-10-30: still no county-wide points (hub 120 datasets, cwserver OpenData 5 services). The county AGOL org does hold a Kingsville layer, MESH_WFL1/FeatureServer/0 'KingAddress_Sep25' (10,270 points, CIVIC/HOUSE_NO/STREET, owner rpalmini_kingsville, last edited 2025-10-28, no licence) - a dated snapshot inside a staff working map, tracked as kingsville from 2026-10-30, gated. Amherstburg, Tecumseh, Leamington, Kingsville and (from 2026-12-05, its own server behind the county-hosted Geocortex viewer) Lakeshore are tracked; Essex publishes only parcels, tracked from 2026-12-07; LaSalle and Pelee have nothing."
 
 [[skipped]]
 name = "Owen Sound"
@@ -39,3 +39,13 @@ detail = "Re-probed 2026-08-20 and 2026-10-30: city AGOL org is live (13 public 
 name = "City of Brockville"
 status = "Empty / secured"
 detail = "Found by the ontario-osm-data-sources sweep (8,796 civic address points, last updated 2017). Probed 2026-10-16 and 2026-10-30: the PSDCitywide services, the PublicOnly folder and the layer count all answer 499 Token Required, and the city AGOL org (37 services) has roads only. The tracked United Counties of Leeds and Grenville layer carries 8,737 City of Brockville points (MUN = 'CITY OF BROCKVILLE', edited 2026-10-06, OGL), so the city is already covered from the county side."
+
+[[skipped]]
+name = "United Counties of Prescott and Russell"
+status = "Empty / secured"
+detail = "Probed 2026-12-05 behind the Geocortex viewer alacarte.prescott-russell.on.ca: the backing map server is token-gated and the public site shows parcels, no address points. Covers the 8 members: Clarence-Rockland, Russell, Hawkesbury, The Nation, Alfred and Plantagenet, Champlain, Casselman, East Hawkesbury (~45k NAR rows)."
+
+[[skipped]]
+name = "City of St. Thomas"
+status = "Not found"
+detail = "Probed 2026-12-05: the city's only map is a CartoVista portal (cmap2.stthomas.ca) with proprietary data services and a terms Accept in front of its one public map; no ArcGIS REST, no open data, and Elgin County's civic points exclude the separated city. The Thames Valley District School Board's AddressPoints_20220127v4 (264,259 points merged from Middlesex, London, Elgin, St Thomas and Oxford, no licence) reaches it but is a January 2022 snapshot; not tracked (owner, 2026-12-07)."

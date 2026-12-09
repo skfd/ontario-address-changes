@@ -67,7 +67,7 @@ def _read_csv(path):
 
 def _write_csv(path, cols, rows):
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
@@ -78,7 +78,7 @@ def append_measures(rows):
     new = [r for r in rows if (r["source_id"], r["measured_on"], r["measure"]) not in existing]
     fresh = not os.path.exists(MEASURES)
     with open(MEASURES, "a", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=MEASURE_COLS, extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=MEASURE_COLS, extrasaction="ignore", lineterminator="\n")
         if fresh:
             w.writeheader()
         w.writerows(new)

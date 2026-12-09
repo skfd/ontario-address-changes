@@ -1,0 +1,42 @@
+slug = "ryerson"
+provider = "Township of Ryerson"
+# Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md): Township of Ryerson is a client of
+# CGIS's SLIMS Viewer (cgis.com/publicmaps/?c=Ryerson), the stack timmins is tracked from, and
+# publishes a "Civic Addresses" dataset 99194 ("Civic addresses pulled from the municipal tax system unless the municipality has") (created 2026-10-01, config updated
+# 2026-10-09, tiles rebuilt daily) with the public whole-file geobuf export. Tracked through
+# the vault's `slims` access (address-vault fetch/slims.py); onboarded 2026-12-07.
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Parcel Boundaries" 99290 by the 15-digit roll for the
+# `location` string and explodes each roll's MultiPoint into one Point per position.
+# Measured 2026-12-05: 818 rolls -> 892 points (64 rolls carry 2..5 points); 818 of
+# 818 rolls found a parcel location (100.0%). NAR 202606: 532 rows. Extent lon
+# -79.625..-79.398, lat 45.504..45.661.
+data_url = "https://www.cgis.com/api2/public/Ryerson/geometry/99194.geobuf?join=99290"
+access = "slims"
+format = "geojson"
+# The export is lon/lat, so no source_crs.
+# Terms read 2026-12-07: only CGIS's standard viewer disclaimer ("CGIS conducts reasonable
+# ...", wording varies a little per client). No licence, no reuse grant: vault-only.
+license_name = "None published - CGIS viewer disclaimer only (read 2026-12-07)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number. Measured
+# 2026-12-05: all 892 points have a street_number and `location` leads with it exactly on
+# 892 of them.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point (roll repeats across a MultiPoint's siblings;
+# `location` stays out because it comes from the fragile parcel join). 0 collisions on 892 points (2026-12-05).
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published
+full   = "location"                             # joined from Parcel Boundaries by roll
+# unit: no column, and no "UNIT" tails in `location`. No ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.

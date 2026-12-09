@@ -2104,7 +2104,11 @@ signature = "mass-modified"
 fields = ["Legal1", "Zoning", "full", "street", "street_suffix"]
 scope = "28,548 rows changed the same field set [Legal1, Zoning, full, street, street_suffix] (24% of the day's 118,311 modifications)"
 detected = "2026-11-26"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-05"
+rule = "none: one-time upstream republish (canonical street/full/unit recase has no ignore lever, 06-13 precedent; Legal1/Zoning rewritten once and stable since 11-27); no config edit, so no backfill"
+note = "Windsor republish on 11-26 that has held: pulls 11-27 to 12-03 are byte-identical. Recased names, Legal1 separators dropped, Not Applicable and Zoning nulls."
 
 [[flag]]
 slug = "windsor"
@@ -2113,7 +2117,11 @@ signature = "mass-modified"
 fields = ["Legal1", "Zoning", "full", "street", "street_suffix", "unit"]
 scope = "1,445 rows changed the same field set [Legal1, Zoning, full, street, street_suffix, unit] (1% of the day's 118,311 modifications)"
 detected = "2026-11-26"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-05"
+rule = "none: one-time upstream republish (canonical street/full/unit recase has no ignore lever, 06-13 precedent; Legal1/Zoning rewritten once and stable since 11-27); no config edit, so no backfill"
+note = "Windsor republish on 11-26 that has held: pulls 11-27 to 12-03 are byte-identical. Recased names, Legal1 separators dropped, Not Applicable and Zoning nulls."
 
 [[flag]]
 slug = "windsor"
@@ -2122,7 +2130,11 @@ signature = "mass-modified"
 fields = ["Legal1", "full", "street", "street_name_alias", "street_suffix"]
 scope = "1,953 rows changed the same field set [Legal1, full, street, street_name_alias, street_suffix] (2% of the day's 118,311 modifications)"
 detected = "2026-11-26"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-05"
+rule = "none: one-time upstream republish (canonical street/full/unit recase has no ignore lever, 06-13 precedent; Legal1/Zoning rewritten once and stable since 11-27); no config edit, so no backfill"
+note = "Windsor republish on 11-26 that has held: pulls 11-27 to 12-03 are byte-identical. Recased names, Legal1 separators dropped, Not Applicable and Zoning nulls."
 
 [[flag]]
 slug = "windsor"
@@ -2131,7 +2143,11 @@ signature = "mass-modified"
 fields = ["Legal1", "full", "street", "street_suffix"]
 scope = "77,044 rows changed the same field set [Legal1, full, street, street_suffix] (65% of the day's 118,311 modifications)"
 detected = "2026-11-26"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-05"
+rule = "none: one-time upstream republish (canonical street/full/unit recase has no ignore lever, 06-13 precedent; Legal1/Zoning rewritten once and stable since 11-27); no config edit, so no backfill"
+note = "Windsor republish on 11-26 that has held: pulls 11-27 to 12-03 are byte-identical. Recased names, Legal1 separators dropped, Not Applicable and Zoning nulls."
 
 [[flag]]
 slug = "windsor"
@@ -2140,7 +2156,11 @@ signature = "mass-modified"
 fields = ["Legal1", "full", "street", "street_suffix", "unit"]
 scope = "5,481 rows changed the same field set [Legal1, full, street, street_suffix, unit] (5% of the day's 118,311 modifications)"
 detected = "2026-11-26"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-05"
+rule = "none: one-time upstream republish (canonical street/full/unit recase has no ignore lever, 06-13 precedent; Legal1/Zoning rewritten once and stable since 11-27); no config edit, so no backfill"
+note = "Windsor republish on 11-26 that has held: pulls 11-27 to 12-03 are byte-identical. Recased names, Legal1 separators dropped, Not Applicable and Zoning nulls."
 
 [[flag]]
 slug = "york"
@@ -2370,5 +2390,61 @@ signature = "mass-modified"
 fields = ["Legal1", "Ward", "full", "street", "street_suffix"]
 scope = "2,220 rows changed the same field set [Legal1, Ward, full, street, street_suffix] (2% of the day's 118,311 modifications)"
 detected = "2026-12-04"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-05"
+rule = "none: one-time upstream republish (canonical street/full/unit recase has no ignore lever, 06-13 precedent; Legal1/Zoning rewritten once and stable since 11-27); no config edit, so no backfill"
+note = "Windsor republish on 11-26 that has held: pulls 11-27 to 12-03 are byte-identical. Recased names, Legal1 separators dropped, Not Applicable and Zoning nulls."
+
+[[flag]]
+slug = "york"
+date = "2026-12-05"
+signature = "mass-modified"
+fields = ["location"]
+scope = "67 rows changed the same field set [location] (99% of the day's 68 modifications)"
+detected = "2026-12-05"
+status = "open"
+
+[[flag]]
+slug = "barrie"
+date = "2026-12-06"
+signature = "mass-added"
+scope = "712 added in one day (1.2% of 60,210)"
+detected = "2026-12-06"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-06"
+rule = "none possible in config today (same as 2026-11-29): datasets/*.toml has no row filter, so Pending/Temporary rows flag each time AddressVW drops or restores them. Proposed lever: a dataset-level STATUS=Current row filter in normalize, still awaiting owner go."
+note = "Mirror of the 2026-11-29 technical removal: 705 of the 712 adds are the same identity keys (Pending 680 / Temporary 25) that left on 11-29, now back unchanged. They cluster on Banff, Great Lakes, True North and Weston, and those streets' counts equal their pre-11-29 counts. The feed restored its non-Current rows; the city added nothing. Only 9 adds are Current: 202 Tynhead Rd, 123 Cheltenham Rd Unit 1, 285 Grove St E Unit 1 (new); 203-209 Dock Rd (Pending earlier); 211 Dock Rd and 748 Penetanguishene Rd (back after 11-29). Vault: no anomaly row."
+
+[[flag]]
+slug = "york"
+date = "2026-12-08"
+signature = "mass-modified"
+fields = ["location"]
+scope = "93 rows changed the same field set [location] (100% of the day's 93 modifications)"
+detected = "2026-12-08"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-08"
+rule = ""
+note = "Standing ruling S-1 (business, until 2027-03-04, where MUNICIPALITY=Vaughan): Vaughan's building-level point corrections: unit rows move with their building's point, rural lots re-placed. Checks passed on this day: vault: no anomaly row for the day; where MUNICIPALITY=Vaughan: 100.0% of rows (93/93; needs 95%); uniform shift: resultant 0.07 over 93 distinct moves (93 rows; needs under 0.5); oscillation: 0.0% of keys (0/93) had a location-only change in the previous 30 snapshots (needs under 5%); size: 93 rows (cap 3x the largest business day, 690 on 2026-11-20, = 2,070)."
+
+[[flag]]
+slug = "kitchener"
+date = "2026-12-09"
+signature = "mass-modified"
+fields = ["location"]
+scope = "59,485 rows changed the same field set [location] (100% of the day's 59,581 modifications)"
+detected = "2026-12-09"
+status = "open"
+
+[[flag]]
+slug = "york"
+date = "2026-12-09"
+signature = "mass-modified"
+fields = ["location"]
+scope = "242 rows changed the same field set [location] (100% of the day's 242 modifications)"
+detected = "2026-12-09"
 status = "open"
 

@@ -1,0 +1,49 @@
+slug = "renfrew-parcels"
+provider = "County of Renfrew (property parcels)"
+# Found 2026-12-05 by the viewer probe (priorart/viewer-probe.md) for Deep River and Head,
+# Clara & Maria, the two Renfrew members the county's SiteStructureAddressPoint layer (tracked
+# as `renfrew`) barely covers: Deep River has no rows there, Head, Clara & Maria three. The
+# county's public parcel layer carries the civic address for them: PROPNUM (roll),
+# Street_Num, Qualifier, Street_Name, LandUse -- no owner, no assessment values.
+# Owner decision 2026-12-07: onboard it for those two, vault-only.
+#
+# COUNTY-WIDE ON PURPOSE: the vault's arcgis fetch has no where-clause and the tracker no row
+# filter, so a Deep River dataset and a Head, Clara & Maria dataset would each pull the whole
+# 56,674-parcel layer every day. One dataset pulls it once; priorart/measure.py assigns rows to
+# municipalities spatially. Deep River is roll prefix 4796 (2,066 parcels, 1,898 numbered),
+# Head, Clara & Maria 4798 (602, 336); 17 prefixes in all. It overlaps `renfrew` everywhere
+# else, which the vault-tracks-everything rule allows.
+#
+# THIS IS A PARCEL LAYER, NOT AN ADDRESS-POINT LAYER: one row per property ("Dissolve47Properties":
+# parcels dissolved by roll) at its centroid; 11,073 have no civic address at all.
+data_url = "https://services2.arcgis.com/vIya1nhxTJuEecY0/arcgis/rest/services/CountyPublic_PropertyParcelData/FeatureServer/1"
+access = "arcgis"
+format = "geojson"
+# Parcel polygons, not address points: no NAR unit links (DESIGN.md §7, tools/nar_link.py).
+nar_units = false
+# Native SR is UTM 18N; the geojson export arrives in WGS84, so this guards a future switch.
+source_crs = "EPSG:26918"
+# Same terms as `renfrew`: the county GIS hub disclaimer forbids reproduction or
+# redistribution without written permission (read 2026-08-20, re-read 2026-12-05).
+license_name = "Restrictive site disclaimer (no redistribution without permission)"
+osm_compatible = "red-review"
+publish_reports = false
+
+[identity]
+# PROPNUM is unique on all but one of 56,674 rows (2026-12-07); keyed with the address and the
+# 5 dp centroid so that one pair stays apart: roll 474600002036250 is two vacant pieces with
+# no address, different shapes, so only the position separates them (use_geometry = false
+# would merge them). The cost, as on grey / windsor: a reshaped parcel reads as retired +
+# added, not as a location adjustment. Qualifier is a house-number suffix (13 + "A" =
+# 13A, 1,800 rows), so it joins the basis too: 13 and 13A on one roll are two addresses.
+key_field = ""
+synth_fields = ["number", "street"]
+synth_props = ["PROPNUM", "Qualifier"]
+
+[fields]                                        # canonical name -> source property
+number = "Street_Num"                           # an integer; the suffix is in Qualifier
+street = "Street_Name"
+# No full column; Qualifier stays a prop (not `unit`: it is a suffix, not a unit).
+
+# [classes] deferred: `LandUse` is a land-use category, not an address status; with no
+# history yet there is nothing to say which class (if any) its flips belong to.

@@ -1,7 +1,8 @@
 # Off-machine backup to a private Cloudflare R2 bucket, the same account and
 # token as sc-open-quests's archive backup. The bucket holds one restic repo
 # that gets the vault's restic archive copied in, plus the state the archive
-# does not hold (catalog.db, hot geojson files, data\*.db stores). Called by
+# does not hold (catalog.db, hot geojson files, data\*.db stores; not data\nar,
+# which is rebuilt from the NAR zips). Called by
 # the kk-ontario-backup scheduled task after the noon run; safe to run by hand.
 #
 # Why a restic repo and not sc-open-quests's rclone copy of files: the stores
@@ -216,9 +217,12 @@ function Backup-To($dest) {
 
     # 2. What the archive does not hold: catalog, hot pulls, city stores. The
     # password file stays out on purpose (see header), and _download is scratch.
+    # data\nar (the NAR tier store, ~10 GB) stays out too: it is rebuilt from the
+    # NAR release zips, which kk-backups keeps (owner, 2026-12-07).
     Invoke-Logged ("restic -r $r backup --tag kind=state --host ontario-backup " +
         "`"$VaultDir`" `"$DataDir`" " +
-        "--exclude `"$localRepo`" --exclude `"$passFile`" --exclude `"$VaultDir\_download`"")
+        "--exclude `"$localRepo`" --exclude `"$passFile`" --exclude `"$VaultDir\_download`" " +
+        "--exclude `"$DataDir\nar`"")
     $stateExit = $LASTEXITCODE   # 3 = some files unreadable, snapshot still made
 
     # 3. Maintenance. Only kind=state snapshots are ever forgotten: the vault's

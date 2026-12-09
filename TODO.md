@@ -61,6 +61,30 @@ the order to work them):
 | 10 | Oxford, North Bay, Haliburton, Sault Ste. Marie, City of Peterborough | **tracked 2026-10-16, publish_reports = false**; licence asks still open | the gate holds publishing only now |
 | — | Belleville, Northumberland, Kenora | still no machine-readable layer (re-probed 2026-10-30, unchanged) | quarterly re-probe, next ~2027-01-30 |
 
+**Viewer-probe queue, 2026-12-05** ([priorart/viewer-probe.md](priorart/viewer-probe.md) has the
+evidence). Onboarded: six on 2026-12-05 (lakeshore, west-nipissing, temiskaming-shores,
+kapuskasing, east-ferris, iroquois-falls); on 2026-12-07 the 21 ready CGIS clients, huron-shores,
+and the parcel layers essex, espanola, red-lake and renfrew-parcels. Closed items:
+[TODO-archive/2026-12-07-viewer-probe-queue.md](TODO-archive/2026-12-07-viewer-probe-queue.md).
+- [ ] Licence asks (LICENSING.md, 2026-12-05 and 2026-12-07 sections): Lakeshore GIS; the 27
+      CGIS municipalities (the lanark / timmins ask, same wording); Essex, Espanola, Red Lake.
+      renfrew-parcels rides on the open Renfrew County ask (§3).
+- [ ] **Owner check: renfrew-parcels is county-wide** (56,674 parcels, ~86 MB a pull, overlaps
+      `renfrew`), not the two town datasets asked for. Reason: address-vault's arcgis fetch has
+      no where-clause and the tracker no row filter, so two town datasets would pull the whole
+      layer twice a day. Its licence line is the county's restrictive disclaimer, not "none"
+      (true to the source; gated either way). Keep it, or add a where option to address-vault
+      and split it into deep-river / head-clara-maria. Journal 2026-12-07.
+- [ ] **Kearney** (CGIS `Kearney`, civic 1632, 2,252 points): both parcel exports (Parcels
+      51386, and CPAL Address Search 51384, a polygon layer) carry no attributes, only the
+      roll key, so no street name ever reaches the public export (re-checked 2026-12-07). The
+      civic dataset alone has street_number + property_num, no street. Options: track numbers
+      only (weak), or wait for CGIS to publish the parcel attributes. Owner's call; parked.
+- [ ] **Armstrong** (CGIS `Armstrong`, "Address" 11116 + Assessment Parcels 87154, NAR 425):
+      the columns are `address_street_number` / `address_formatted`, and address-vault's
+      `fetch/slims.py` hard-codes `street_number` / `location`. Needs a column-name option in
+      address-vault (another repo), then a `datasets/armstrong.toml` like the others.
+
 Closed rows, closed items and the August probe notes:
 [TODO-archive/2026-11-27-s2-data-sources.md](TODO-archive/2026-11-27-s2-data-sources.md).
 Still open inside them (as of 2026-10-31):
@@ -72,6 +96,34 @@ Still open inside them (as of 2026-10-31):
       (watch that it moves); cambridge is also covered by waterloo-region (compare once
       that has a few weeks); haldimand's ADDR_PT holds house suffixes on 19 of 25 filled
       rows (a cleanup would be ~50 retire+add pairs).
+
+**NAR units on our points: built back-office 2026-12-06 (DESIGN.md §7).** The build item is in
+[TODO-archive/2026-12-06-nar-units.md](TODO-archive/2026-12-06-nar-units.md); the report is
+`logs/nar-units.md` (`tools/nar_link.py`).
+- [ ] **NAR releases as vault sources: parked.** address-vault's `Source` takes only
+      GeoJSON/shapefile (`addressvault/sources.py` `_VALID_FORMAT`), and a release is a zip of
+      CSVs, so this needs address-vault code (a CSV-zip format, a semi-annual schedule). Not
+      widened into that repo. Meanwhile the zips are safe: `~/Code/postal-codes/data/raw/nar`
+      holds all seven releases (2022 to 2026-06) and kk-backups copies them to R2 daily.
+- [ ] **On each new NAR release** (semi-annual; next expected ~2026-12/2027-01): put the zip
+      in `~/Code/postal-codes/data/raw/nar`, then `python tools/nar_import.py <zip>` and
+      `python tools/nar_link.py`. Re-run `nar_link.py` after any city re-key or re-baseline.
+      Not scheduled.
+- [ ] **Decision: load the older releases?** `data/nar/nar.db` starts at 202412 (202412,
+      202507, 202512, 202606; 202512 came from postal-codes, prototype-nar/data lacked it).
+      2022, 2023 and 202406 are also in postal-codes and read fine; loading them means
+      rebuilding the store from 2022 (`nar_import.py` refuses an older release): about 5 min
+      a release (the four took 19 min on 2026-12-06), then `nar_link.py`.
+- [ ] **Low NAR match rates (below 75%, 2026-12-06 run):** hastings 62%, kingsville 70%, lanark 71%,
+      blue-mountains 72%, sdg 73%, prince-edward-county 74%, wellington 74% (grey-assigned-addresses
+      4% is a partial layer). All are point layers, so `nar_units` stays true; likely street-name
+      spelling gaps between their streets and the NAR's. Sample the NAR unit rows in their
+      municipalities that have no `unit_link` row (nar.db) before adding vocabulary to `src/nar.py`.
+- [ ] **The NAR stopped publishing ~18% of building points from 202507** (blank `BG_*`; 202412's
+      `REPPOINT_*` covered all). At those buildings the nearest-point tie-break falls back to
+      Structure. 202606's blockface point `BF_REPPOINT_*` could stand in for linking only. Not done.
+- [ ] Toronto store sits ~17 m off the NAR in a constant direction (ours 6 m N, 16 m E,
+      median over 1:1 pairs; kitchener 0 m). Check toronto's source CRS handling.
 
 **2026-10-16 sweep onboarding, follow-ups** (24 datasets added, dufferin re-pointed to its address layer, LICENSING.md has the table):
 - [ ] Confirmation asks, publishing already: ajax (does the site-wide OGL cover Civic
@@ -139,8 +191,9 @@ portals (geohub.lio.gov.on.ca), or email the GIS department.
   and a returnCountOnly count). Each recovered one is now an onboarding decision
   (licence + city-tune pass), not a search problem:
   - Closed, in the archive: simcoe, oxford, haldimand, middlesex, cobourg, west-parry-sound.
-  - [ ] Belleville — **still nothing** (re-probed 2026-10-30: 71 services, no address layer,
-        Parcels carry ROLL/ParcelID only). Old server's services root is empty (and its
+  - [ ] Belleville — **still no points** (re-probed 2026-12-05: 74 services; the only civic
+        addresses are on `Revised_Taxation_Rate_Areas_Parcels/33`, frozen 2025-01, with an
+        owner-derived code - see the viewer-probe queue). Old server's services root is empty (and its
         TLS cert is broken); the city now has an AGOL org (`BellevilleGIS`, hub
         `opendata-bellevillegis.hub.arcgis.com`, ~60 public services) but no address
         layer in it. Hastings County's `CivicAddresses` does NOT cover Belleville
@@ -165,8 +218,10 @@ portals (geohub.lio.gov.on.ca), or email the GIS department.
         "KingAddress_Sep25" (item 72dcf35a…, owner rpalmini_kingsville, public): 10,270
         points, CIVIC/HOUSE_NO/STREET, last edited 2025-10-28, no licence - a dated
         snapshot inside a staff working map, so a vault-only onboarding (it would sit
-        frozen until the next drop) or an ask to Kingsville for the live layer. LaSalle,
-        Lakeshore, Essex and Pelee: nothing.
+        frozen until the next drop) or an ask to Kingsville for the live layer. **Lakeshore
+        tracked 2026-12-05** (its own server, behind the county-hosted Geocortex viewer).
+        Essex has a clean parcel fallback (viewer-probe queue above). LaSalle and Pelee:
+        nothing.
   - [ ] Kenora — still nothing: city org live (13 public services), no address or
         parcel-address layer. Re-probed 2026-10-30: unchanged.
 - [ ] Special cases — need a decision, not a search:

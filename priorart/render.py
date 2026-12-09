@@ -244,7 +244,7 @@ def main(public: bool = False):
         n_measures=len(measures), first_measured=min((r["measured_on"] for r in measures), default=""),
     )
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, "w", encoding="utf-8") as fh:
+    with open(out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(html)
     print(f"  wrote {out}")
 

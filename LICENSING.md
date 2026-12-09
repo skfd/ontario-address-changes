@@ -226,6 +226,57 @@ terms anywhere are the CGIS CommunityPAL disclaimer. New `slims` access kind in 
 | lanark | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-10-31) - ask Lanark County GIS under what terms the civic-address data may be reused |
 | timmins | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-10-31) - ask the City of Timmins the same |
 
+## 2026-12-05 — six found behind municipal viewers
+
+Found by probing what backs the gap municipalities' public viewers (`priorart/viewer-probe.md`).
+Lakeshore is the town's own ArcGIS Server behind a County-of-Essex-hosted Geocortex site; the
+other five are CGIS SLIMS clients, the lanark / timmins shape.
+
+| dataset | tier | licence |
+|---|---|---|
+| lakeshore | unknown-review · **publish_reports = false** | (none published: no layer or service copyrightText; the viewer landing page is a liability disclaimer, read 2026-12-05) - ask Lakeshore GIS |
+| west-nipissing | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-05) - ask the municipality |
+| temiskaming-shores | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-05) - ask the city |
+| kapuskasing | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-05) - ask the town |
+| east-ferris | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-05) - ask the municipality |
+| iroquois-falls | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-05) - ask the town |
+
+## 2026-12-07 — the rest of the viewer probe: 22 CGIS clients and four parcel layers
+
+Owner's go-ahead on the 2026-12-05 queue (`priorart/viewer-probe.md`). The CGIS clients
+show CGIS's standard viewer disclaimer ("CGIS conducts reasonable ...", four slightly
+different wordings) or nothing; no reuse grant anywhere. The four parcel layers carry no
+owner names; they are `nar_units = false`.
+
+| dataset | tier | licence |
+|---|---|---|
+| cochrane | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-07) - ask the town |
+| callander | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the municipality |
+| magnetawan | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-07) - ask the municipality |
+| atikokan | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| powassan | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the municipality |
+| bonfield | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| armour | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| mattawa | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-07) - ask the town |
+| strong | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| mcmurrich-monteith | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| smooth-rock-falls | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-07) - ask the town |
+| chisholm | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| burks-falls | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the village |
+| ryerson | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| papineau-cameron | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| south-river | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the village |
+| moosonee | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the town |
+| sundridge | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the village |
+| chapple | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| calvin | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the municipality |
+| joly | unknown-review · **publish_reports = false** | (none published - CGIS viewer disclaimer only, read 2026-12-07) - ask the township |
+| huron-shores | unknown-review · **publish_reports = false** | (none published; the client shows no disclaimer either, read 2026-12-07) - ask the municipality |
+| essex | unknown-review · **publish_reports = false** | (none published on the County of Essex service, hub or the town's viewer, read 2026-12-05) - ask the Town of Essex / county GIS |
+| espanola | unknown-review · **publish_reports = false** | (none published on the item, view or viewer, read 2026-12-05) - ask the town |
+| red-lake | unknown-review · **publish_reports = false** | (none published on the service or the empty public portal, read 2026-12-05) - ask the municipality |
+| renfrew-parcels | red-review · **publish_reports = false** | Restrictive site disclaimer (no redistribution without permission), the same county hub terms as `renfrew` - covered by the open Renfrew County ask |
+
 ## Counts (2026-10-31, after Lanark and Timmins; tallied from the TOMLs)
 
 green 21 (14 `green-lwg`, 6 `green-self`, 1 `green-cc0`) · OGL-family awaiting the LWG 13 ·

@@ -1,0 +1,48 @@
+slug = "lakeshore"
+provider = "Municipality of Lakeshore"
+# Found 2026-12-05 behind the town's public viewer (priorart/viewer-probe.md). maps.lakeshore.ca is
+# a launcher for a Geocortex site the County of Essex hosts (gisweb.countyofessex.ca, site
+# LakeshorePortal/Cloud_Public); that site's map config (REST/sites/Cloud_Public/map?f=json) names
+# the town's own ArcGIS Server, gis.lakeshore.ca/arcgis/rest/services (59 services, anonymous).
+# Three services carry the same address-point rows (same OBJECTIDs, ARNs and GlobalIDs):
+#   Fire/FireFieldMap/MapServer/10        "Address Point"  <- tracked: the fire department's field
+#                                                            map, an operational service
+#   Other/FindPollingStation/MapServer/1  "AddressPt"      (an election lookup; may be retired)
+#   Geocortex/GeoEss_REST_Secured/MapServer/170 "Address Points" - the service the public site
+#                                          loads, but layer 170 is not in its layer list and its
+#                                          query answered 504 on 2026-12-05
+# 16,789 points (NAR 202606: 16,206 rows), extent lon -82.88..-82.43, lat 42.17..42.32 =
+# Lakeshore only; the county has no address layer (skipped.toml "Essex County") and no tracked
+# dataset overlaps. Live: six points created 2026-12-04, 54 edited this month.
+data_url = "https://gis.lakeshore.ca/arcgis/rest/services/Fire/FireFieldMap/MapServer/10"
+access = "arcgis"
+format = "geojson"
+# Native layer SR is NAD83 / UTM 17N; the geojson export arrives in WGS84, so this guards a
+# future export-CRS switch (the kingsville / leamington precedent).
+source_crs = "EPSG:26917"
+# Read 2026-12-05: no copyrightText on the layer or service; the maps.lakeshore.ca landing page
+# carries only a liability disclaimer ("The Municipality of Lakeshore, and it's suppliers shall
+# not have any liability..."). No open licence, no reuse grant. Vault-only until Lakeshore says
+# otherwise.
+license_name = "None published (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+[identity]
+# ARN is the town's address-point id, not an assessment roll: "L_" + 5 digits, 100% populated,
+# 16,789 distinct on 16,789 rows. It is assigned at creation and never reused - the six points
+# created 2026-12-04 got L_34167..L_34172, the top of the range, and 17,383 numbers below it are
+# gone (retired points). OBJECTID runs 61909..81316 in ARN order, i.e. the layer was reloaded
+# once with ARNs kept. GlobalID is also unique but is the thing a reload re-mints; ARN survived.
+key_field = "ARN"
+
+[fields]                                        # canonical name -> source property
+number = "STREET_NO"                            # string; never blank; letter suffixes on two ("1318A")
+street = "STREET_NAM"                           # abbreviated types ("COUNTY RD 8", "LAKESHORE RD 229")
+full   = "CIVIC"                                # = STREET_NO + " " + STREET_NAM on all 16,789 rows
+# Duplicate civics are real points, not key collisions: "264 COUNTY RD 42" x126 (one site, a
+# park or complex), "0 BLAKE AVE" x16 (the unnumbered points added 2026-12-04). No unit column.
+# No ignore_fields day one: no history. CREATEDATE / LASTEDITOR / LASTUPDATE are stripped
+# globally; CREATOR is null on every row.
+
+# [classes] deferred: four fields, no status or municipality column.

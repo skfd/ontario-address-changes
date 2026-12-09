@@ -1,0 +1,46 @@
+slug = "kapuskasing"
+provider = "Town of Kapuskasing"
+# Found 2026-12-05 behind the town's public viewer (priorart/viewer-probe.md): the sibling
+# catalogue had it as viewer-only (cgis.com/cpal/?map=kapuskasing). The client has moved to CGIS's
+# SLIMS Viewer (cgis.com/publicmaps/?c=Kapuskasing), the stack timmins and lanark are tracked
+# from, and publishes a "Civic Addresses" dataset 103662 (created 2026-11-05, config updated
+# 2026-11-24, tiles rebuilt daily) with the public whole-file geobuf export. Its metadata says:
+# "Civic addresses pulled from the municipal tax system unless the municipality has not
+# subscribed to that service. If not, the civic address data comes from MPAC's assessment roll
+# data." Tracked through the vault's `slims` access (address-vault fetch/slims.py).
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Assessment Parcels" 107064 (created 2026-11-24) by the
+# 15-digit roll for the `location` string and explodes each roll's MultiPoint into one Point per
+# position. Measured 2026-12-05: 3,449 rolls -> 3,526 points (42 rolls carry 2..13 points); all
+# 3,449 rolls found a parcel location (100.0%). NAR 202606: 4,326 rows - the layer is the town
+# proper, extent lon -82.48..-82.34, lat 49.36..49.43; no tracked dataset overlaps.
+# Both datasets are three weeks old: expect the client to still be settling (dataset ids moving,
+# a re-created parcels layer). The fetcher refuses a pull whose ids left the viewer config.
+data_url = "https://www.cgis.com/api2/public/Kapuskasing/geometry/103662.geobuf?join=107064"
+access = "slims"
+format = "geojson"
+# The export is lon/lat, so no source_crs.
+# Terms read 2026-12-05: only CGIS's CommunityPAL disclaimer ("Users Should Confirm Information
+# ..."), the text on the timmins client. No licence, no reuse grant: vault-only.
+license_name = "None published - CGIS viewer disclaimer only (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number. Measured
+# 2026-12-05: all 3,526 points have a street_number and `location` leads with it exactly.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point. 0 collisions on 3,526 points (2026-12-05).
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published; letter suffixes on 11 ("99A")
+full   = "location"                             # joined from Assessment Parcels by roll
+# unit: no column. 14 locations carry a "UNIT" tail ("17 PARK CRES UNIT A"); left in `full` day
+# one. No ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.

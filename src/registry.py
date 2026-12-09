@@ -85,6 +85,7 @@ class Dataset:
     value_groups: dict = field(default_factory=dict)  # lower-cased source prop -> {value: group}; a move within a group is not a change (diff.field_changes)
     background: list = field(default_factory=list)  # [profiles] background: source props whose fill is an improvement and clear a withdrawal (diff.field_kinds)
     tracked_since: dict = field(default_factory=dict)  # lower-cased source prop -> YYYY-MM-DD it left ignore_fields; older flags hold with it set aside (flags.late_fields)
+    nar_units: bool = True  # false: a parcel layer -- no NAR unit links (DESIGN.md §7, tools/nar_link.py)
 
     @property
     def has_street(self):
@@ -196,6 +197,10 @@ def _parse(path):
             if on:
                 raise ValueError(f"{path}: unit_from_full and {other} - pick one")
 
+    nar_units = raw.get("nar_units", True)
+    if not isinstance(nar_units, bool):
+        raise ValueError(f"{path}: nar_units must be true or false")
+
     identity = raw.get("identity", {})
     # Geometry is the default disambiguator for a synthesized key. Dropping it
     # without adding another one would collapse every same-address row onto one
@@ -254,6 +259,7 @@ def _parse(path):
         value_groups=value_groups,
         background=background,
         tracked_since=_tracked_since(path, raw.get("tracked_since", {})),
+        nar_units=nar_units,
     )
 
 

@@ -1,0 +1,49 @@
+slug = "west-nipissing"
+provider = "Municipality of West Nipissing"
+# Found 2026-12-05 behind the municipality's public viewer (priorart/viewer-probe.md): the
+# sibling catalogue had it as viewer-only (cgis.com/publicmaps/?c=WestNipissing&m=zoning). That
+# viewer is CGIS's SLIMS Viewer, the stack timmins and lanark are tracked from, and the client
+# publishes a "Civic Addresses" dataset 53738 ("Civic Addresses for CPAL"; created 2026-01-05,
+# config updated 2026-08-18, tiles rebuilt daily) with the public whole-file geobuf export.
+# Tracked through the vault's `slims` access (address-vault fetch/slims.py).
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Parcel Boundaries" 53734 by the 15-digit roll for the
+# `location` string and explodes each roll's MultiPoint into one Point per position.
+# Measured 2026-12-05: 7,463 rolls -> 7,933 points (350 rolls carry 2..18 points); all 7,463 rolls
+# found a parcel location (100.0%). NAR 202606: 7,676 rows. Extent lon -80.31..-79.67, lat
+# 46.11..46.65 = West Nipissing; no tracked dataset overlaps.
+data_url = "https://www.cgis.com/api2/public/WestNipissing/geometry/53738.geobuf?join=53734"
+access = "slims"
+format = "geojson"
+# The export is lon/lat (the fetcher applies the geobuf precision default and refuses a pull
+# outside +-180/90), so no source_crs.
+# Terms read 2026-12-05: the viewer page carries only CGIS's CommunityPAL disclaimer ("Users
+# Should Confirm Information ... The data represents an actual reproduction of data provided to
+# CGIS"), the same text as on the timmins client. The page's one OGL-Ontario line attributes the
+# LIO basemap tiles, not the municipal layers. No licence, no reuse grant: vault-only.
+license_name = "None published - CGIS viewer disclaimer only (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number (the timmins /
+# lennox-addington precedent). Measured 2026-12-05: every one of the 7,933 points has a
+# street_number and `location` leads with it exactly on all of them.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point. The roll repeats across the points a roll's
+# MultiPoint explodes into, so it cannot key alone; `location` is kept out of the basis because
+# it comes from the parcel join, the fragile half of the fetch. 3 collisions on 7,933 points
+# (2026-12-05); the import drops them (7,930 rows in the baseline).
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published ("236"); suffixes on 50 ("123B")
+full   = "location"                             # joined from Parcel Boundaries by roll
+# unit: no column. 15 locations carry a "UNIT" tail ("283 NIPISSING ST UNIT 1"); left in `full`
+# day one. No ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.

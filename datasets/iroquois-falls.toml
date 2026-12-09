@@ -1,0 +1,47 @@
+slug = "iroquois-falls"
+provider = "Town of Iroquois Falls"
+# Found 2026-12-05 behind the town's public viewer (priorart/viewer-probe.md): the sibling
+# catalogue had it as viewer-only (the town's Maps page points to a CGIS CommunityPAL viewer).
+# The client is on CGIS's SLIMS Viewer (cgis.com/publicmaps/?c=IroquoisFalls), the stack timmins
+# and lanark are tracked from, and publishes a "Civic Addresses" dataset 60404 ("Civic Addresses
+# child"; created 2026-04-21, config updated 2026-09-01, tiles rebuilt daily) with the public
+# whole-file geobuf export. Tracked through the vault's `slims` access (address-vault
+# fetch/slims.py).
+#
+# THE ARCHIVED PULL IS A DERIVED PRODUCT, NOT A RAW ONE (see timmins.toml for the full account):
+# the fetcher joins the civic points to "Parcels" 60402 ("Assessment Parcels") by the 15-digit
+# roll for the `location` string and explodes each roll's MultiPoint into one Point per position.
+# Measured 2026-12-05: 3,205 rolls -> 3,706 points (271 rolls carry 2..26 points); 2,666 rolls
+# found a parcel location (83.2%, the lowest of the tracked CGIS clients - timmins is 86.3%;
+# the fetcher's floor is 50%). The civic config also lists a `prime_sub` column the export never
+# emits. NAR 202606: 2,101 rows. Extent lon -80.94..-80.42, lat 48.62..48.80; Timmins (tracked)
+# is the neighbour to the south-west.
+data_url = "https://www.cgis.com/api2/public/IroquoisFalls/geometry/60404.geobuf?join=60402"
+access = "slims"
+format = "geojson"
+# The export is lon/lat, so no source_crs.
+# Terms read 2026-12-05: the Iroquois Falls client shows no disclaimer text at all. No licence,
+# no reuse grant: vault-only.
+license_name = "None published (read 2026-12-05)"
+osm_compatible = "unknown-review"
+publish_reports = false
+
+# No street column: street is derived from `location` minus the street number. Measured
+# 2026-12-05: 2,465 of 3,706 points have a street_number and `location` leads with it exactly on
+# all of them. Of the 1,241 unnumbered points, 513 carry a road name ("ARGYLE AVE") and 728
+# nothing; they import with no number, keyed by roll + position.
+street_from_full = true
+
+[identity]
+# The timmins basis: number + roll + 5 dp point. 0 collisions on 3,706 points (2026-12-05).
+key_field = ""
+synth_fields = ["number"]
+synth_props = ["roll"]
+
+[fields]                                        # canonical name -> source property
+number = "street_number"                        # as published; absent on 1,241 points
+full   = "location"                             # joined from Parcels by roll
+# unit: no column; the two "UNIT" tails are side-of-road notes ("SYBIL ST UNIT S/S"). No
+# ignore_fields day one: no history.
+
+# [classes] deferred: three fields, no status or municipality column.
