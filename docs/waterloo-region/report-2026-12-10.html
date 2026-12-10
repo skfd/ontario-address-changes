@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Region of Waterloo Address Changes — Thursday, Dec 10, 2026</title>
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --surface2: #f5f5f5; --surface3: #ebebeb;
+      --border: #e0e0e0; --border-strong: #d1d1d1; --text: #242424;
+      --text-secondary: #424242; --text-dim: #616161; --accent: #0078d4;
+      --accent-hover: #106ebe; --accent-bg: #eff6fc; --green: #107c10;
+      --green-bg: #f1faf1; --green-tint: #9fd89f; --red: #c50f1f; --red-bg: #fdf3f4;
+      --red-tint: #eeacb2; --yellow: #eaa300; --yellow-bg: #fefbf4; --yellow-tint: #f9e2ae;
+      --purple: #881798; --purple-bg: #f9f3fb; --teal: #038387; --teal-bg: #f0fafa;
+      --shadow-4: 0 2px 4px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --shadow-8: 0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --card-bg: #ffffff; --card-hover: #f5f5f5; color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1f1f1f; --surface: #292929; --surface2: #333333; --surface3: #3d3d3d;
+        --border: #525252; --border-strong: #666666; --text: #ffffff;
+        --text-secondary: #d6d6d6; --text-dim: #adadad; --accent: #2899f5;
+        --accent-hover: #3aa0f3; --accent-bg: #002848; --green: #54b054;
+        --green-bg: #052505; --green-tint: #107c10; --red: #dc626d; --red-bg: #3b0509;
+        --red-tint: #c50f1f; --yellow: #f2c661; --yellow-bg: #463100; --yellow-tint: #eaa300;
+        --purple: #d29ddb; --purple-bg: #3a1040; --teal: #58c0c4; --teal-bg: #013638;
+        --shadow-4: 0 2px 4px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --shadow-8: 0 4px 8px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --card-bg: #333333; --card-hover: #3d3d3d; color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 2rem;
+      max-width: 1100px; margin: 0 auto; font-size: 14px; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; color: var(--accent-hover); }
+    .back-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 12px;
+      color: var(--text-dim); margin-bottom: 1.5rem; transition: color 0.1s; }
+    .back-link:hover { color: var(--accent); text-decoration: none; }
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+    .explainer { color: var(--text-secondary); font-size: 13px; line-height: 1.5;
+      margin-bottom: 24px; padding: 12px 16px; background: var(--surface);
+      border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; box-shadow: var(--shadow-4); transition: box-shadow 0.1s; }
+    .card:hover { box-shadow: var(--shadow-8); }
+    .card .label { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .card .value { font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .card .value.green { color: var(--green); } .card .value.red { color: var(--red); }
+    .card .value.yellow { color: var(--yellow); } .card .value.accent { color: var(--accent); }
+    .card .value.purple { color: var(--purple); }
+    .card .value.teal { color: var(--teal); }
+    .sparkline { display: block; margin-top: 6px; overflow: visible; opacity: 0.9; }
+    .sparkline-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .section { margin-bottom: 24px; }
+    .section h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-accent { background: var(--accent-bg); color: var(--accent); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-teal { background: var(--teal-bg); color: var(--teal); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface);
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    thead { background: var(--surface2); }
+    th { text-align: left; padding: 8px 12px; font-weight: 600; color: var(--text-dim);
+      font-size: 12px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--border); }
+    th:hover { color: var(--accent); }
+    td { padding: 8px 12px; border-top: 1px solid var(--border); }
+    tr:hover td { background: var(--surface2); }
+    .old-val { color: var(--red); text-decoration: line-through; }
+    .new-val { color: var(--green); }
+    .arrow-val { color: var(--text-dim); text-align: center; white-space: nowrap; }
+    .map-link { display: inline-flex; align-items: center; margin-left: 0.4em;
+      color: var(--accent); vertical-align: middle; white-space: nowrap; font-size: 12px; }
+    .map-link:hover { color: var(--accent-hover); }
+    .map-link svg { width: 14px; height: 14px; }
+    .change-field { color: var(--yellow); font-weight: 600; }
+    .bar-chart { margin-top: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .bar-label { width: 180px; text-align: right; color: var(--text-secondary); flex-shrink: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px;
+      overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.15s ease; }
+    .bar-fill.green { background: var(--green); } .bar-fill.red { background: var(--red); }
+    .bar-count { width: 40px; font-size: 12px; color: var(--text-dim); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .empty { color: var(--text-dim); font-style: italic; padding: 16px; }
+    .truncated { color: var(--text-dim); font-size: 12px; margin-top: 8px; }
+    .collapsible-toggle { background: transparent; border: 1px solid var(--border);
+      color: var(--accent); padding: 5px 12px; border-radius: 4px; cursor: pointer;
+      font-size: 12px; font-family: inherit; margin-bottom: 12px; transition: background 0.1s; }
+    .collapsible-toggle:hover { background: var(--surface2); }
+    details.rename-group { background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; box-shadow: var(--shadow-4); }
+    details.rename-group summary { padding: 10px 14px; cursor: pointer; font-size: 13px; }
+    details.rename-group[open] summary { border-bottom: 1px solid var(--border); }
+    details.rename-group table { border: none; box-shadow: none; border-radius: 0; }
+    details.rename-group .truncated { padding: 0 14px 10px; margin-top: 0; }
+    .rename-count { color: var(--text-dim); font-size: 12px; margin-left: 6px; }
+    .no-changes-banner { background: var(--green-bg); border: 1px solid var(--green-tint);
+      color: var(--green); padding: 16px; border-radius: 8px; margin-bottom: 24px;
+      text-align: center; font-weight: 600; font-size: 14px; }
+    .baseline-banner { background: var(--accent-bg); border: 1px solid var(--accent);
+      color: var(--accent); padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; }
+    .generated-at { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-dim); }
+    .history { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; }
+    .history .a { color: var(--green); font-weight: 500; }
+    .history .r { color: var(--red); font-weight: 500; }
+    .history .dot { color: var(--text-dim); margin: 0 4px; }
+    .history-none { color: var(--text-dim); font-style: italic; font-size: 12.5px; }
+    .info-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+    .info-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 18px; padding: 0 8px 0 7px; border-radius: 999px; border: none;
+      color: #fff; background: var(--accent); cursor: help; font-size: 11px; font-weight: 600;
+      font-style: normal; font-family: inherit; line-height: 1; white-space: nowrap; }
+    .info-btn .glyph { font-style: italic; font-weight: 700;
+      font-family: Georgia, 'Times New Roman', serif; }
+    .info-wrap:hover .info-btn, .info-wrap:focus-within .info-btn,
+    .info-wrap:focus .info-btn { background: var(--accent-hover); }
+    .info-pop { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+      width: 320px; max-width: 80vw; padding: 12px 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-8);
+      font-size: 12.5px; font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
+    .info-wrap:hover .info-pop, .info-wrap:focus-within .info-pop,
+    .info-wrap:focus .info-pop { display: block; }
+    .info-pop strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 4px; }
+    .info-pop ul { list-style: none; margin: 0 0 10px; padding: 0; }
+    .info-pop li { padding: 1px 0 1px 14px; position: relative; }
+    .info-pop li::before { content: "·"; position: absolute; left: 4px; color: var(--text-dim); }
+    .info-pop .note { color: var(--text-dim); font-size: 11.5px; margin: 0 0 10px; }
+    .info-pop .muted { color: var(--text-dim); font-style: italic; }
+  </style>
+<script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<body>
+
+  <a class="back-link" href="index.html">← Back to Region of Waterloo reports</a>
+
+  <h1>Region of Waterloo — Address Changes</h1>
+  <p class="subtitle">
+    Changes between  and Thursday, Dec 10, 2026
+    · 263,475 total addresses
+  </p>
+
+  
+
+  <div class="cards">
+    <div class="card"><div class="label">Total Addresses</div>
+      <div class="value accent">263,475</div></div>
+    <div class="card"><div class="label">New Addresses</div>
+      <div class="value green">+136</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#107c10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,17.6 19.7,15.4 37.3,18.0 55.0,18.0 72.7,17.9 90.3,16.9 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#107c10"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Retired Addresses</div>
+      <div class="value red">−18</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#c50f1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,8.2 37.3,18.0 55.0,18.0 72.7,17.1 90.3,18.0 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#c50f1f"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Updated Addresses <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (AddressNumber)</li><li>Street name (FullStreetName)</li><li>Unit (UnitNumber)</li><li>Full address (FullAddress)</li><li>Coordinates (latitude, longitude)</li><li>AddressPointType</li><li>FireID</li><li>FullAddressWithSettlement</li><li>IsPrimary</li><li>Municipality</li><li>Settlement</li><li>UnitType</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>CreatedDate</li><li>LastEditDate</li></ul>
+      
+    </span>
+  </span></div>
+      <div class="value yellow">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#eaa300" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,2.0 55.0,15.7 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#eaa300"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Renumbered</div>
+      <div class="value accent">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#0078d4"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Street Renames</div>
+      <div class="value purple">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#9141ac" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#9141ac"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    
+    <div class="card"><div class="label">Boundary Changes</div>
+      <div class="value teal">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    <div class="card"><div class="label">Location Adjustments</div>
+      <div class="value" style="color: var(--text-dim)">3</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#808080" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,2.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,10.0"/><circle cx="108.0" cy="10.0" r="2" fill="#808080"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+  </div>
+
+  
+  <div class="section">
+    <h2>Change Breakdown</h2>
+    <div class="stats-grid">
+      
+      <div class="card"><div class="label">Top Streets by New Addresses</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">Sundew Dr</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">36</span></div>
+        <div class="bar-row"><span class="bar-label">Heritage Dr</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:78.0%"></div></div>
+          <span class="bar-count">28</span></div>
+        <div class="bar-row"><span class="bar-label">Arrowhead Cres</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:11.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">Guelph St</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:11.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">Wellington St N</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:11.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">Franklin Blvd</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:8.0%"></div></div>
+          <span class="bar-count">3</span></div>
+        <div class="bar-row"><span class="bar-label">Lancaster St W</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:8.0%"></div></div>
+          <span class="bar-count">3</span></div>
+      </div></div>
+      
+      <div class="card"><div class="label">Top Streets by Retired Addresses</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">Wellington St S</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:100.0%"></div></div>
+          <span class="bar-count">13</span></div>
+      </div></div>
+      
+      <div class="card"><div class="label">Most Frequently Updated Fields</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">Location</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">3</span></div>
+      </div></div>
+    </div>
+  </div>
+  
+
+  <div class="section">
+    <h2>New Addresses <span class="badge badge-green">136</span></h2>
+    
+    <details class="rename-group">
+      <summary>210 Heritage Dr <span class="arrow-val">→</span> <span class="new-val">28 units (1, 2, 3, 4, 5, 6, 7, 8, …)</span><span class="rename-count">28 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-210 Heritage Dr</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46484&mlon=-80.44342#map=18/43.46484/-80.44342" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-210 Heritage Dr</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46485&mlon=-80.44340#map=18/43.46485/-80.44340" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>3-210 Heritage Dr</td><td>3</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46487&mlon=-80.44343#map=18/43.46487/-80.44343" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>4-210 Heritage Dr</td><td>4</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46486&mlon=-80.44344#map=18/43.46486/-80.44344" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>5-210 Heritage Dr</td><td>5</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46493&mlon=-80.44348#map=18/43.46493/-80.44348" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>6-210 Heritage Dr</td><td>6</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46493&mlon=-80.44350#map=18/43.46493/-80.44350" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>7-210 Heritage Dr</td><td>7</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46495&mlon=-80.44350#map=18/43.46495/-80.44350" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>8-210 Heritage Dr</td><td>8</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46494&mlon=-80.44352#map=18/43.46494/-80.44352" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>9-210 Heritage Dr</td><td>9</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46501&mlon=-80.44355#map=18/43.46501/-80.44355" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>10-210 Heritage Dr</td><td>10</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46500&mlon=-80.44356#map=18/43.46500/-80.44356" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>11-210 Heritage Dr</td><td>11</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46503&mlon=-80.44357#map=18/43.46503/-80.44357" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>12-210 Heritage Dr</td><td>12</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46503&mlon=-80.44358#map=18/43.46503/-80.44358" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>13-210 Heritage Dr</td><td>13</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46508&mlon=-80.44362#map=18/43.46508/-80.44362" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>14-210 Heritage Dr</td><td>14</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46508&mlon=-80.44364#map=18/43.46508/-80.44364" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>15-210 Heritage Dr</td><td>15</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46511&mlon=-80.44364#map=18/43.46511/-80.44364" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>16-210 Heritage Dr</td><td>16</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46510&mlon=-80.44365#map=18/43.46510/-80.44365" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>17-210 Heritage Dr</td><td>17</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46518&mlon=-80.44350#map=18/43.46518/-80.44350" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>18-210 Heritage Dr</td><td>18</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46516&mlon=-80.44348#map=18/43.46516/-80.44348" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>19-210 Heritage Dr</td><td>19</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46520&mlon=-80.44345#map=18/43.46520/-80.44345" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>20-210 Heritage Dr</td><td>20</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46518&mlon=-80.44343#map=18/43.46518/-80.44343" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>21-210 Heritage Dr</td><td>21</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46523&mlon=-80.44339#map=18/43.46523/-80.44339" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>22-210 Heritage Dr</td><td>22</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46519&mlon=-80.44337#map=18/43.46519/-80.44337" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>23-210 Heritage Dr</td><td>23</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46526&mlon=-80.44333#map=18/43.46526/-80.44333" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>24-210 Heritage Dr</td><td>24</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46522&mlon=-80.44330#map=18/43.46522/-80.44330" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>25-210 Heritage Dr</td><td>25</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46527&mlon=-80.44328#map=18/43.46527/-80.44328" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>26-210 Heritage Dr</td><td>26</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46525&mlon=-80.44326#map=18/43.46525/-80.44326" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>A-210 Heritage Dr</td><td>A</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46501&mlon=-80.44348#map=18/43.46501/-80.44348" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>B-210 Heritage Dr</td><td>B</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46517&mlon=-80.44334#map=18/43.46517/-80.44334" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>188 Arrowhead Cres <span class="arrow-val">→</span> <span class="new-val">4 units (1–4)</span><span class="rename-count">4 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-188 Arrowhead Cres</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39516&mlon=-80.42654#map=18/43.39516/-80.42654" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-188 Arrowhead Cres</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39516&mlon=-80.42654#map=18/43.39516/-80.42654" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>3-188 Arrowhead Cres</td><td>3</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39516&mlon=-80.42654#map=18/43.39516/-80.42654" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>4-188 Arrowhead Cres</td><td>4</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39516&mlon=-80.42654#map=18/43.39516/-80.42654" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>25 Guelph St <span class="arrow-val">→</span> <span class="new-val">4 units (1–4)</span><span class="rename-count">4 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-25 Guelph St</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45917&mlon=-80.50392#map=18/43.45917/-80.50392" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-25 Guelph St</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45917&mlon=-80.50392#map=18/43.45917/-80.50392" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>3-25 Guelph St</td><td>3</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45917&mlon=-80.50392#map=18/43.45917/-80.50392" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>4-25 Guelph St</td><td>4</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45917&mlon=-80.50392#map=18/43.45917/-80.50392" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>563 Wellington St N <span class="arrow-val">→</span> <span class="new-val">4 units (1–4)</span><span class="rename-count">4 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-563 Wellington St N</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46263&mlon=-80.47881#map=18/43.46263/-80.47881" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-563 Wellington St N</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46263&mlon=-80.47881#map=18/43.46263/-80.47881" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>3-563 Wellington St N</td><td>3</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46263&mlon=-80.47881#map=18/43.46263/-80.47881" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>4-563 Wellington St N</td><td>4</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46263&mlon=-80.47881#map=18/43.46263/-80.47881" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>543 Lancaster St W <span class="arrow-val">→</span> <span class="new-val">3 units (1–3)</span><span class="rename-count">3 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-543 Lancaster St W</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47815&mlon=-80.48475#map=18/43.47815/-80.48475" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-543 Lancaster St W</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47815&mlon=-80.48475#map=18/43.47815/-80.48475" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>3-543 Lancaster St W</td><td>3</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47815&mlon=-80.48475#map=18/43.47815/-80.48475" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>160 Fallowfield Dr <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-160 Fallowfield Dr</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.41703&mlon=-80.46272#map=18/43.41703/-80.46272" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-160 Fallowfield Dr</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.41703&mlon=-80.46272#map=18/43.41703/-80.46272" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>170 Eighth Ave <span class="arrow-val">→</span> <span class="new-val">2 units (A, B)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>A-170 Eighth Ave</td><td>A</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42864&mlon=-80.45075#map=18/43.42864/-80.45075" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>B-170 Eighth Ave</td><td>B</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42864&mlon=-80.45075#map=18/43.42864/-80.45075" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>177 Eastforest Trail <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-177 Eastforest Trail</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43105&mlon=-80.53674#map=18/43.43105/-80.53674" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-177 Eastforest Trail</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43105&mlon=-80.53674#map=18/43.43105/-80.53674" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>219 Blackhorne Dr <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-219 Blackhorne Dr</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.41450&mlon=-80.48780#map=18/43.41450/-80.48780" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-219 Blackhorne Dr</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.41450&mlon=-80.48780#map=18/43.41450/-80.48780" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>245 Benninger Dr <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-245 Benninger Dr</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40839&mlon=-80.53952#map=18/43.40839/-80.53952" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-245 Benninger Dr</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40839&mlon=-80.53952#map=18/43.40839/-80.53952" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>26 Devitt Ave N <span class="arrow-val">→</span> <span class="new-val">2 units (A, B)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>A-26 Devitt Ave N</td><td>A</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46840&mlon=-80.51461#map=18/43.46840/-80.51461" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>B-26 Devitt Ave N</td><td>B</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46845&mlon=-80.51466#map=18/43.46845/-80.51466" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>27 Appalachian Cres <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-27 Appalachian Cres</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42224&mlon=-80.48145#map=18/43.42224/-80.48145" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-27 Appalachian Cres</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42224&mlon=-80.48145#map=18/43.42224/-80.48145" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>297 Frederick St <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-297 Frederick St</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45583&mlon=-80.47735#map=18/43.45583/-80.47735" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-297 Frederick St</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45583&mlon=-80.47735#map=18/43.45583/-80.47735" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>33 Pequegnat Ave <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-33 Pequegnat Ave</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45585&mlon=-80.48008#map=18/43.45585/-80.48008" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-33 Pequegnat Ave</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45585&mlon=-80.48008#map=18/43.45585/-80.48008" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>38 Cambridge Ave <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-38 Cambridge Ave</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45761&mlon=-80.46461#map=18/43.45761/-80.46461" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-38 Cambridge Ave</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45761&mlon=-80.46461#map=18/43.45761/-80.46461" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>43 Sofitel Dr <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-43 Sofitel Dr</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38450&mlon=-80.49449#map=18/43.38450/-80.49449" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-43 Sofitel Dr</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38450&mlon=-80.49449#map=18/43.38450/-80.49449" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>53 Creek Ridge St <span class="arrow-val">→</span> <span class="new-val">2 units (1, 2)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>1-53 Creek Ridge St</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38107&mlon=-80.44249#map=18/43.38107/-80.44249" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>2-53 Creek Ridge St</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38107&mlon=-80.44249#map=18/43.38107/-80.44249" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-added',0)">Address</th><th onclick="sortTable('t-added',1)">Street</th>
+        <th onclick="sortTable('t-added',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-added">
+        
+        <tr><td>2-81 Attwater Dr</td><td>Attwater Dr</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34509&mlon=-80.25635#map=18/43.34509/-80.25635" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-126 Attwater Dr</td><td>Attwater Dr</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34592&mlon=-80.25560#map=18/43.34592/-80.25560" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-136 Bailey Dr</td><td>Bailey Dr</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33864&mlon=-80.28367#map=18/43.33864/-80.28367" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-43 Blackburn St</td><td>Blackburn St</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36774&mlon=-80.34530#map=18/43.36774/-80.34530" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>400 Branchton Rd</td><td>Branchton Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33763&mlon=-80.27031#map=18/43.33763/-80.27031" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>401 Branchton Rd</td><td>Branchton Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33793&mlon=-80.26921#map=18/43.33793/-80.26921" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-31 Broadoaks Dr</td><td>Broadoaks Dr</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35431&mlon=-80.28311#map=18/43.35431/-80.28311" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-273 Burnett Ave</td><td>Burnett Ave</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38326&mlon=-80.29306#map=18/43.38326/-80.29306" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-63 Crossmore Cres</td><td>Crossmore Cres</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36682&mlon=-80.34001#map=18/43.36682/-80.34001" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>31 Davies St</td><td>Davies St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34460&mlon=-80.26159#map=18/43.34460/-80.26159" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1-211 Dixon St</td><td>Dixon St</td><td>1</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43175&mlon=-80.46206#map=18/43.43175/-80.46206" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-51 Faith St</td><td>Faith St</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34903&mlon=-80.27204#map=18/43.34903/-80.27204" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>155 Fifth Ave</td><td>Fifth Ave</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43040&mlon=-80.45348#map=18/43.43040/-80.45348" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-27 Foxleigh St</td><td>Foxleigh St</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36381&mlon=-80.34389#map=18/43.36381/-80.34389" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5 Franklin Blvd</td><td>Franklin Blvd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33684&mlon=-80.27927#map=18/43.33684/-80.27927" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1180 Franklin Blvd</td><td>Franklin Blvd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40252&mlon=-80.30653#map=18/43.40252/-80.30653" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1190 Franklin Blvd</td><td>Franklin Blvd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40409&mlon=-80.30703#map=18/43.40409/-80.30703" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-420 Freure Dr</td><td>Freure Dr</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35627&mlon=-80.34480#map=18/43.35627/-80.34480" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-210 Glenforest Rd</td><td>Glenforest Rd</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42243&mlon=-80.31333#map=18/43.42243/-80.31333" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>504 Green Gate Blvd</td><td>Green Gate Blvd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35680&mlon=-80.27616#map=18/43.35680/-80.27616" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-50 Haddington St</td><td>Haddington St</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37083&mlon=-80.31655#map=18/43.37083/-80.31655" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-134 Hickory St</td><td>Hickory St</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40341&mlon=-80.35080#map=18/43.40341/-80.35080" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-25 Kerr St</td><td>Kerr St</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36205&mlon=-80.30992#map=18/43.36205/-80.30992" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>397 King St E</td><td>King St E</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44672&mlon=-80.48271#map=18/43.44672/-80.48271" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>102-305 King St W</td><td>King St W</td><td>102</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45153&mlon=-80.49502#map=18/43.45153/-80.49502" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-471 Linden Dr</td><td>Linden Dr</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39746&mlon=-80.38317#map=18/43.39746/-80.38317" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>35B-755 Linden Dr</td><td>Linden Dr</td><td>35B</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39099&mlon=-80.37937#map=18/43.39099/-80.37937" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-33 Lowell St N</td><td>Lowell St N</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35822&mlon=-80.29826#map=18/43.35822/-80.29826" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-44 Lowell St N</td><td>Lowell St N</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35829&mlon=-80.29889#map=18/43.35829/-80.29889" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>B-9 Maywood Rd</td><td>Maywood Rd</td><td>B</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42497&mlon=-80.45380#map=18/43.42497/-80.45380" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-72 Moon Cres</td><td>Moon Cres</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37033&mlon=-80.34639#map=18/43.37033/-80.34639" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2-88 Moss Dr</td><td>Moss Dr</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39318&mlon=-80.29585#map=18/43.39318/-80.29585" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>11 Otterbein Rd</td><td>Otterbein Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46952&mlon=-80.43843#map=18/43.46952/-80.43843" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>655 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46192&mlon=-80.59947#map=18/43.46192/-80.59947" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>657 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46201&mlon=-80.59956#map=18/43.46201/-80.59956" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>659 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46209&mlon=-80.59965#map=18/43.46209/-80.59965" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>660 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46218&mlon=-80.59902#map=18/43.46218/-80.59902" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>661 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46217&mlon=-80.59974#map=18/43.46217/-80.59974" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>662 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46225&mlon=-80.59911#map=18/43.46225/-80.59911" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>663 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46223&mlon=-80.59983#map=18/43.46223/-80.59983" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>664 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46232&mlon=-80.59920#map=18/43.46232/-80.59920" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>665 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46232&mlon=-80.59991#map=18/43.46232/-80.59991" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>666 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46241&mlon=-80.59928#map=18/43.46241/-80.59928" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>667 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46239&mlon=-80.59999#map=18/43.46239/-80.59999" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>668 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46251&mlon=-80.59938#map=18/43.46251/-80.59938" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>669 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46247&mlon=-80.60007#map=18/43.46247/-80.60007" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>670 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46259&mlon=-80.59949#map=18/43.46259/-80.59949" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>671 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46255&mlon=-80.60016#map=18/43.46255/-80.60016" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>672 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46268&mlon=-80.59959#map=18/43.46268/-80.59959" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>673 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46263&mlon=-80.60024#map=18/43.46263/-80.60024" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>674 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46278&mlon=-80.59970#map=18/43.46278/-80.59970" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>675 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46270&mlon=-80.60033#map=18/43.46270/-80.60033" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>676 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46287&mlon=-80.59980#map=18/43.46287/-80.59980" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>677 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46278&mlon=-80.60042#map=18/43.46278/-80.60042" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>678 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46296&mlon=-80.59990#map=18/43.46296/-80.59990" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>679 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46287&mlon=-80.60054#map=18/43.46287/-80.60054" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>680 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46305&mlon=-80.60000#map=18/43.46305/-80.60000" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>681 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46293&mlon=-80.60070#map=18/43.46293/-80.60070" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>682 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46315&mlon=-80.60014#map=18/43.46315/-80.60014" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>683 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46295&mlon=-80.60086#map=18/43.46295/-80.60086" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>684 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46325&mlon=-80.60029#map=18/43.46325/-80.60029" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>685 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46297&mlon=-80.60114#map=18/43.46297/-80.60114" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>686 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46332&mlon=-80.60048#map=18/43.46332/-80.60048" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>687 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46284&mlon=-80.60114#map=18/43.46284/-80.60114" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>688 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46338&mlon=-80.60069#map=18/43.46338/-80.60069" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>689 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46274&mlon=-80.60114#map=18/43.46274/-80.60114" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>690 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46336&mlon=-80.60147#map=18/43.46336/-80.60147" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>691 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46264&mlon=-80.60115#map=18/43.46264/-80.60115" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>693 Sundew Dr</td><td>Sundew Dr</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.46253&mlon=-80.60113#map=18/43.46253/-80.60113" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Retired Addresses <span class="badge badge-red">18</span></h2>
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-removed',0)">Address</th><th onclick="sortTable('t-removed',1)">Street</th>
+        <th onclick="sortTable('t-removed',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-removed">
+        
+        <tr><td>13 Cedar St S</td><td>Cedar St S</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44691&mlon=-80.48362#map=18/43.44691/-80.48362" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>17 Cedar St S</td><td>Cedar St S</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44681&mlon=-80.48367#map=18/43.44681/-80.48367" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6 Madison Ave S</td><td>Madison Ave S</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44649&mlon=-80.48251#map=18/43.44649/-80.48251" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>273 Sunview St</td><td>Sunview St</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47530&mlon=-80.53467#map=18/43.47530/-80.53467" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1301-25 Wellington St S</td><td>Wellington St S</td><td>1301</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1302-25 Wellington St S</td><td>Wellington St S</td><td>1302</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1303-25 Wellington St S</td><td>Wellington St S</td><td>1303</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1304-25 Wellington St S</td><td>Wellington St S</td><td>1304</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1305-25 Wellington St S</td><td>Wellington St S</td><td>1305</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1306-25 Wellington St S</td><td>Wellington St S</td><td>1306</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1307-25 Wellington St S</td><td>Wellington St S</td><td>1307</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1308-25 Wellington St S</td><td>Wellington St S</td><td>1308</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1309-25 Wellington St S</td><td>Wellington St S</td><td>1309</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1310-25 Wellington St S</td><td>Wellington St S</td><td>1310</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1311-25 Wellington St S</td><td>Wellington St S</td><td>1311</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1312-25 Wellington St S</td><td>Wellington St S</td><td>1312</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1314-25 Wellington St S</td><td>Wellington St S</td><td>1314</td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45296&mlon=-80.50273#map=18/43.45296/-80.50273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>42 Windom Rd</td><td>Windom Rd</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-10-16</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43100&mlon=-80.42888#map=18/43.43100/-80.42888" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Updated Addresses <span class="badge badge-yellow">0</span>
+      <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (AddressNumber)</li><li>Street name (FullStreetName)</li><li>Unit (UnitNumber)</li><li>Full address (FullAddress)</li><li>Coordinates (latitude, longitude)</li><li>AddressPointType</li><li>FireID</li><li>FullAddressWithSettlement</li><li>IsPrimary</li><li>Municipality</li><li>Settlement</li><li>UnitType</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>CreatedDate</li><li>LastEditDate</li></ul>
+      
+    </span>
+  </span></h2>
+    
+    <p class="empty">No addresses updated.</p>
+  </div>
+
+  <div class="section">
+    <h2>Renumbered Addresses <span class="badge badge-accent">0</span></h2>
+    
+    <p class="empty">No addresses renumbered.</p>
+  </div>
+
+  <div class="section">
+    <h2>Street Renames <span class="badge badge-purple">0</span></h2>
+    <p class="empty">No street renames.</p>
+  </div>
+
+  
+
+  
+
+  
+  <div class="section">
+    <h2>Boundary Changes <span class="badge badge-teal">0</span></h2>
+    <p class="empty">No ward or municipality reassignments.</p>
+  </div>
+  
+
+  <div class="section">
+    <h2>Location Adjustments <span class="badge" style="background: var(--surface2); color: var(--text-dim)">3</span></h2>
+    
+    
+    
+    <table>
+      <thead><tr><th>Address</th><th>Before</th><th></th><th>After</th></tr></thead>
+      <tbody>
+        
+        <tr><td>1012 Cheese Factory Rd</td>
+          
+          <td class="old-val">43.33732, -80.28939<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33732&mlon=-80.28939#map=19/43.33732/-80.28939" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">← 184.5m</td>
+          <td class="new-val">43.33747, -80.29166<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33747&mlon=-80.29166#map=19/43.33747/-80.29166" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>116 Queen St N</td>
+          
+          <td class="old-val">43.45492, -80.48559<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45492&mlon=-80.48559#map=19/43.45492/-80.48559" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↗ 9.9m</td>
+          <td class="new-val">43.45496, -80.48548<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.45496&mlon=-80.48548#map=19/43.45496/-80.48548" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>275 Sunview St</td>
+          
+          <td class="old-val">43.47545, -80.53477<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47545&mlon=-80.53477#map=19/43.47545/-80.53477" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 7.8m</td>
+          <td class="new-val">43.47539, -80.53472<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.47539&mlon=-80.53472#map=19/43.47539/-80.53472" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    
+    
+  </div>
+
+  <div class="generated-at">Data pulled Dec 10, 2026 at 11:01 AM · source licence: Open Government Licence - Region of Waterloo v2.0</div>
+
+  <script>
+    function sortTable(tbodyId, col) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      const rows = Array.from(tbody.rows);
+      const dir = tbody.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+      tbody.dataset.sortDir = dir;
+      rows.sort((a, b) => {
+        const av = a.cells[col]?.textContent.trim() || '';
+        const bv = b.cells[col]?.textContent.trim() || '';
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+  </script>
+</body>
+
+</html>
