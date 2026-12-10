@@ -215,7 +215,7 @@ When done, reply with one line per issue: number, what you did.
     $promptFile = "$logDir\flags-review-prompt.txt"
     Set-Content -Path $promptFile -Value $prompt -Encoding UTF8
     Log "CLAUDE $(Get-Date -Format o)"
-    Invoke-Logged "type `"$promptFile`" | `"$claude`" -p --permission-mode dontAsk --allowedTools $claudeTools"
+    Invoke-Logged "type `"$promptFile`" | `"$claude`" -p --no-session-persistence --permission-mode dontAsk --allowedTools $claudeTools"
     if ($LASTEXITCODE -ne 0) { Log "CLAUDE-FAILED exit=$LASTEXITCODE" }
 }
 
@@ -264,7 +264,7 @@ $note
         Set-Content -Path $promptFile -Value $prompt -Encoding UTF8
         Log "DISCOVER $(Get-Date -Format o) #$($q.number) $slug (limit $minutes min)"
         try {
-            $code = Invoke-WithTimeout $claude @('-p', '--permission-mode', 'dontAsk', '--allowedTools', $discoverTools) `
+            $code = Invoke-WithTimeout $claude @('-p', '--no-session-persistence', '--permission-mode', 'dontAsk', '--allowedTools', $discoverTools) `
                 $promptFile "$logDir\discover-$slug" ($minutes * 60)
             foreach ($f in "$logDir\discover-$slug.out.txt", "$logDir\discover-$slug.err.txt") {
                 if (Test-Path $f) { Get-Content $f | ForEach-Object { Add-Content $logFile $_; Write-Host $_ } }

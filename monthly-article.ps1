@@ -197,7 +197,7 @@ function Invoke-Claude([string]$phase, [string]$prompt) {
     Log "PHASE $phase $(Get-Date -Format o)"
     $script:limitLine = $null
     $modelArg = if ($Model) { " --model $Model" } else { '' }
-    cmd /c "type `"$promptFile`" | `"$claude`" -p$modelArg --permission-mode dontAsk --allowedTools $claudeTools 2>&1" | ForEach-Object {
+    cmd /c "type `"$promptFile`" | `"$claude`" -p$modelArg --no-session-persistence --permission-mode dontAsk --allowedTools $claudeTools 2>&1" | ForEach-Object {
         Add-Content $logFile $_; Write-Host $_
         # The plan's limits: claude -p prints one line and exits 1 at once.
         # Every further city would do the same (2026-10-22: 31 cities
