@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City of Ottawa Address Changes — Monday, Dec 14, 2026</title>
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --surface2: #f5f5f5; --surface3: #ebebeb;
+      --border: #e0e0e0; --border-strong: #d1d1d1; --text: #242424;
+      --text-secondary: #424242; --text-dim: #616161; --accent: #0078d4;
+      --accent-hover: #106ebe; --accent-bg: #eff6fc; --green: #107c10;
+      --green-bg: #f1faf1; --green-tint: #9fd89f; --red: #c50f1f; --red-bg: #fdf3f4;
+      --red-tint: #eeacb2; --yellow: #eaa300; --yellow-bg: #fefbf4; --yellow-tint: #f9e2ae;
+      --purple: #881798; --purple-bg: #f9f3fb; --teal: #038387; --teal-bg: #f0fafa;
+      --shadow-4: 0 2px 4px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --shadow-8: 0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --card-bg: #ffffff; --card-hover: #f5f5f5; color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1f1f1f; --surface: #292929; --surface2: #333333; --surface3: #3d3d3d;
+        --border: #525252; --border-strong: #666666; --text: #ffffff;
+        --text-secondary: #d6d6d6; --text-dim: #adadad; --accent: #2899f5;
+        --accent-hover: #3aa0f3; --accent-bg: #002848; --green: #54b054;
+        --green-bg: #052505; --green-tint: #107c10; --red: #dc626d; --red-bg: #3b0509;
+        --red-tint: #c50f1f; --yellow: #f2c661; --yellow-bg: #463100; --yellow-tint: #eaa300;
+        --purple: #d29ddb; --purple-bg: #3a1040; --teal: #58c0c4; --teal-bg: #013638;
+        --shadow-4: 0 2px 4px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --shadow-8: 0 4px 8px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --card-bg: #333333; --card-hover: #3d3d3d; color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 2rem;
+      max-width: 1100px; margin: 0 auto; font-size: 14px; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; color: var(--accent-hover); }
+    .back-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 12px;
+      color: var(--text-dim); margin-bottom: 1.5rem; transition: color 0.1s; }
+    .back-link:hover { color: var(--accent); text-decoration: none; }
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+    .explainer { color: var(--text-secondary); font-size: 13px; line-height: 1.5;
+      margin-bottom: 24px; padding: 12px 16px; background: var(--surface);
+      border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; box-shadow: var(--shadow-4); transition: box-shadow 0.1s; }
+    .card:hover { box-shadow: var(--shadow-8); }
+    .card .label { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .card .value { font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .card .value.green { color: var(--green); } .card .value.red { color: var(--red); }
+    .card .value.yellow { color: var(--yellow); } .card .value.accent { color: var(--accent); }
+    .card .value.purple { color: var(--purple); }
+    .card .value.teal { color: var(--teal); }
+    .sparkline { display: block; margin-top: 6px; overflow: visible; opacity: 0.9; }
+    .sparkline-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .section { margin-bottom: 24px; }
+    .section h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-accent { background: var(--accent-bg); color: var(--accent); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-teal { background: var(--teal-bg); color: var(--teal); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface);
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    thead { background: var(--surface2); }
+    th { text-align: left; padding: 8px 12px; font-weight: 600; color: var(--text-dim);
+      font-size: 12px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--border); }
+    th:hover { color: var(--accent); }
+    td { padding: 8px 12px; border-top: 1px solid var(--border); }
+    tr:hover td { background: var(--surface2); }
+    .old-val { color: var(--red); text-decoration: line-through; }
+    .new-val { color: var(--green); }
+    .arrow-val { color: var(--text-dim); text-align: center; white-space: nowrap; }
+    .map-link { display: inline-flex; align-items: center; margin-left: 0.4em;
+      color: var(--accent); vertical-align: middle; white-space: nowrap; font-size: 12px; }
+    .map-link:hover { color: var(--accent-hover); }
+    .map-link svg { width: 14px; height: 14px; }
+    .change-field { color: var(--yellow); font-weight: 600; }
+    .bar-chart { margin-top: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .bar-label { width: 180px; text-align: right; color: var(--text-secondary); flex-shrink: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px;
+      overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.15s ease; }
+    .bar-fill.green { background: var(--green); } .bar-fill.red { background: var(--red); }
+    .bar-count { width: 40px; font-size: 12px; color: var(--text-dim); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .empty { color: var(--text-dim); font-style: italic; padding: 16px; }
+    .truncated { color: var(--text-dim); font-size: 12px; margin-top: 8px; }
+    .collapsible-toggle { background: transparent; border: 1px solid var(--border);
+      color: var(--accent); padding: 5px 12px; border-radius: 4px; cursor: pointer;
+      font-size: 12px; font-family: inherit; margin-bottom: 12px; transition: background 0.1s; }
+    .collapsible-toggle:hover { background: var(--surface2); }
+    details.rename-group { background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; box-shadow: var(--shadow-4); }
+    details.rename-group summary { padding: 10px 14px; cursor: pointer; font-size: 13px; }
+    details.rename-group[open] summary { border-bottom: 1px solid var(--border); }
+    details.rename-group table { border: none; box-shadow: none; border-radius: 0; }
+    details.rename-group .truncated { padding: 0 14px 10px; margin-top: 0; }
+    .rename-count { color: var(--text-dim); font-size: 12px; margin-left: 6px; }
+    .no-changes-banner { background: var(--green-bg); border: 1px solid var(--green-tint);
+      color: var(--green); padding: 16px; border-radius: 8px; margin-bottom: 24px;
+      text-align: center; font-weight: 600; font-size: 14px; }
+    .baseline-banner { background: var(--accent-bg); border: 1px solid var(--accent);
+      color: var(--accent); padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; }
+    .generated-at { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-dim); }
+    .history { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; }
+    .history .a { color: var(--green); font-weight: 500; }
+    .history .r { color: var(--red); font-weight: 500; }
+    .history .dot { color: var(--text-dim); margin: 0 4px; }
+    .history-none { color: var(--text-dim); font-style: italic; font-size: 12.5px; }
+    .info-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+    .info-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 18px; padding: 0 8px 0 7px; border-radius: 999px; border: none;
+      color: #fff; background: var(--accent); cursor: help; font-size: 11px; font-weight: 600;
+      font-style: normal; font-family: inherit; line-height: 1; white-space: nowrap; }
+    .info-btn .glyph { font-style: italic; font-weight: 700;
+      font-family: Georgia, 'Times New Roman', serif; }
+    .info-wrap:hover .info-btn, .info-wrap:focus-within .info-btn,
+    .info-wrap:focus .info-btn { background: var(--accent-hover); }
+    .info-pop { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+      width: 320px; max-width: 80vw; padding: 12px 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-8);
+      font-size: 12.5px; font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
+    .info-wrap:hover .info-pop, .info-wrap:focus-within .info-pop,
+    .info-wrap:focus .info-pop { display: block; }
+    .info-pop strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 4px; }
+    .info-pop ul { list-style: none; margin: 0 0 10px; padding: 0; }
+    .info-pop li { padding: 1px 0 1px 14px; position: relative; }
+    .info-pop li::before { content: "·"; position: absolute; left: 4px; color: var(--text-dim); }
+    .info-pop .note { color: var(--text-dim); font-size: 11.5px; margin: 0 0 10px; }
+    .info-pop .muted { color: var(--text-dim); font-style: italic; }
+  </style>
+<script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<body>
+
+  <a class="back-link" href="index.html">← Back to City of Ottawa reports</a>
+
+  <h1>City of Ottawa — Address Changes</h1>
+  <p class="subtitle">
+    Changes between  and Monday, Dec 14, 2026
+    · 404,779 total addresses
+  </p>
+
+  
+
+  <div class="cards">
+    <div class="card"><div class="label">Total Addresses</div>
+      <div class="value accent">404,779</div></div>
+    <div class="card"><div class="label">New Addresses</div>
+      <div class="value green">+9</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#107c10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,9.1 19.7,18.0 37.3,12.7 55.0,10.9 72.7,12.7 90.3,10.9 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#107c10"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Retired Addresses</div>
+      <div class="value red">−6</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#c50f1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,10.0 37.3,18.0 55.0,15.3 72.7,7.3 90.3,18.0 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#c50f1f"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Updated Addresses <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (ADDRNUM)</li><li>Street name (FULLNAME)</li><li>Unit (UNITID)</li><li>Full address (FULLADDR)</li><li>Coordinates (latitude, longitude)</li><li>ADDRTYPE</li><li>PI_MUNICIPAL_ADDRESS_ID</li><li>QUALIFIER</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <p class="muted">None — every source field is compared.</p>
+    </span>
+  </span></div>
+      <div class="value yellow">7</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#eaa300" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,15.7 19.7,18.0 37.3,18.0 55.0,15.7 72.7,15.7 90.3,18.0 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#eaa300"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Renumbered</div>
+      <div class="value accent">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#0078d4"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Street Renames</div>
+      <div class="value purple">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#9141ac" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#9141ac"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    <div class="card"><div class="label">Status Changes</div>
+      <div class="value teal">144</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,17.9 37.3,18.0 55.0,17.9 72.7,18.0 90.3,18.0 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    <div class="card"><div class="label">Location Adjustments</div>
+      <div class="value" style="color: var(--text-dim)">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#808080" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,10.0 19.7,18.0 37.3,18.0 55.0,2.0 72.7,10.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#808080"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+  </div>
+
+  
+  <div class="section">
+    <h2>Change Breakdown</h2>
+    <div class="stats-grid">
+      
+      
+      <div class="card"><div class="label">Top Streets by Retired Addresses</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">FERNBANK RD</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:100.0%"></div></div>
+          <span class="bar-count">3</span></div>
+      </div></div>
+      
+      <div class="card"><div class="label">Most Frequently Updated Fields</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">ADDRTYPE</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">151</span></div>
+        <div class="bar-row"><span class="bar-label">Location</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:5.0%"></div></div>
+          <span class="bar-count">7</span></div>
+      </div></div>
+    </div>
+  </div>
+  
+
+  <div class="section">
+    <h2>New Addresses <span class="badge badge-green">9</span></h2>
+    
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-added',0)">Address</th><th onclick="sortTable('t-added',1)">Street</th>
+        <th onclick="sortTable('t-added',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-added">
+        
+        <tr><td>800 ATLAS TERR</td><td>ATLAS TERR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27335&mlon=-75.87565#map=18/45.27335/-75.87565" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6202 B DEERMEADOW DR</td><td>DEERMEADOW DR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.23096&mlon=-75.60448#map=18/45.23096/-75.60448" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>100 B DUN SKIPPER DR</td><td>DUN SKIPPER DR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.30884&mlon=-75.59243#map=18/45.30884/-75.59243" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>268 6 EMOND, RUE</td><td>EMOND, RUE</td><td>6</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43538&mlon=-75.66475#map=18/45.43538/-75.66475" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>40 LANDRY ST</td><td>LANDRY ST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43807&mlon=-75.67349#map=18/45.43807/-75.67349" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3081 PALLADIUM DR</td><td>PALLADIUM DR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.29518&mlon=-75.94330#map=18/45.29518/-75.94330" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3091 PALLADIUM DR</td><td>PALLADIUM DR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.29579&mlon=-75.94378#map=18/45.29579/-75.94378" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>258 B PONDEROSA ST</td><td>PONDEROSA ST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.28498&mlon=-75.89277#map=18/45.28498/-75.89277" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>205 B TEMPLEMORE MEWS</td><td>TEMPLEMORE MEWS</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.26169&mlon=-75.89345#map=18/45.26169/-75.89345" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Retired Addresses <span class="badge badge-red">6</span></h2>
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-removed',0)">Address</th><th onclick="sortTable('t-removed',1)">Street</th>
+        <th onclick="sortTable('t-removed',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-removed">
+        
+        <tr><td>350 COPE DR</td><td>COPE DR</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-09</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27418&mlon=-75.87519#map=18/45.27418/-75.87519" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>268 B EMOND, RUE</td><td>EMOND, RUE</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-12-10</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43545&mlon=-75.66465#map=18/45.43545/-75.66465" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5385 FERNBANK RD</td><td>FERNBANK RD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-09</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27304&mlon=-75.87190#map=18/45.27304/-75.87190" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5395 FERNBANK RD</td><td>FERNBANK RD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-09</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27280&mlon=-75.87227#map=18/45.27280/-75.87227" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5555 FERNBANK RD</td><td>FERNBANK RD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-09</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27194&mlon=-75.87373#map=18/45.27194/-75.87373" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1040 TERRY FOX DR</td><td>TERRY FOX DR</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-09</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27408&mlon=-75.87300#map=18/45.27408/-75.87300" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Updated Addresses <span class="badge badge-yellow">7</span>
+      <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (ADDRNUM)</li><li>Street name (FULLNAME)</li><li>Unit (UNITID)</li><li>Full address (FULLADDR)</li><li>Coordinates (latitude, longitude)</li><li>ADDRTYPE</li><li>PI_MUNICIPAL_ADDRESS_ID</li><li>QUALIFIER</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <p class="muted">None — every source field is compared.</p>
+    </span>
+  </span></h2>
+    
+    
+    <table>
+      <thead><tr><th>Address</th><th>What Changed</th><th>Before</th><th></th><th>After</th><th>Map</th></tr></thead>
+      <tbody>
+        
+  <tr><td rowspan="2">200 RAPPEL, CERC DU</td>
+    <td class="change-field">ADDRTYPE</td>
+    <td class="old-val">SUBORD</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">MAIN</td>
+    <td rowspan="2"><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43971&mlon=-75.49575#map=18/45.43971/-75.49575" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">45.43973, -75.49574<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43973&mlon=-75.49574#map=19/45.43973/-75.49574" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↓ 2.4m</td>
+    <td class="new-val">45.43971, -75.49575<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43971&mlon=-75.49575#map=19/45.43971/-75.49575" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="2">204 RAPPEL, CERC DU</td>
+    <td class="change-field">ADDRTYPE</td>
+    <td class="old-val">SUBORD</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">MAIN</td>
+    <td rowspan="2"><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43968&mlon=-75.49582#map=18/45.43968/-75.49582" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">45.43969, -75.49580<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43969&mlon=-75.49580#map=19/45.43969/-75.49580" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↙ 1.9m</td>
+    <td class="new-val">45.43968, -75.49582<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43968&mlon=-75.49582#map=19/45.43968/-75.49582" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="2">208 RAPPEL, CERC DU</td>
+    <td class="change-field">ADDRTYPE</td>
+    <td class="old-val">SUBORD</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">MAIN</td>
+    <td rowspan="2"><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43965&mlon=-75.49590#map=18/45.43965/-75.49590" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">45.43966, -75.49588<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43966&mlon=-75.49588#map=19/45.43966/-75.49588" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↙ 1.9m</td>
+    <td class="new-val">45.43965, -75.49590<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43965&mlon=-75.49590#map=19/45.43965/-75.49590" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="2">212 RAPPEL, CERC DU</td>
+    <td class="change-field">ADDRTYPE</td>
+    <td class="old-val">SUBORD</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">MAIN</td>
+    <td rowspan="2"><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43960&mlon=-75.49603#map=18/45.43960/-75.49603" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">45.43961, -75.49604<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43961&mlon=-75.49604#map=19/45.43961/-75.49604" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↘ 1.4m</td>
+    <td class="new-val">45.43960, -75.49603<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43960&mlon=-75.49603#map=19/45.43960/-75.49603" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="2">216 RAPPEL, CERC DU</td>
+    <td class="change-field">ADDRTYPE</td>
+    <td class="old-val">SUBORD</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">MAIN</td>
+    <td rowspan="2"><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43957&mlon=-75.49611#map=18/45.43957/-75.49611" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">45.43957, -75.49612<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43957&mlon=-75.49612#map=19/45.43957/-75.49612" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">→ 0.8m</td>
+    <td class="new-val">45.43957, -75.49611<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43957&mlon=-75.49611#map=19/45.43957/-75.49611" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="2">220 RAPPEL, CERC DU</td>
+    <td class="change-field">ADDRTYPE</td>
+    <td class="old-val">SUBORD</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">MAIN</td>
+    <td rowspan="2"><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43953&mlon=-75.49617#map=18/45.43953/-75.49617" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">45.43954, -75.49619<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43954&mlon=-75.49619#map=19/45.43954/-75.49619" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↘ 1.9m</td>
+    <td class="new-val">45.43953, -75.49617<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43953&mlon=-75.49617#map=19/45.43953/-75.49617" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="2">3978 STONECREST RD</td>
+    <td class="change-field">ADDRTYPE</td>
+    <td class="old-val">SUBORD</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">MAIN</td>
+    <td rowspan="2"><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44554&mlon=-76.12146#map=18/45.44554/-76.12146" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">45.44574, -76.12078<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44574&mlon=-76.12078#map=19/45.44574/-76.12078" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↙ 57.6m</td>
+    <td class="new-val">45.44554, -76.12146<a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44554&mlon=-76.12146#map=19/45.44554/-76.12146" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Renumbered Addresses <span class="badge badge-accent">0</span></h2>
+    
+    <p class="empty">No addresses renumbered.</p>
+  </div>
+
+  <div class="section">
+    <h2>Street Renames <span class="badge badge-purple">0</span></h2>
+    <p class="empty">No street renames.</p>
+  </div>
+
+  
+
+  
+  <div class="section">
+    <h2>Status Changes <span class="badge badge-teal">144</span></h2>
+    
+  <details class="rename-group">
+    <summary><span class="change-field">ADDRTYPE:</span> <span class="old-val">SUBORD</span> <span class="arrow-val">→</span> <span class="new-val">MAIN</span><span class="rename-count">139 addresses</span></summary>
+    <table>
+      <tbody>
+        
+        <tr><td>725 ANTONIO FARLEY ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.50237&mlon=-75.46218#map=18/45.50237/-75.46218" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>727 ANTONIO FARLEY ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.50242&mlon=-75.46224#map=18/45.50242/-75.46224" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>729 ANTONIO FARLEY ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.50246&mlon=-75.46228#map=18/45.50246/-75.46228" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>731 ANTONIO FARLEY ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.50250&mlon=-75.46235#map=18/45.50250/-75.46235" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>735 ANTONIO FARLEY ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.50265&mlon=-75.46237#map=18/45.50265/-75.46237" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>737 ANTONIO FARLEY ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.50269&mlon=-75.46244#map=18/45.50269/-75.46244" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>739 ANTONIO FARLEY ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.50274&mlon=-75.46252#map=18/45.50274/-75.46252" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>84 APEX CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25780&mlon=-75.69885#map=18/45.25780/-75.69885" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>86 APEX CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25780&mlon=-75.69894#map=18/45.25780/-75.69894" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>525 BRANCH ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.26289&mlon=-75.73550#map=18/45.26289/-75.73550" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>731 CAMINAR TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27795&mlon=-75.87295#map=18/45.27795/-75.87295" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>733 CAMINAR TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27791&mlon=-75.87302#map=18/45.27791/-75.87302" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>735 CAMINAR TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27788&mlon=-75.87308#map=18/45.27788/-75.87308" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>737 CAMINAR TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27782&mlon=-75.87314#map=18/45.27782/-75.87314" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>739 CAMINAR TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27779&mlon=-75.87320#map=18/45.27779/-75.87320" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>741 CAMINAR TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27774&mlon=-75.87327#map=18/45.27774/-75.87327" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>602 CITYSCAPE ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44585&mlon=-75.46308#map=18/45.44585/-75.46308" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>604 CITYSCAPE ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44579&mlon=-75.46305#map=18/45.44579/-75.46305" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>606 CITYSCAPE ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44574&mlon=-75.46302#map=18/45.44574/-75.46302" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>608 CITYSCAPE ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44569&mlon=-75.46300#map=18/45.44569/-75.46300" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>610 CITYSCAPE ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44564&mlon=-75.46297#map=18/45.44564/-75.46297" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>875 A CONTOUR ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43374&mlon=-75.51812#map=18/45.43374/-75.51812" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>879 CONTOUR ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43391&mlon=-75.51827#map=18/45.43391/-75.51827" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>102 DELTAVIEW LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25566&mlon=-75.74667#map=18/45.25566/-75.74667" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>104 DELTAVIEW LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25571&mlon=-75.74671#map=18/45.25571/-75.74671" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>116 DELTAVIEW LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25608&mlon=-75.74699#map=18/45.25608/-75.74699" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>118 DELTAVIEW LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25612&mlon=-75.74703#map=18/45.25612/-75.74703" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>120 DELTAVIEW LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25617&mlon=-75.74707#map=18/45.25617/-75.74707" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>122 DELTAVIEW LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25622&mlon=-75.74710#map=18/45.25622/-75.74710" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>124 DELTAVIEW LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25627&mlon=-75.74715#map=18/45.25627/-75.74715" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>402 DOWSLEY DR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27783&mlon=-75.87292#map=18/45.27783/-75.87292" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>404 DOWSLEY DR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27780&mlon=-75.87297#map=18/45.27780/-75.87297" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>406 DOWSLEY DR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27775&mlon=-75.87305#map=18/45.27775/-75.87305" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>408 DOWSLEY DR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27772&mlon=-75.87311#map=18/45.27772/-75.87311" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>410 DOWSLEY DR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27769&mlon=-75.87318#map=18/45.27769/-75.87318" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>802 EILEEN VOLLICK CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36360&mlon=-75.93482#map=18/45.36360/-75.93482" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>804 EILEEN VOLLICK CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36356&mlon=-75.93478#map=18/45.36356/-75.93478" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>806 EILEEN VOLLICK CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36351&mlon=-75.93472#map=18/45.36351/-75.93472" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>808 EILEEN VOLLICK CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36347&mlon=-75.93468#map=18/45.36347/-75.93468" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>810 EILEEN VOLLICK CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36343&mlon=-75.93462#map=18/45.36343/-75.93462" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>39 EUGENIA WALK</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.32187&mlon=-75.61182#map=18/45.32187/-75.61182" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>786 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27739&mlon=-75.89774#map=18/45.27739/-75.89774" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>788 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27737&mlon=-75.89781#map=18/45.27737/-75.89781" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>790 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27735&mlon=-75.89789#map=18/45.27735/-75.89789" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>792 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27733&mlon=-75.89797#map=18/45.27733/-75.89797" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>794 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27731&mlon=-75.89805#map=18/45.27731/-75.89805" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>856 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27578&mlon=-75.89669#map=18/45.27578/-75.89669" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>858 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27573&mlon=-75.89664#map=18/45.27573/-75.89664" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>860 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27569&mlon=-75.89659#map=18/45.27569/-75.89659" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>862 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27566&mlon=-75.89655#map=18/45.27566/-75.89655" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>869 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27561&mlon=-75.89611#map=18/45.27561/-75.89611" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>871 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27557&mlon=-75.89607#map=18/45.27557/-75.89607" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>873 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27553&mlon=-75.89602#map=18/45.27553/-75.89602" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>878 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27527&mlon=-75.89611#map=18/45.27527/-75.89611" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>880 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27522&mlon=-75.89606#map=18/45.27522/-75.89606" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>882 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27518&mlon=-75.89601#map=18/45.27518/-75.89601" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>884 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27514&mlon=-75.89595#map=18/45.27514/-75.89595" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>886 FAIRLINE ROW</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27509&mlon=-75.89589#map=18/45.27509/-75.89589" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>632 GALARNEAU WAY</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36401&mlon=-75.93421#map=18/45.36401/-75.93421" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>634 GALARNEAU WAY</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36397&mlon=-75.93417#map=18/45.36397/-75.93417" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>636 GALARNEAU WAY</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36392&mlon=-75.93411#map=18/45.36392/-75.93411" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>648 GALARNEAU WAY</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36361&mlon=-75.93373#map=18/45.36361/-75.93373" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>650 GALARNEAU WAY</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36356&mlon=-75.93366#map=18/45.36356/-75.93366" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>652 GALARNEAU WAY</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36353&mlon=-75.93362#map=18/45.36353/-75.93362" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>654 GALARNEAU WAY</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36348&mlon=-75.93356#map=18/45.36348/-75.93356" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>65 GEMINI WAY</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.34850&mlon=-75.76828#map=18/45.34850/-75.76828" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1017 KITIGAN GROVE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.33426&mlon=-75.92544#map=18/45.33426/-75.92544" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1023 KITIGAN GROVE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.33442&mlon=-75.92541#map=18/45.33442/-75.92541" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>702 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36717&mlon=-75.93723#map=18/45.36717/-75.93723" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>704 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36721&mlon=-75.93729#map=18/45.36721/-75.93729" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>706 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36725&mlon=-75.93733#map=18/45.36725/-75.93733" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>708 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36730&mlon=-75.93739#map=18/45.36730/-75.93739" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>710 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36734&mlon=-75.93744#map=18/45.36734/-75.93744" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>712 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36739&mlon=-75.93751#map=18/45.36739/-75.93751" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>716 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36750&mlon=-75.93764#map=18/45.36750/-75.93764" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>718 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36754&mlon=-75.93769#map=18/45.36754/-75.93769" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>720 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36759&mlon=-75.93774#map=18/45.36759/-75.93774" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>722 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36763&mlon=-75.93779#map=18/45.36763/-75.93779" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>724 LEONE FARRELL ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36770&mlon=-75.93787#map=18/45.36770/-75.93787" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>911 LOCOMOTION LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27566&mlon=-75.89545#map=18/45.27566/-75.89545" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>913 LOCOMOTION LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27571&mlon=-75.89550#map=18/45.27571/-75.89550" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>917 LOCOMOTION LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27583&mlon=-75.89561#map=18/45.27583/-75.89561" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>919 LOCOMOTION LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27587&mlon=-75.89567#map=18/45.27587/-75.89567" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>921 LOCOMOTION LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27592&mlon=-75.89571#map=18/45.27592/-75.89571" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>667 MIIKANA RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.30749&mlon=-75.59993#map=18/45.30749/-75.59993" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>669 MIIKANA RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.30755&mlon=-75.59990#map=18/45.30755/-75.59990" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>673 MIIKANA RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.30765&mlon=-75.59986#map=18/45.30765/-75.59986" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>612 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25637&mlon=-75.74673#map=18/45.25637/-75.74673" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>614 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25632&mlon=-75.74669#map=18/45.25632/-75.74669" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>616 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25627&mlon=-75.74665#map=18/45.25627/-75.74665" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>618 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25623&mlon=-75.74661#map=18/45.25623/-75.74661" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>620 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25618&mlon=-75.74657#map=18/45.25618/-75.74657" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>624 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25606&mlon=-75.74646#map=18/45.25606/-75.74646" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>626 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25601&mlon=-75.74643#map=18/45.25601/-75.74643" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>628 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25597&mlon=-75.74638#map=18/45.25597/-75.74638" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>634 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25579&mlon=-75.74627#map=18/45.25579/-75.74627" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>636 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25574&mlon=-75.74621#map=18/45.25574/-75.74621" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>676 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25678&mlon=-75.74582#map=18/45.25678/-75.74582" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>678 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25683&mlon=-75.74587#map=18/45.25683/-75.74587" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>680 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25687&mlon=-75.74591#map=18/45.25687/-75.74591" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>682 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25692&mlon=-75.74595#map=18/45.25692/-75.74595" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>684 MOONGLADE CRES</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25697&mlon=-75.74599#map=18/45.25697/-75.74599" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>22 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25265&mlon=-75.69464#map=18/45.25265/-75.69464" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>24 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25268&mlon=-75.69456#map=18/45.25268/-75.69456" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>26 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25271&mlon=-75.69450#map=18/45.25271/-75.69450" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>28 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25273&mlon=-75.69443#map=18/45.25273/-75.69443" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>30 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25275&mlon=-75.69437#map=18/45.25275/-75.69437" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>32 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25278&mlon=-75.69430#map=18/45.25278/-75.69430" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>34 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25281&mlon=-75.69418#map=18/45.25281/-75.69418" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>36 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25284&mlon=-75.69411#map=18/45.25284/-75.69411" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>38 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25287&mlon=-75.69405#map=18/45.25287/-75.69405" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>40 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25288&mlon=-75.69398#map=18/45.25288/-75.69398" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>42 PEONY LANE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25291&mlon=-75.69388#map=18/45.25291/-75.69388" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5940 PIPERVILLE RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.36369&mlon=-75.46908#map=18/45.36369/-75.46908" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2474 PORTOBELLO BLVD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44726&mlon=-75.46108#map=18/45.44726/-75.46108" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2476 PORTOBELLO BLVD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44721&mlon=-75.46106#map=18/45.44721/-75.46106" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2478 PORTOBELLO BLVD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44716&mlon=-75.46102#map=18/45.44716/-75.46102" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2482 PORTOBELLO BLVD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44702&mlon=-75.46095#map=18/45.44702/-75.46095" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2484 PORTOBELLO BLVD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44697&mlon=-75.46092#map=18/45.44697/-75.46092" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2486 PORTOBELLO BLVD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44692&mlon=-75.46089#map=18/45.44692/-75.46089" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>939 QUORNDON RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.18696&mlon=-75.85160#map=18/45.18696/-75.85160" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>941 QUORNDON RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.18692&mlon=-75.85155#map=18/45.18692/-75.85155" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>943 QUORNDON RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.18688&mlon=-75.85150#map=18/45.18688/-75.85150" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>945 QUORNDON RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.18684&mlon=-75.85144#map=18/45.18684/-75.85144" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>947 QUORNDON RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.18679&mlon=-75.85138#map=18/45.18679/-75.85138" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>58 ROSSLAND AVE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.35229&mlon=-75.74099#map=18/45.35229/-75.74099" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>85 SAN FELICE CIR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27211&mlon=-75.86019#map=18/45.27211/-75.86019" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>87 SAN FELICE CIR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27212&mlon=-75.86012#map=18/45.27212/-75.86012" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>89 SAN FELICE CIR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.27215&mlon=-75.86005#map=18/45.27215/-75.86005" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>400 SEGUN RAJI ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.32268&mlon=-75.61296#map=18/45.32268/-75.61296" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>402 SEGUN RAJI ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.32266&mlon=-75.61303#map=18/45.32266/-75.61303" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>404 SEGUN RAJI ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.32264&mlon=-75.61310#map=18/45.32264/-75.61310" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>913 SOLARIUM AVE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25788&mlon=-75.69878#map=18/45.25788/-75.69878" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>915 SOLARIUM AVE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25788&mlon=-75.69885#map=18/45.25788/-75.69885" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>917 SOLARIUM AVE</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25787&mlon=-75.69894#map=18/45.25787/-75.69894" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3988 STONECREST RD</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.44483&mlon=-76.12412#map=18/45.44483/-76.12412" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>23 TERCET TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25686&mlon=-75.90511#map=18/45.25686/-75.90511" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>25 TERCET TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25682&mlon=-75.90507#map=18/45.25682/-75.90507" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>27 TERCET TERR</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.25676&mlon=-75.90501#map=18/45.25676/-75.90501" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+  </details>
+  
+  <details class="rename-group">
+    <summary><span class="change-field">ADDRTYPE:</span> <span class="old-val">MAIN</span> <span class="arrow-val">→</span> <span class="new-val">SUBORD</span><span class="rename-count">5 addresses</span></summary>
+    <table>
+      <tbody>
+        
+        <tr><td>175 DALHOUSIE ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43263&mlon=-75.69403#map=18/45.43263/-75.69403" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>179 DALHOUSIE ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43254&mlon=-75.69395#map=18/45.43254/-75.69395" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>183 DALHOUSIE ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43245&mlon=-75.69387#map=18/45.43245/-75.69387" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>135 ST. ANDREW ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43236&mlon=-75.69379#map=18/45.43236/-75.69379" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>137 ST. ANDREW ST</td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=45.43250&mlon=-75.69369#map=18/45.43250/-75.69369" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+  </details>
+  
+    
+  </div>
+  
+
+  
+
+  <div class="section">
+    <h2>Location Adjustments <span class="badge" style="background: var(--surface2); color: var(--text-dim)">0</span></h2>
+    
+    <p class="empty">No location adjustments.</p>
+  </div>
+
+  <div class="generated-at">Data pulled Dec 14, 2026 at 11:16 AM · source licence: Open Government Licence – City of Ottawa 2.0</div>
+
+  <script>
+    function sortTable(tbodyId, col) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      const rows = Array.from(tbody.rows);
+      const dir = tbody.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+      tbody.dataset.sortDir = dir;
+      rows.sort((a, b) => {
+        const av = a.cells[col]?.textContent.trim() || '';
+        const bv = b.cells[col]?.textContent.trim() || '';
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+  </script>
+</body>
+
+</html>
