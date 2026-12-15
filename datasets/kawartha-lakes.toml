@@ -27,6 +27,12 @@ ignore_fields = [
   # Centreline join key, re-linked on the road network's schedule (kitchener
   # ROADSEGMENTID precedent) - and 0 on 44,014 of 44,205 rows anyway.
   "StreetSegmentID",
+  # Feed republish of 2026-12-12 (all 44,239 rows, no address added or retired; owner
+  # ruled technical 2026-12-15): SingleLowerTier restyled 'Kawartha Lakes' -> 'City of
+  # Kawartha Lakes' on every row (2 rows went to a neighbour municipality instead),
+  # HwyCountyNum filled or cleared as the road number moved to or from StreetNameAlt,
+  # MultiUnitLot filled on 680 rows. StreetNameAlt and PlaceName stay tracked.
+  "SingleLowerTier", "HwyCountyNum", "MultiUnitLot",
 ]
 
 [identity]

@@ -2325,7 +2325,11 @@ signature = "mass-modified"
 fields = ["ROAD_TYPE", "TYPE_SHORT"]
 scope = "205 rows changed the same field set [ROAD_TYPE, TYPE_SHORT] (100% of the day's 205 modifications)"
 detected = "2026-12-04"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-15"
+rule = "no new edit: residue of the 2026-12-04 rule (datasets/durham.toml ignore_fields += MXCREATIONSTATE); ROAD_TYPE and TYPE_SHORT stay tracked, per the reading the owner agreed with"
+note = "Owner agreed with Claude's reading. Same 205 Pickering rows already ruled technical on 2026-12-04 (Deepglade Path 130, Elsa Storry Avenue 75): with MXCREATIONSTATE ignored, what is left is ROAD_TYPE/TYPE_SHORT filled from blank (Path/Pa, Avenue/Av). Number, street name, unit and location unchanged."
 
 [[flag]]
 slug = "lambton"
@@ -2607,7 +2611,11 @@ signature = "mass-modified"
 fields = ["HwyCountyNum", "SingleLowerTier", "StreetNameAlt", "full"]
 scope = "3,038 rows changed the same field set [HwyCountyNum, SingleLowerTier, StreetNameAlt, full] (7% of the day's 44,239 modifications)"
 detected = "2026-12-12"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-15"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot; backfill_props_hash --reapply-ignore --city kawartha-lakes (90,395 rows; backup backups/2026-12-15-kawartha-lakes-ignore)"
+note = "Owner agreed with Claude's reading: feed republish, all 44,239 rows rewritten, no address added or retired. SingleLowerTier 'Kawartha Lakes' -> 'City of Kawartha Lakes' on all but a few rows, with FullAddress following; HwyCountyNum/StreetNameAlt re-encoded, MultiUnitLot filled on 680 rows, PlaceName remapped (Laxton/Digby Twp -> 'Ldl'). With the three fields ignored, the next render will list the same rows again as three new open entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]): same event, still held off the site, needing this verdict once more."
 
 [[flag]]
 slug = "kawartha-lakes"
@@ -2616,7 +2624,11 @@ signature = "mass-modified"
 fields = ["HwyCountyNum", "SingleLowerTier", "full"]
 scope = "1,362 rows changed the same field set [HwyCountyNum, SingleLowerTier, full] (3% of the day's 44,239 modifications)"
 detected = "2026-12-12"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-15"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot; backfill_props_hash --reapply-ignore --city kawartha-lakes (90,395 rows; backup backups/2026-12-15-kawartha-lakes-ignore)"
+note = "Owner agreed with Claude's reading: feed republish, all 44,239 rows rewritten, no address added or retired. SingleLowerTier 'Kawartha Lakes' -> 'City of Kawartha Lakes' on all but a few rows, with FullAddress following; HwyCountyNum/StreetNameAlt re-encoded, MultiUnitLot filled on 680 rows, PlaceName remapped (Laxton/Digby Twp -> 'Ldl'). With the three fields ignored, the next render will list the same rows again as three new open entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]): same event, still held off the site, needing this verdict once more."
 
 [[flag]]
 slug = "kawartha-lakes"
@@ -2625,7 +2637,11 @@ signature = "mass-modified"
 fields = ["MultiUnitLot", "SingleLowerTier", "full"]
 scope = "722 rows changed the same field set [MultiUnitLot, SingleLowerTier, full] (2% of the day's 44,239 modifications)"
 detected = "2026-12-12"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-15"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot; backfill_props_hash --reapply-ignore --city kawartha-lakes (90,395 rows; backup backups/2026-12-15-kawartha-lakes-ignore)"
+note = "Owner agreed with Claude's reading: feed republish, all 44,239 rows rewritten, no address added or retired. SingleLowerTier 'Kawartha Lakes' -> 'City of Kawartha Lakes' on all but a few rows, with FullAddress following; HwyCountyNum/StreetNameAlt re-encoded, MultiUnitLot filled on 680 rows, PlaceName remapped (Laxton/Digby Twp -> 'Ldl'). With the three fields ignored, the next render will list the same rows again as three new open entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]): same event, still held off the site, needing this verdict once more."
 
 [[flag]]
 slug = "kawartha-lakes"
@@ -2634,7 +2650,11 @@ signature = "mass-modified"
 fields = ["PlaceName", "SingleLowerTier", "full"]
 scope = "2,138 rows changed the same field set [PlaceName, SingleLowerTier, full] (5% of the day's 44,239 modifications)"
 detected = "2026-12-12"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-15"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot; backfill_props_hash --reapply-ignore --city kawartha-lakes (90,395 rows; backup backups/2026-12-15-kawartha-lakes-ignore)"
+note = "Owner agreed with Claude's reading: feed republish, all 44,239 rows rewritten, no address added or retired. SingleLowerTier 'Kawartha Lakes' -> 'City of Kawartha Lakes' on all but a few rows, with FullAddress following; HwyCountyNum/StreetNameAlt re-encoded, MultiUnitLot filled on 680 rows, PlaceName remapped (Laxton/Digby Twp -> 'Ldl'). With the three fields ignored, the next render will list the same rows again as three new open entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]): same event, still held off the site, needing this verdict once more."
 
 [[flag]]
 slug = "kawartha-lakes"
@@ -2643,7 +2663,11 @@ signature = "mass-modified"
 fields = ["SingleLowerTier", "StreetNameAlt", "full"]
 scope = "3,621 rows changed the same field set [SingleLowerTier, StreetNameAlt, full] (8% of the day's 44,239 modifications)"
 detected = "2026-12-12"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-15"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot; backfill_props_hash --reapply-ignore --city kawartha-lakes (90,395 rows; backup backups/2026-12-15-kawartha-lakes-ignore)"
+note = "Owner agreed with Claude's reading: feed republish, all 44,239 rows rewritten, no address added or retired. SingleLowerTier 'Kawartha Lakes' -> 'City of Kawartha Lakes' on all but a few rows, with FullAddress following; HwyCountyNum/StreetNameAlt re-encoded, MultiUnitLot filled on 680 rows, PlaceName remapped (Laxton/Digby Twp -> 'Ldl'). With the three fields ignored, the next render will list the same rows again as three new open entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]): same event, still held off the site, needing this verdict once more."
 
 [[flag]]
 slug = "kawartha-lakes"
@@ -2652,7 +2676,11 @@ signature = "mass-modified"
 fields = ["SingleLowerTier", "full"]
 scope = "32,579 rows changed the same field set [SingleLowerTier, full] (74% of the day's 44,239 modifications)"
 detected = "2026-12-12"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-15"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot; backfill_props_hash --reapply-ignore --city kawartha-lakes (90,395 rows; backup backups/2026-12-15-kawartha-lakes-ignore)"
+note = "Owner agreed with Claude's reading: feed republish, all 44,239 rows rewritten, no address added or retired. SingleLowerTier 'Kawartha Lakes' -> 'City of Kawartha Lakes' on all but a few rows, with FullAddress following; HwyCountyNum/StreetNameAlt re-encoded, MultiUnitLot filled on 680 rows, PlaceName remapped (Laxton/Digby Twp -> 'Ldl'). With the three fields ignored, the next render will list the same rows again as three new open entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]): same event, still held off the site, needing this verdict once more."
 
 [[flag]]
 slug = "waterloo-region"
@@ -2688,7 +2716,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "177 rows changed the same field set [location] (94% of the day's 189 modifications)"
 detected = "2026-12-15"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-15"
+rule = ""
+note = "[auto:point-corrections] vault: no anomaly row for the day; uniform shift: resultant 0.18 over 177 distinct moves (177 rows; needs under 0.5); oscillation: 0.0% of keys (0/177) moved location-only in the previous 30 snapshots (needs under 5%); size: 177 rows (cap 3x the largest past business day, 786 on 2026-11-07, = 2,358); track record: no earlier location day ruled technical or bug; unit de-stacking: 0.0% of rows (0/177) are units spread out from a shared old point (needs under 80%)."
 
 [[flag]]
 slug = "york"
@@ -2697,5 +2729,9 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "1,450 rows changed the same field set [location] (100% of the day's 1,450 modifications)"
 detected = "2026-12-15"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-15"
+rule = ""
+note = "Standing ruling S-1 (business, until 2027-03-04, where MUNICIPALITY=Vaughan): Vaughan's building-level point corrections: unit rows move with their building's point, rural lots re-placed. Checks passed on this day: vault: no anomaly row for the day; where MUNICIPALITY=Vaughan: 100.0% of rows (1,450/1,450; needs 95%); uniform shift: resultant 0.09 over 1,450 distinct moves (1,450 rows; needs under 0.5); oscillation: 0.0% of keys (0/1,450) had a location-only change in the previous 30 snapshots (needs under 5%); size: 1,450 rows (cap 3x the largest business day, 4,525 on 2026-12-04, = 13,575)."
 
