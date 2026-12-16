@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City of London Address Changes — Wednesday, Dec 16, 2026</title>
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --surface2: #f5f5f5; --surface3: #ebebeb;
+      --border: #e0e0e0; --border-strong: #d1d1d1; --text: #242424;
+      --text-secondary: #424242; --text-dim: #616161; --accent: #0078d4;
+      --accent-hover: #106ebe; --accent-bg: #eff6fc; --green: #107c10;
+      --green-bg: #f1faf1; --green-tint: #9fd89f; --red: #c50f1f; --red-bg: #fdf3f4;
+      --red-tint: #eeacb2; --yellow: #eaa300; --yellow-bg: #fefbf4; --yellow-tint: #f9e2ae;
+      --purple: #881798; --purple-bg: #f9f3fb; --teal: #038387; --teal-bg: #f0fafa;
+      --shadow-4: 0 2px 4px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --shadow-8: 0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --card-bg: #ffffff; --card-hover: #f5f5f5; color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1f1f1f; --surface: #292929; --surface2: #333333; --surface3: #3d3d3d;
+        --border: #525252; --border-strong: #666666; --text: #ffffff;
+        --text-secondary: #d6d6d6; --text-dim: #adadad; --accent: #2899f5;
+        --accent-hover: #3aa0f3; --accent-bg: #002848; --green: #54b054;
+        --green-bg: #052505; --green-tint: #107c10; --red: #dc626d; --red-bg: #3b0509;
+        --red-tint: #c50f1f; --yellow: #f2c661; --yellow-bg: #463100; --yellow-tint: #eaa300;
+        --purple: #d29ddb; --purple-bg: #3a1040; --teal: #58c0c4; --teal-bg: #013638;
+        --shadow-4: 0 2px 4px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --shadow-8: 0 4px 8px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --card-bg: #333333; --card-hover: #3d3d3d; color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 2rem;
+      max-width: 1100px; margin: 0 auto; font-size: 14px; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; color: var(--accent-hover); }
+    .back-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 12px;
+      color: var(--text-dim); margin-bottom: 1.5rem; transition: color 0.1s; }
+    .back-link:hover { color: var(--accent); text-decoration: none; }
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+    .explainer { color: var(--text-secondary); font-size: 13px; line-height: 1.5;
+      margin-bottom: 24px; padding: 12px 16px; background: var(--surface);
+      border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; box-shadow: var(--shadow-4); transition: box-shadow 0.1s; }
+    .card:hover { box-shadow: var(--shadow-8); }
+    .card .label { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .card .value { font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .card .value.green { color: var(--green); } .card .value.red { color: var(--red); }
+    .card .value.yellow { color: var(--yellow); } .card .value.accent { color: var(--accent); }
+    .card .value.purple { color: var(--purple); }
+    .card .value.teal { color: var(--teal); }
+    .sparkline { display: block; margin-top: 6px; overflow: visible; opacity: 0.9; }
+    .sparkline-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .section { margin-bottom: 24px; }
+    .section h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-accent { background: var(--accent-bg); color: var(--accent); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-teal { background: var(--teal-bg); color: var(--teal); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface);
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    thead { background: var(--surface2); }
+    th { text-align: left; padding: 8px 12px; font-weight: 600; color: var(--text-dim);
+      font-size: 12px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--border); }
+    th:hover { color: var(--accent); }
+    td { padding: 8px 12px; border-top: 1px solid var(--border); }
+    tr:hover td { background: var(--surface2); }
+    .old-val { color: var(--red); text-decoration: line-through; }
+    .new-val { color: var(--green); }
+    .arrow-val { color: var(--text-dim); text-align: center; white-space: nowrap; }
+    .map-link { display: inline-flex; align-items: center; margin-left: 0.4em;
+      color: var(--accent); vertical-align: middle; white-space: nowrap; font-size: 12px; }
+    .map-link:hover { color: var(--accent-hover); }
+    .map-link svg { width: 14px; height: 14px; }
+    .change-field { color: var(--yellow); font-weight: 600; }
+    .bar-chart { margin-top: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .bar-label { width: 180px; text-align: right; color: var(--text-secondary); flex-shrink: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px;
+      overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.15s ease; }
+    .bar-fill.green { background: var(--green); } .bar-fill.red { background: var(--red); }
+    .bar-count { width: 40px; font-size: 12px; color: var(--text-dim); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .empty { color: var(--text-dim); font-style: italic; padding: 16px; }
+    .truncated { color: var(--text-dim); font-size: 12px; margin-top: 8px; }
+    .collapsible-toggle { background: transparent; border: 1px solid var(--border);
+      color: var(--accent); padding: 5px 12px; border-radius: 4px; cursor: pointer;
+      font-size: 12px; font-family: inherit; margin-bottom: 12px; transition: background 0.1s; }
+    .collapsible-toggle:hover { background: var(--surface2); }
+    details.rename-group { background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; box-shadow: var(--shadow-4); }
+    details.rename-group summary { padding: 10px 14px; cursor: pointer; font-size: 13px; }
+    details.rename-group[open] summary { border-bottom: 1px solid var(--border); }
+    details.rename-group table { border: none; box-shadow: none; border-radius: 0; }
+    details.rename-group .truncated { padding: 0 14px 10px; margin-top: 0; }
+    .rename-count { color: var(--text-dim); font-size: 12px; margin-left: 6px; }
+    .no-changes-banner { background: var(--green-bg); border: 1px solid var(--green-tint);
+      color: var(--green); padding: 16px; border-radius: 8px; margin-bottom: 24px;
+      text-align: center; font-weight: 600; font-size: 14px; }
+    .baseline-banner { background: var(--accent-bg); border: 1px solid var(--accent);
+      color: var(--accent); padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; }
+    .generated-at { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-dim); }
+    .history { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; }
+    .history .a { color: var(--green); font-weight: 500; }
+    .history .r { color: var(--red); font-weight: 500; }
+    .history .dot { color: var(--text-dim); margin: 0 4px; }
+    .history-none { color: var(--text-dim); font-style: italic; font-size: 12.5px; }
+    .info-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+    .info-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 18px; padding: 0 8px 0 7px; border-radius: 999px; border: none;
+      color: #fff; background: var(--accent); cursor: help; font-size: 11px; font-weight: 600;
+      font-style: normal; font-family: inherit; line-height: 1; white-space: nowrap; }
+    .info-btn .glyph { font-style: italic; font-weight: 700;
+      font-family: Georgia, 'Times New Roman', serif; }
+    .info-wrap:hover .info-btn, .info-wrap:focus-within .info-btn,
+    .info-wrap:focus .info-btn { background: var(--accent-hover); }
+    .info-pop { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+      width: 320px; max-width: 80vw; padding: 12px 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-8);
+      font-size: 12.5px; font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
+    .info-wrap:hover .info-pop, .info-wrap:focus-within .info-pop,
+    .info-wrap:focus .info-pop { display: block; }
+    .info-pop strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 4px; }
+    .info-pop ul { list-style: none; margin: 0 0 10px; padding: 0; }
+    .info-pop li { padding: 1px 0 1px 14px; position: relative; }
+    .info-pop li::before { content: "·"; position: absolute; left: 4px; color: var(--text-dim); }
+    .info-pop .note { color: var(--text-dim); font-size: 11.5px; margin: 0 0 10px; }
+    .info-pop .muted { color: var(--text-dim); font-style: italic; }
+  </style>
+<script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<body>
+
+  <a class="back-link" href="index.html">← Back to City of London reports</a>
+
+  <h1>City of London — Address Changes</h1>
+  <p class="subtitle">
+    Changes between  and Wednesday, Dec 16, 2026
+    · 143,679 total addresses
+  </p>
+
+  
+
+  <div class="cards">
+    <div class="card"><div class="label">Total Addresses</div>
+      <div class="value accent">143,679</div></div>
+    <div class="card"><div class="label">New Addresses</div>
+      <div class="value green">+96</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#107c10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,2.0 19.7,16.1 37.3,4.8 55.0,8.6 72.7,18.0 90.3,9.6 108.0,7.6"/><circle cx="108.0" cy="7.6" r="2" fill="#107c10"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Retired Addresses</div>
+      <div class="value red">−1</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#c50f1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,2.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,10.0"/><circle cx="108.0" cy="10.0" r="2" fill="#c50f1f"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Updated Addresses <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (MunicipalNumber)</li><li>Street name (FullStreetName)</li><li>Unit (UnitNumber)</li><li>Full address (FullAddress)</li><li>Coordinates (latitude, longitude)</li><li>CondoNumber</li><li>ElectionWard</li><li>GIS_ID</li><li>MunicipalNumberQualifier</li><li>Status</li><li>StreetClassification</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>FullNumber</li><li>FullStreetName_ID</li><li>IntegerMunicipalNumber</li><li>StreetDirection</li><li>StreetName</li><li>StreetType</li><li>UnitFullAddress</li></ul>
+      
+    </span>
+  </span></div>
+      <div class="value yellow">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#eaa300" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#eaa300"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Renumbered</div>
+      <div class="value accent">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#0078d4"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Street Renames</div>
+      <div class="value purple">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#9141ac" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#9141ac"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    <div class="card"><div class="label">Status Changes</div>
+      <div class="value teal">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    <div class="card"><div class="label">Boundary Changes</div>
+      <div class="value teal">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,2.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    <div class="card"><div class="label">Location Adjustments</div>
+      <div class="value" style="color: var(--text-dim)">2</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#808080" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,14.9 19.7,18.0 37.3,18.0 55.0,16.8 72.7,18.0 90.3,2.0 108.0,16.8"/><circle cx="108.0" cy="16.8" r="2" fill="#808080"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+  </div>
+
+  
+  <div class="section">
+    <h2>Change Breakdown</h2>
+    <div class="stats-grid">
+      
+      <div class="card"><div class="label">Top Streets by New Addresses</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">Kightley Rd</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">63</span></div>
+        <div class="bar-row"><span class="bar-label">Meriam St</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:51.0%"></div></div>
+          <span class="bar-count">32</span></div>
+      </div></div>
+      
+      
+      <div class="card"><div class="label">Most Frequently Updated Fields</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">Location</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">2</span></div>
+      </div></div>
+    </div>
+  </div>
+  
+
+  <div class="section">
+    <h2>New Addresses <span class="badge badge-green">96</span></h2>
+    
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-added',0)">Address</th><th onclick="sortTable('t-added',1)">Street</th>
+        <th onclick="sortTable('t-added',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-added">
+        
+        <tr><td>3512 Hudson Park Gate</td><td>Hudson Park Gate</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92388&mlon=-81.31355#map=18/42.92388/-81.31355" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6599 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92535&mlon=-81.31130#map=18/42.92535/-81.31130" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6603 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92526&mlon=-81.31138#map=18/42.92526/-81.31138" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6607 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92530&mlon=-81.31149#map=18/42.92530/-81.31149" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6611 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92521&mlon=-81.31154#map=18/42.92521/-81.31154" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6615 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92526&mlon=-81.31166#map=18/42.92526/-81.31166" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6619 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92516&mlon=-81.31173#map=18/42.92516/-81.31173" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6623 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92521&mlon=-81.31185#map=18/42.92521/-81.31185" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6625 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92504&mlon=-81.31185#map=18/42.92504/-81.31185" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6627 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92512&mlon=-81.31190#map=18/42.92512/-81.31190" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6631 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92517&mlon=-81.31201#map=18/42.92517/-81.31201" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6635 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92508&mlon=-81.31207#map=18/42.92508/-81.31207" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6639 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92512&mlon=-81.31219#map=18/42.92512/-81.31219" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6640 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92548&mlon=-81.31238#map=18/42.92548/-81.31238" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6643 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92503&mlon=-81.31225#map=18/42.92503/-81.31225" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6647 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92508&mlon=-81.31237#map=18/42.92508/-81.31237" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6651 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92499&mlon=-81.31242#map=18/42.92499/-81.31242" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6653 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92503&mlon=-81.31254#map=18/42.92503/-81.31254" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6657 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92494&mlon=-81.31261#map=18/42.92494/-81.31261" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6661 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92498&mlon=-81.31273#map=18/42.92498/-81.31273" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6664 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92505&mlon=-81.31335#map=18/42.92505/-81.31335" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6665 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92490&mlon=-81.31278#map=18/42.92490/-81.31278" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6668 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92498&mlon=-81.31336#map=18/42.92498/-81.31336" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6669 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92494&mlon=-81.31291#map=18/42.92494/-81.31291" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6672 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92491&mlon=-81.31337#map=18/42.92491/-81.31337" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6676 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92484&mlon=-81.31336#map=18/42.92484/-81.31336" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6680 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92475&mlon=-81.31334#map=18/42.92475/-81.31334" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6682 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92468&mlon=-81.31332#map=18/42.92468/-81.31332" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6686 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92462&mlon=-81.31330#map=18/42.92462/-81.31330" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6690 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92455&mlon=-81.31329#map=18/42.92455/-81.31329" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6692 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92447&mlon=-81.31327#map=18/42.92447/-81.31327" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6694 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92444&mlon=-81.31342#map=18/42.92444/-81.31342" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6696 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92440&mlon=-81.31325#map=18/42.92440/-81.31325" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6700 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92434&mlon=-81.31323#map=18/42.92434/-81.31323" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6703 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92415&mlon=-81.31256#map=18/42.92415/-81.31256" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6704 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92428&mlon=-81.31322#map=18/42.92428/-81.31322" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6708 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92421&mlon=-81.31320#map=18/42.92421/-81.31320" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6712 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92414&mlon=-81.31318#map=18/42.92414/-81.31318" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6716 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92407&mlon=-81.31316#map=18/42.92407/-81.31316" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6720 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92401&mlon=-81.31315#map=18/42.92401/-81.31315" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6724 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92393&mlon=-81.31313#map=18/42.92393/-81.31313" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6732 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92366&mlon=-81.31307#map=18/42.92366/-81.31307" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6736 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92359&mlon=-81.31305#map=18/42.92359/-81.31305" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6740 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92353&mlon=-81.31303#map=18/42.92353/-81.31303" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6744 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92346&mlon=-81.31301#map=18/42.92346/-81.31301" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6746 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92342&mlon=-81.31317#map=18/42.92342/-81.31317" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6748 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92338&mlon=-81.31299#map=18/42.92338/-81.31299" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6752 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92332&mlon=-81.31298#map=18/42.92332/-81.31298" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6756 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92325&mlon=-81.31296#map=18/42.92325/-81.31296" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6757 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92333&mlon=-81.31235#map=18/42.92333/-81.31235" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6760 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92319&mlon=-81.31295#map=18/42.92319/-81.31295" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6764 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92312&mlon=-81.31293#map=18/42.92312/-81.31293" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6766 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92295&mlon=-81.31331#map=18/42.92295/-81.31331" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6768 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92292&mlon=-81.31284#map=18/42.92292/-81.31284" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6772 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92286&mlon=-81.31282#map=18/42.92286/-81.31282" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6776 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92280&mlon=-81.31279#map=18/42.92280/-81.31279" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6780 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92274&mlon=-81.31276#map=18/42.92274/-81.31276" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6784 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92267&mlon=-81.31274#map=18/42.92267/-81.31274" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6786 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92262&mlon=-81.31287#map=18/42.92262/-81.31287" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6788 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92259&mlon=-81.31270#map=18/42.92259/-81.31270" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6792 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92253&mlon=-81.31267#map=18/42.92253/-81.31267" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6796 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92247&mlon=-81.31264#map=18/42.92247/-81.31264" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6800 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92241&mlon=-81.31261#map=18/42.92241/-81.31261" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>6804 Kightley Rd</td><td>Kightley Rd</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92235&mlon=-81.31258#map=18/42.92235/-81.31258" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3632 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92287&mlon=-81.31234#map=18/42.92287/-81.31234" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3638 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92296&mlon=-81.31228#map=18/42.92296/-81.31228" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3639 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92256&mlon=-81.31216#map=18/42.92256/-81.31216" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3644 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92291&mlon=-81.31216#map=18/42.92291/-81.31216" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3645 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92252&mlon=-81.31197#map=18/42.92252/-81.31197" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3650 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92300&mlon=-81.31212#map=18/42.92300/-81.31212" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3651 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92263&mlon=-81.31187#map=18/42.92263/-81.31187" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3656 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92296&mlon=-81.31200#map=18/42.92296/-81.31200" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3657 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92260&mlon=-81.31169#map=18/42.92260/-81.31169" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3658 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92305&mlon=-81.31195#map=18/42.92305/-81.31195" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3660 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92300&mlon=-81.31182#map=18/42.92300/-81.31182" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3663 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92271&mlon=-81.31158#map=18/42.92271/-81.31158" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3664 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92309&mlon=-81.31176#map=18/42.92309/-81.31176" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3668 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92304&mlon=-81.31164#map=18/42.92304/-81.31164" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3669 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92267&mlon=-81.31141#map=18/42.92267/-81.31141" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3670 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92321&mlon=-81.31165#map=18/42.92321/-81.31165" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3671 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92278&mlon=-81.31130#map=18/42.92278/-81.31130" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3672 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92313&mlon=-81.31159#map=18/42.92313/-81.31159" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3674 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92309&mlon=-81.31146#map=18/42.92309/-81.31146" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3677 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92275&mlon=-81.31113#map=18/42.92275/-81.31113" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3678 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92318&mlon=-81.31140#map=18/42.92318/-81.31140" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3682 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92314&mlon=-81.31128#map=18/42.92314/-81.31128" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3683 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92285&mlon=-81.31102#map=18/42.92285/-81.31102" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3686 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92322&mlon=-81.31123#map=18/42.92322/-81.31123" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3689 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92282&mlon=-81.31085#map=18/42.92282/-81.31085" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3690 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92318&mlon=-81.31109#map=18/42.92318/-81.31109" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3694 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92327&mlon=-81.31103#map=18/42.92327/-81.31103" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3695 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92293&mlon=-81.31074#map=18/42.92293/-81.31074" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3698 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92322&mlon=-81.31092#map=18/42.92322/-81.31092" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3700 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92331&mlon=-81.31087#map=18/42.92331/-81.31087" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3701 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92289&mlon=-81.31056#map=18/42.92289/-81.31056" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>3704 Meriam St</td><td>Meriam St</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92326&mlon=-81.31075#map=18/42.92326/-81.31075" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Retired Addresses <span class="badge badge-red">1</span></h2>
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-removed',0)">Address</th><th onclick="sortTable('t-removed',1)">Street</th>
+        <th onclick="sortTable('t-removed',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-removed">
+        
+        <tr><td>6621 Pack Rd</td><td>Pack Rd</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92542&mlon=-81.31307#map=18/42.92542/-81.31307" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Updated Addresses <span class="badge badge-yellow">0</span>
+      <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (MunicipalNumber)</li><li>Street name (FullStreetName)</li><li>Unit (UnitNumber)</li><li>Full address (FullAddress)</li><li>Coordinates (latitude, longitude)</li><li>CondoNumber</li><li>ElectionWard</li><li>GIS_ID</li><li>MunicipalNumberQualifier</li><li>Status</li><li>StreetClassification</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>FullNumber</li><li>FullStreetName_ID</li><li>IntegerMunicipalNumber</li><li>StreetDirection</li><li>StreetName</li><li>StreetType</li><li>UnitFullAddress</li></ul>
+      
+    </span>
+  </span></h2>
+    
+    <p class="empty">No addresses updated.</p>
+  </div>
+
+  <div class="section">
+    <h2>Renumbered Addresses <span class="badge badge-accent">0</span></h2>
+    
+    <p class="empty">No addresses renumbered.</p>
+  </div>
+
+  <div class="section">
+    <h2>Street Renames <span class="badge badge-purple">0</span></h2>
+    <p class="empty">No street renames.</p>
+  </div>
+
+  
+
+  
+  <div class="section">
+    <h2>Status Changes <span class="badge badge-teal">0</span></h2>
+    <p class="empty">No status changes.</p>
+  </div>
+  
+
+  
+  <div class="section">
+    <h2>Boundary Changes <span class="badge badge-teal">0</span></h2>
+    <p class="empty">No ward or municipality reassignments.</p>
+  </div>
+  
+
+  <div class="section">
+    <h2>Location Adjustments <span class="badge" style="background: var(--surface2); color: var(--text-dim)">2</span></h2>
+    
+    
+    
+    <table>
+      <thead><tr><th>Address</th><th>Before</th><th></th><th>After</th></tr></thead>
+      <tbody>
+        
+        <tr><td>3614 Colonel Talbot Rd</td>
+          
+          <td class="old-val">42.92299, -81.31346<a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92299&mlon=-81.31346#map=19/42.92299/-81.31346" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">→ 279.8m</td>
+          <td class="new-val">42.92390, -81.31026<a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92390&mlon=-81.31026#map=19/42.92390/-81.31026" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>3630 Colonel Talbot Rd</td>
+          
+          <td class="old-val">42.92228, -81.31317<a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92228&mlon=-81.31317#map=19/42.92228/-81.31317" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">→ 367.8m</td>
+          <td class="new-val">42.92337, -81.30891<a class="map-link" href="https://www.openstreetmap.org/?mlat=42.92337&mlon=-81.30891#map=19/42.92337/-81.30891" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    
+    
+  </div>
+
+  <div class="generated-at">Data pulled Dec 16, 2026 at 11:03 AM · source licence: Terms of Use - City of London Open Data</div>
+
+  <script>
+    function sortTable(tbodyId, col) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      const rows = Array.from(tbody.rows);
+      const dir = tbody.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+      tbody.dataset.sortDir = dir;
+      rows.sort((a, b) => {
+        const av = a.cells[col]?.textContent.trim() || '';
+        const bv = b.cells[col]?.textContent.trim() || '';
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+  </script>
+</body>
+
+</html>
