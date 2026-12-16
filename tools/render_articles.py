@@ -8,7 +8,8 @@ working material with unverified SNIPPET items, so the index links to them on
 GitHub instead, where the Markdown already renders.
 
 Attribution travels inside each article (its own licence line, step 8 of the
-skill), so the pages add no licence text of their own.
+skill), so the pages add no licence text of their own. What the pages do add is
+the line saying that AI drafted the article, under its title.
 
 Nothing else touches docs/articles: src/report.py clears only per-city report
 pages, and daily-update.ps1's `git add docs` sweeps changes here in.
@@ -66,6 +67,7 @@ CSS = """
     pre code { background:none; padding:0; }
     hr { border:none; border-top:1px solid var(--border); margin:32px 0; }
     .footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--border); font-size:13px; color:var(--text-dim); }
+    .byline { margin:-12px 0 20px; font-size:13px; color:var(--text-dim); }
     .city { margin-top:28px; }
     .city h2 { margin:0 0 10px; font-size:17px; }
     .city h2 a { color:var(--text); } .city h2 a:hover { color:var(--accent); }
@@ -93,6 +95,10 @@ PAGE = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+BYLINE = ('<p class="byline">Drafted by AI from the tracker&#8217;s data and the sources '
+          'linked in the text.</p>')
 
 
 def month_label(month):
@@ -124,6 +130,9 @@ def render_article(path, slug, month, city):
     text = open(path, encoding="utf-8").read()
     title = first_h1(text) or f"{city}, {month_label(month)}"
     body_html = markdown.markdown(text, extensions=["tables", "sane_lists"])
+    # Under the title, or on top when an article has none.
+    body_html = (body_html.replace("</h1>", "</h1>\n" + BYLINE, 1) if "</h1>" in body_html
+                 else BYLINE + body_html)
     label = html.escape(month_label(month))
     crumbs = (f'<div class="crumbs"><a href="{SITE}">Ontario Address Change Tracker</a> › '
               f'<a href="index.html">Monthly articles</a> › {html.escape(city)} › {label}</div>')
@@ -183,7 +192,7 @@ def main():
         '<h1>Monthly articles</h1>'
         '<p>One piece per city per fully observed calendar month, written from the tracker&#8217;s own '
         'snapshot history, with the month&#8217;s named things looked up and sourced. A month in which '
-        'the file did not change says so.</p>'
+        'the file did not change says so. AI drafts the articles.</p>'
     )
     footer = ('<div class="footer">Each piece carries the attribution its source licence requires. '
               'Repository: <a href="https://github.com/skfd/ontario-address-changes">skfd/ontario-address-changes</a></div>')
