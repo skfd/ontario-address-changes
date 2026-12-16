@@ -295,8 +295,24 @@ if ($publishExit -eq 0) {
 # already exits nonzero.
 if (($renderExit -ne 0 -or $publishExit -ne 0) -and ($outcome -eq 0 -or $outcome -eq 'outage')) { $outcome = 'publish-failed' }
 
-# Final log line marks the run as over for progress.ps1.
-Log "END $(Get-Date -Format o) exit=$outcome attempts=$attempt"
+# The cities behind an exit 1, from the last "update failed for:" line run.py
+# printed. Empty when there is none, e.g. when run.py crashed.
+# BEGIN Get-FailedCities
+function Get-FailedCities([string[]]$lines) {
+    $last = $lines -match '^update failed for: ' | Select-Object -Last 1
+    if (-not $last) { return '' }
+    return $last -replace '^update failed for: ' -replace ' \(import refused.*$' -replace ',\s+', ','
+}
+# END Get-FailedCities
+
+# Final log line marks the run as over for progress.ps1. It names the failed
+# cities because it is all the morning brief sees of a failed run.
+$endLine = "END $(Get-Date -Format o) exit=$outcome attempts=$attempt"
+if ($outcome -eq 1) {
+    $failedCities = Get-FailedCities @(Get-Content $logFile)
+    if ($failedCities) { $endLine += " failed=$failedCities" }
+}
+Log $endLine
 
 # One summary row per run; survives update.log being overwritten next run.
 $runsCsv = "$projectDir\logs\runs.csv"

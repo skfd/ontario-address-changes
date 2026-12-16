@@ -60,6 +60,20 @@ def test_a_refused_run_still_exits_nonzero():
     assert run.EXIT_REFUSED_ONLY == 4
 
 
+@pytest.mark.parametrize("lines, cities", [
+    # A worker prints its own city, the parent's summary comes last.
+    (["update failed for: york", "update failed for: guelph, york"], "guelph,york"),
+    # A city the retry rescued is not named.
+    (["update failed for: guelph, york", "RETRY attempt 2", "update failed for: york"], "york"),
+    (["update failed for: simcoe (import refused; a same-day retry would refuse it again)"], "simcoe"),
+    (["known outage (failing 3+ pull days, not failing the run): wellington (15 days)"], ""),
+    ([], ""),
+])
+def test_failed_cities_come_from_the_last_summary(lines, cities):
+    arg = ", ".join("'" + x + "'" for x in lines)
+    assert _pwsh(_block("Get-FailedCities") + f"\nGet-FailedCities @({arg})") == cities
+
+
 def test_the_loop_runs_at_most_max_attempts():
     text = open(PS1, encoding="utf-8").read()
     assert "$maxAttempts = 2" in text
