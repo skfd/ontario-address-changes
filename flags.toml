@@ -2778,7 +2778,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "112 rows changed the same field set [location] (100% of the day's 112 modifications)"
 detected = "2026-12-16"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-16"
+rule = ""
+note = "[auto:point-corrections] vault: no anomaly row for the day; uniform shift: resultant 0.28 over 112 distinct moves (112 rows; needs under 0.5); oscillation: 2.7% of keys (3/112) moved location-only in the previous 30 snapshots (needs under 5%); size: 112 rows (cap 3x the largest past business day, 786 on 2026-11-07, = 2,358); track record: no earlier location day ruled technical or bug; unit de-stacking: 0.0% of rows (0/112) are units spread out from a shared old point (needs under 80%)."
 
 [[flag]]
 slug = "york"
@@ -2787,5 +2791,9 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "648 rows changed the same field set [location] (100% of the day's 648 modifications)"
 detected = "2026-12-16"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-16"
+rule = ""
+note = "Standing ruling S-1 (business, until 2027-03-04, where MUNICIPALITY=Vaughan): Vaughan's building-level point corrections: unit rows move with their building's point, rural lots re-placed. Checks passed on this day: vault: no anomaly row for the day; where MUNICIPALITY=Vaughan: 97.2% of rows (630/648; needs 95%); uniform shift: resultant 0.19 over 647 distinct moves (648 rows; needs under 0.5); oscillation: 0.0% of keys (0/648) had a location-only change in the previous 30 snapshots (needs under 5%); size: 648 rows (cap 3x the largest business day, 4,525 on 2026-12-04, = 13,575)."
 
