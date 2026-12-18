@@ -277,6 +277,15 @@ owner names; they are `nar_units = false`.
 | red-lake | unknown-review · **publish_reports = false** | (none published on the service or the empty public portal, read 2026-12-05) - ask the municipality |
 | renfrew-parcels | red-review · **publish_reports = false** | Restrictive site disclaimer (no redistribution without permission), the same county hub terms as `renfrew` - covered by the open Renfrew County ask |
 
+## 2026-12-18 — Thunder Bay street network (not an address dataset)
+
+The City's `Street_Network_Feature_Layer` (ArcGIS item
+`1e81afd41a014225a8503577a3ac84ad`, same org as the address and ward layers)
+carries `licenseInfo` "Open Data License", the licence `thunder-bay` is green
+under. Used only as a reference for tracing a few roads missing from OSM ahead
+of the address import (names and shapes checked against imagery); not tracked
+or imported as a dataset.
+
 ## Counts (2026-10-31, after Lanark and Timmins; tallied from the TOMLs)
 
 green 21 (14 `green-lwg`, 6 `green-self`, 1 `green-cc0`) · OGL-family awaiting the LWG 13 ·
