@@ -147,6 +147,15 @@ reading, and its reasoning is filed as the note ("Owner agreed with Claude's
 reading: ..."). In headless mode skip steps 6-7: the wrapper
 renders, commits and closes.
 
+### The owner's questions
+
+An owner comment that is no command word is a question. `issue_questions.py
+mark` labels the issue `question` at the start of the pass, and after publish
+a separate read-only run answers it per `answer-question.md` (in this folder);
+`issue_questions.py post` puts the answer on the issue. They are not in
+`inbox`: when triaging, leave them alone. In an interactive session, answer
+with `issue_questions.py post <n> <file>`, which also clears the label.
+
 ### Standing rulings
 
 A campaign that flags almost daily (simcoe's Orillia point correction, york's

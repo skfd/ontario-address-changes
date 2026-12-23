@@ -66,12 +66,27 @@ does when:
 
 - a decision is waiting on you (a proposal, a vault question still open, a
   stale-source alert, a discovery report);
-- it answers your comment and could not do what you asked (no verdict found,
-  a note missing, a standing ruling refused, an undo that failed);
-- it answers a question you asked (interactive or monthly sessions).
+- it answers your comment and could not do what you asked (a note missing,
+  a standing ruling refused, an undo that failed);
+- it answers a question you asked (see [Asking a question](#asking-a-question)).
 
 "Filed", "published", "closed" and near-miss notes stay silent. They are on
 the issue if you look.
+
+## Asking a question
+
+A comment that does not start with one of the words below is a question. Ask
+in your own words: "can this be closed?", "please advise on the vault
+question". Works on open flag issues and source alerts.
+
+Next pass: a read-only Claude run looks into it (the thread, the ledger, the
+city's data) and replies on the issue with an answer and, where one fits, the
+word it recommends. Up to three questions a pass; the rest wait for the next.
+**An answer files nothing.** Reply with the bare word to agree with it.
+
+Leave a verdict and a question between two passes and both are handled, the
+verdict first. Put the question in a comment of its own, with a question mark:
+under a verdict word it is read as part of the note.
 
 ## The words
 

@@ -427,8 +427,8 @@ def pending_operator_comment(cmts):
 
 def unread_operator_comment(cmts):
     """The owner's newest comment since the bot last spoke that is not a verdict,
-    or None. It gets one reply saying so: silence let #17's answer sit unread
-    for four weeks."""
+    or None. It is a question, and tools/issue_questions.py has it answered:
+    silence let #17's answer sit unread for four weeks."""
     last_bot = max((c["createdAt"] for c in cmts if is_bot(c)), default="")
     for c in sorted(cmts, key=lambda c: c["createdAt"], reverse=True):
         if not is_bot(c) and c["createdAt"] > last_bot and is_owner(c):
@@ -570,7 +570,8 @@ def _how_to_answer(vault_flagged, vault_only):
     to FLAGS-GUIDE.md, which is the one place they are explained."""
     head = ("## How to answer\n"
             "First line of your comment, then a note (the note is the record). A bare word "
-            "agrees with Claude's reading.\n\n")
+            "agrees with Claude's reading. Anything else is a question: the next pass "
+            "answers it here.\n\n")
     if vault_only:
         return (head +
                 "- `artifact` -- what arrived is not true of the world\n"
@@ -821,9 +822,11 @@ def _inbox(limit=0, go=True):
 
 def cmd_inbox(args):
     """What the headless pass works: never a ``go`` (that is interactive work;
-    ``apply`` labels it and ``approved`` lists it)."""
+    ``apply`` labels it and ``approved`` lists it), nor a question (its own
+    read-only run answers it: tools/issue_questions.py)."""
     everything = _inbox()
-    items = [it for it in everything if it["kind"] != "go"]
+    items = [it for it in everything if it["kind"] not in ("go", "unread")]
+    questions = [it for it in everything if it["kind"] == "unread"]
     items = items[:args.limit] if args.limit else items
     gos = [it for it in everything if it["kind"] == "go"]
     if args.json:
@@ -831,6 +834,9 @@ def cmd_inbox(args):
         return
     if not items:
         print("inbox empty")
+    if questions and not args.limit:
+        print(f"  ({len(questions)} question(s) from the owner, for the answer step: "
+              + ", ".join(f"#{it['number']}" for it in questions) + ")")
     if gos and not args.limit:
         print(f"  ({len(gos)} `go` answer(s) not yet acknowledged; `apply` labels them, "
               "`approved` lists them; not headless work: "
@@ -839,8 +845,6 @@ def cmd_inbox(args):
         if it["kind"] == "operator":
             what = it.get("error") or f"{it.get('verdict') or ''} {('vault:' + it['vault']) if it.get('vault') else ''}".strip()
             print(f"  #{it['number']} {it['slug']} {it['date']}  operator says: {what} -- {it.get('note', '')[:80]}")
-        elif it["kind"] == "unread":
-            print(f"  #{it['number']} {it['slug']} {it['date']}  owner commented, not a verdict (apply replies)")
         else:
             done = "  (vault already answered)" if it.get("vault_answered") else ""
             print(f"  #{it['number']} {it['slug']} {it['date']}  needs triage{done}")
@@ -1062,11 +1066,9 @@ def cmd_apply(args):
     for it in _inbox():
         n = it["number"]
         if it["kind"] == "unread":
-            comment(n, mention=True, body="I could not read a verdict in your last comment, so nothing was filed. "
-                       "Start its first line with one of: business, technical, bug, hold, "
-                       "standing, go (bold is fine), then the note. If it was a question, it "
-                       f"waits for an interactive session. The words: [FLAGS-GUIDE.md]({GUIDE})")
-            print(f"  unread #{n}: owner comment is not a verdict; replied")
+            # tools/issue_questions.py queued it before this ran and answers it after
+            # publish. No reply here: it would make the question look answered.
+            print(f"  question #{n}: owner comment is not a verdict; left for the answer step")
             continue
         if it["kind"] == "go":
             relabel(n, add=["go"], remove=["needs-triage", "needs-operator"])
@@ -1618,7 +1620,8 @@ def alert_footer():
     return "\n".join([
         ALERT_FOOTER_MARK,
         "## How to answer",
-        "First line of your comment (only the owner's comments are read):",
+        "First line of your comment (only the owner's comments are read). Anything else is a "
+        "question: the next pass answers it here.",
         "",
         "- `discover` -- the next pass (07:00 or 17:00) looks for where this source went "
         "and posts what it finds here",

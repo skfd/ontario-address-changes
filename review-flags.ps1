@@ -3,6 +3,7 @@
 # the rest, then re-render, push and close what is settled. Called by the
 # kk-ontario-flags scheduled task; safe to run by hand.
 #
+#   mark     label issues where the owner asked something that is no command
 #   open     one issue per open flag-day (ledger or vault) that has none
 #   apply    the operator's business / vault / hold answers, filed directly
 #   standing open days a standing ruling covers, filed if the checks pass
@@ -12,6 +13,7 @@
 #            has looked at -- the review-flags skill, in print mode
 #   publish  render filed cities, commit flags.toml + datasets + docs, push,
 #            reply on each issue with the commit, close it
+#   answer   the owner's questions, each by a read-only headless run
 #
 # Skipped whole (exit 0, SKIP line) when offline, when the noon update or the
 # article task is mid-run (both commit from this tree), or when a previous
@@ -141,6 +143,14 @@ foreach ($lock in @(Get-ChildItem $gitDir -Filter '*.lock' -Recurse -Force -File
 # it and hands it to gh per write; this line only records which it was.
 Log "GH-WRITES $(if ("$env:FLAG_BOT_GH_TOKEN".Trim()) { 'bot' } else { 'owner' })"
 
+# The owner's questions (comments that are no command word) are labelled before
+# anything else can comment on those issues: a later bot reply would make them
+# look answered. The answers are written after publish. Not fatal: an unmarked
+# question is seen again next pass.
+Log "QUESTIONS $(Get-Date -Format o)"
+Invoke-Logged "python tools\issue_questions.py mark"
+if ($LASTEXITCODE -ne 0) { Log "FAILED questions exit=$LASTEXITCODE (continuing)" }
+
 Log "OPEN $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py open"
 if ($LASTEXITCODE -ne 0) { Log "FAILED open exit=$LASTEXITCODE"; Finish 'open' 'failed' 1 }
@@ -222,6 +232,57 @@ When done, reply with one line per issue: number, what you did.
 Log "PUBLISH $(Get-Date -Format o)"
 Invoke-Logged "python tools\flag_issues.py publish"
 if ($LASTEXITCODE -ne 0) { Log "FAILED publish exit=$LASTEXITCODE"; Finish 'publish' 'failed' 1 }
+
+# The owner's questions, labelled by QUESTIONS above: one headless read-only
+# run each, three per pass, 10 minutes at most, the answer posted on the issue.
+# After publish, so a slow answer cannot hold up filing; before discoveries,
+# which share the same 45-minute budget and can wait. A run that writes no
+# answer says so on the issue. Never fatal, and nothing before 07:00.
+if (-not $NoClaude -and (Get-Date).Hour -ge 7) {
+    $asked = @()
+    try {
+        $askedJson = python tools\issue_questions.py queue --json --limit 3 | Out-String
+        if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+        # Assigned first, as for the discover queue below.
+        $parsed = $askedJson | ConvertFrom-Json
+        $asked = @($parsed)
+    } catch { Log "FAILED question-queue: $_ (continuing)" }
+    Log "QUESTION-QUEUE $($asked.Count) item(s)"
+    $answerTools = 'Read,Grep,Glob,Bash,WebFetch,WebSearch,Write'
+    foreach ($q in $asked) {
+        $elapsed = ((Get-Date) - $runStart).TotalMinutes
+        $minutes = [Math]::Min(10, [int][Math]::Floor(45 - $elapsed))
+        if ($minutes -lt 4) {
+            Log "ANSWER-DEFERRED #$($q.number): $([int]$elapsed) min into the pass"
+            break
+        }
+        $answer = "$logDir\answer-$($q.number).md"
+        Remove-Item $answer -ErrorAction SilentlyContinue  # a dead run must not post the last answer
+        $prompt = @"
+Read .claude/skills/review-flags/answer-question.md and follow it exactly. It is read-only: the only file you may write is the answer.
+Its values: <number> = $($q.number), <output> = $answer
+"@
+        $promptFile = "$logDir\answer-prompt.txt"
+        Set-Content -Path $promptFile -Value $prompt -Encoding UTF8
+        Log "ANSWER $(Get-Date -Format o) #$($q.number) (limit $minutes min)"
+        try {
+            $code = Invoke-WithTimeout $claude @('-p', '--no-session-persistence', '--permission-mode', 'dontAsk', '--allowedTools', $answerTools) `
+                $promptFile "$logDir\answer-$($q.number)" ($minutes * 60)
+            foreach ($f in "$logDir\answer-$($q.number).out.txt", "$logDir\answer-$($q.number).err.txt") {
+                if (Test-Path $f) { Get-Content $f | ForEach-Object { Add-Content $logFile $_; Write-Host $_ } }
+            }
+            if ((Test-Path $answer) -and ((Get-Item $answer).Length -gt 0)) {
+                Invoke-Logged "python tools\issue_questions.py post $($q.number) `"$answer`""
+            } else {
+                $why = "the run ended (exit $code) without writing an answer"
+                if ($code -eq -1) { $why = "the run hit its $minutes-minute limit" }
+                Log "ANSWER-FAILED #$($q.number): $why"
+                Invoke-Logged "python tools\issue_questions.py post $($q.number) --failed `"$why`""
+            }
+            if ($LASTEXITCODE -ne 0) { Log "FAILED post-answer #$($q.number) exit=$LASTEXITCODE (continuing)" }
+        } catch { Log "ANSWER-FAILED #$($q.number): $_ (continuing)" }
+    }
+}
 
 # Discoveries the owner asked for with `discover` on a source-alert issue
 # (queued by ALERT-ACK above): headless and read-only, two per pass, the
