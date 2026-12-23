@@ -2316,7 +2316,11 @@ fields = ["HERITAGE"]
 scope = "94 rows changed the same field set [HERITAGE] (93% of the day's 101 modifications)"
 detail = "top: 'POTENTIAL HERITAGE VALUE' -> None (43), 'LISTED' -> None (39), 'POTENTIAL HERITAGE VALUE' -> 'LISTED' (12)"
 detected = "2026-12-04"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-23"
+rule = ""
+note = "Owner agreed with Claude's reading: Not filed: your `technical` agreed with a reading about PROP_CODE_DESC, and that entry has been filed since 2026-12-04. What keeps this issue open is a second entry it never showed you: 94 rows where only HERITAGE changed. POTENTIAL HERITAGE VALUE went from 55 rows to 0 (43 cleared, 12 became LISTED) and another 39 LISTED rows were cleared. 50 of the 94 are on Main and 11 on Queen. All 94 still read the new way on 2026-12-12, and DESIGNATED stayed at 953. Reading: the city cleaned up its heritage register, and DESIGN.md counts a lifted heritage status as news; the 12 moved up to LISTED do not look like a plain wipe. Against it: a whole category vanishing in one day could be the layer dropping a label. What would settle it: whether Brampton's published heritage register also dropped these 39 listed properties (e.g. 28 Archibald St, 39 Chapel St, 30 and 31 Church St E). If `technical`, HERITAGE would stay tracked and only this day would be held, as on 2026-09-27."
 
 [[flag]]
 slug = "durham"
@@ -2741,7 +2745,11 @@ date = "2026-12-16"
 signature = "mass-added"
 scope = "334 added in one day (1.2% of 28,309)"
 detected = "2026-12-16"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-23"
+rule = ""
+note = "Owner agreed with Claude's reading: Units listed at existing buildings, plus a few new houses. 312 of the 334 adds are at four addresses: 151 Centre St (110), 155 Riddell Rd (98), 32 First St (94), 90 Lawrence Ave (10). Each address was already in the feed, and no added key appeared in an earlier snapshot, so this is not a replay. New street numbers include 112-118 Gordon St and 100-104 Walden Dr. The auto check missed on two points. (1) One unit row has no base address: 520 Main St E Unit 3A, whose full address says 516, so probably a typo in the feed. (2) 39 removals: 31 of them are every listed unit at 25 and 29 Centennial Rd (Units 1-14 and 1-17). The base addresses 25, 27 and 29 stay and nothing replaced the units, so that looks like a separate clean-up by the county, not part of the adds. The vault has no anomaly for the day. What would settle it: whether 151 Centre, 155 Riddell and 32 First are real multi-unit buildings with about that many units. The feed cannot show whether they are newly built or only newly listed."
 
 [[flag]]
 slug = "kawartha-lakes"
@@ -2750,7 +2758,11 @@ signature = "mass-modified"
 fields = ["PlaceName", "StreetNameAlt", "full"]
 scope = "459 rows changed the same field set [PlaceName, StreetNameAlt, full] (1% of the day's 44,239 modifications)"
 detected = "2026-12-16"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-23"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot (already in place since 2026-12-15, with backfill_props_hash --reapply-ignore; no new edit)"
+note = "Owner agreed with Claude's reading: feed republish, not a city change. These three entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]) are the same 2026-12-12 rows already ruled technical on 2026-12-15, regrouped once SingleLowerTier, HwyCountyNum and MultiUnitLot were ignored. FullAddress now says 'City of Kawartha Lakes' instead of 'Kawartha Lakes' and drops the unit segment; StreetNameAlt was re-encoded or filled ('Kawartha Lakes 48' -> 'CKL 48'); PlaceName was remapped (Laxton Twp -> 'Ldl'). 44,239 rows before and after."
 
 [[flag]]
 slug = "kawartha-lakes"
@@ -2759,7 +2771,11 @@ signature = "mass-modified"
 fields = ["StreetNameAlt", "full"]
 scope = "6,715 rows changed the same field set [StreetNameAlt, full] (15% of the day's 44,239 modifications)"
 detected = "2026-12-16"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-23"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot (already in place since 2026-12-15, with backfill_props_hash --reapply-ignore; no new edit)"
+note = "Owner agreed with Claude's reading: feed republish, not a city change. These three entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]) are the same 2026-12-12 rows already ruled technical on 2026-12-15, regrouped once SingleLowerTier, HwyCountyNum and MultiUnitLot were ignored. FullAddress now says 'City of Kawartha Lakes' instead of 'Kawartha Lakes' and drops the unit segment; StreetNameAlt was re-encoded or filled ('Kawartha Lakes 48' -> 'CKL 48'); PlaceName was remapped (Laxton Twp -> 'Ldl'). 44,239 rows before and after."
 
 [[flag]]
 slug = "kawartha-lakes"
@@ -2769,7 +2785,11 @@ fields = ["full"]
 scope = "34,679 rows changed the same field set [full] (78% of the day's 44,239 modifications)"
 detail = "top: '4 Adelaide Street South, Lindsay, Kawartha Lakes' -> '4 Adelaide Street South, Lindsay, City of Kawartha Lakes' (2), '77 - 1 Albert Street South, Lindsay, Kawartha Lakes' -> '77 Albert Street South, Lindsay, City of Kawartha Lakes' (2), '318 Algonquin Road, Mariposa Twp, Kawartha Lakes' -> '318 Algonquin Road, Mariposa Twp, City of Kawartha Lakes' (2)"
 detected = "2026-12-16"
-status = "open"
+status = "reviewed"
+verdict = "technical"
+reviewed = "2026-12-23"
+rule = "datasets/kawartha-lakes.toml: ignore_fields += SingleLowerTier, HwyCountyNum, MultiUnitLot (already in place since 2026-12-15, with backfill_props_hash --reapply-ignore; no new edit)"
+note = "Owner agreed with Claude's reading: feed republish, not a city change. These three entries ([full], [StreetNameAlt, full], [PlaceName, StreetNameAlt, full]) are the same 2026-12-12 rows already ruled technical on 2026-12-15, regrouped once SingleLowerTier, HwyCountyNum and MultiUnitLot were ignored. FullAddress now says 'City of Kawartha Lakes' instead of 'Kawartha Lakes' and drops the unit segment; StreetNameAlt was re-encoded or filled ('Kawartha Lakes 48' -> 'CKL 48'); PlaceName was remapped (Laxton Twp -> 'Ldl'). 44,239 rows before and after."
 
 [[flag]]
 slug = "simcoe"
@@ -2818,7 +2838,11 @@ fields = ["ADDRESS_CLASS_DESC"]
 scope = "67 rows changed the same field set [ADDRESS_CLASS_DESC] (88% of the day's 76 modifications)"
 detail = "top: 'Structure Entrance' -> 'Structure' (66), 'Structure' -> 'Land' (1)"
 detected = "2026-12-18"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-23"
+rule = ""
+note = "Owner agreed with Claude's reading: One complex on Cornwall St was reclassified; this is not one of the export-wide swings. 67 rows, all on Cornwall St, only ADDRESS_CLASS_DESC changed: 66 went from Structure Entrance to Structure, and 50 Cornwall St went from Structure to Land. They are every even number from 2 to 134. The same day the overlapping range record, 50-134 Cornwall St (Land), was removed, so 50 looks like it took over as the land address. None of the 67 had changed class before in our history (since 2025-04-01), so there is no sign of oscillation. The vault has no anomaly row. The rest of the day is the same kind of tidying: 9 other range addresses cut to their first number (10-110 Alton Towers Crcl to 10, 250-302 Carlaw Ave to 250), and 9 removals at those same addresses. Against this reading: 2026-02-20 (55 of 58 such rows on Tamarack Crcl) and 2026-06-22 (71 rows, mostly Spire, Lofty and Turret Hillway) had the same shape and were ruled technical with the big sweeps, but all 129 of those rows are still Structure today, so they did not reverse. What would settle it: whether you count a lasting reclassification of one complex, with no sign that a building changed, as news. If yes, a bare business accepts this reading; if it is only record-keeping, answer technical."
 
 [[flag]]
 slug = "york"
@@ -2827,7 +2851,11 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "294 rows changed the same field set [location] (100% of the day's 294 modifications)"
 detected = "2026-12-18"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-23"
+rule = ""
+note = "Owner agreed with Claude's reading: Point corrections in Vaughan and Markham on the same day. Standing rulings S-1 (Vaughan) and S-2 (Markham) each missed it only because neither city alone reaches 95% of the rows; every other check passed. 294 rows, coordinates only. Vaughan: 242 separate points on 35 streets, nearly all starting with F or G (Goldenview Court 37, Glenheron Crescent 32, Giordano Way 25, Gauguin Avenue 22), moved 1-42 m, median 11 m, 12 of them under 5 m, in mixed directions. Markham: 52 unit rows riding two building points, 30 Wilson Street (45 units, 25 m) and 3500 Steeles Avenue East (7 units, 226 m). Not a uniform shift (resultant 0.20 for the day), and none of the 294 keys moved in the previous 30 snapshots. The vault has no anomaly row. The rest of the day is 15 adds on Kipling Avenue and no removals. Same work as the days already ruled business. What would settle it: a map check that 3500 Steeles Avenue East, the largest move, now sits on its building. A bare business accepts this reading."
 
 [[flag]]
 slug = "york"
@@ -2862,5 +2890,9 @@ signature = "mass-modified"
 fields = ["location"]
 scope = "501 rows changed the same field set [location] (99% of the day's 507 modifications)"
 detected = "2026-12-23"
-status = "open"
+status = "reviewed"
+verdict = "business"
+reviewed = "2026-12-23"
+rule = ""
+note = "Standing ruling S-1 (business, until 2027-03-04, where MUNICIPALITY=Vaughan): Vaughan's building-level point corrections: unit rows move with their building's point, rural lots re-placed. Checks passed on this day: vault: no anomaly row for the day; where MUNICIPALITY=Vaughan: 100.0% of rows (501/501; needs 95%); uniform shift: resultant 0.29 over 501 distinct moves (501 rows; needs under 0.5); oscillation: 0.0% of keys (0/501) had a location-only change in the previous 30 snapshots (needs under 5%); size: 501 rows (cap 3x the largest business day, 4,525 on 2026-12-04, = 13,575)."
 
