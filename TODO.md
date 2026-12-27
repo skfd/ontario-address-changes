@@ -138,18 +138,10 @@ Still open inside them (as of 2026-10-31):
   The 2026-10-23 first pass (proposals for tecumseh, middlesex, west-parry-sound, all since
   applied in their TOMLs; a grey watch) and the look at four frozen sources (norfolk re-pointed 2026-10-23) are in the
   archive. Frozen sources still open:
-  - [ ] **halton-hills: one-shot export** (all 21,900 rows created 2025-10-17). The town's
-    `https://map.haltonhills.ca/awse/rest/services/eP/MapServer/0` has 21,902 and ~20
-    differences, but no date fields to prove it is live itself. Re-probe its count and max
-    OBJECTID (888,739 on 10-23) around **2026-11-06**; if it moved, re-point (street becomes
-    `STR_FULL`, no unit column - parse from `ADDR_FULL`, `unit_from_full` precedent;
-    GlobalID shared with the current layer, a key candidate). Ask gis@haltonhills.ca to
-    refresh the (od) item meanwhile.
-    **Re-probed 2026-10-30 (a week early): neither layer moved.** Candidate still 21,902 /
-    max OBJECTID 888,739; AGOL item still 21,900, its editingInfo stamp 2025-11-28 (an
-    overwrite, before tracking began). Draft map if it ever moves: number=STR_NUM,
-    street=STR_FULL, unit parsed from ADDR_FULL, full=ADDR_FULL, classes status=ADDR_STAT /
-    boundary=ADDR_COMM, ignore Latitude/Longitude. Next look: **2026-12-01** with cobourg.
+  - [ ] **halton-hills** — re-pointed 2026-12-27 to the town's viewer layer and gated
+    ([archive](TODO-archive/2026-12-27-halton-hills-repoint.md)). Ask gis@haltonhills.ca whether
+    the open-data licence covers `eP/MapServer/0` (then drop `publish_reports = false`) and how
+    often it refreshes; unmoved 2026-10-23..12-27.
   - [ ] **cobourg** — re-pointed 2026-10-31 (owner's call) to the town's live MapServer as a
     continuation, history kept. Left open: STATUS is a class candidate once a transition is
     seen; Roll_Num/RoutingStreetExtKey are ignore candidates once they churn. Never ticked;

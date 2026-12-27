@@ -138,7 +138,7 @@ pages, county sites); evidence and quotes in each TOML.
 |---|---|---|---|
 | west-parry-sound | yellow-ogl | OGL – Township of The Archipelago v2 (OGL-Canada 2.0-based) | found via re3data; caveat: one member township's name on a district-wide layer — confirm scope with info@wpsgn.ca; add to email |
 | norfolk | yellow-review | Norfolk County Open Data Licence Agreement | bespoke worldwide royalty-free perpetual grant, credit optional; does not self-declare an OGL basis |
-| halton-hills | yellow-review | Town of Halton Hills Open Data License (hub page) | bespoke OGL-shaped grant "for any lawful purpose" |
+| halton-hills | yellow-review · **publish_reports = false** since 2026-12-27 (the MapLinks viewer service is not shown to be under the hub licence) | Town of Halton Hills Open Data License (hub page) | bespoke OGL-shaped grant "for any lawful purpose" |
 | simcoe | yellow-review | Open Government Licence - Simcoe County (maps.simcoe.ca/openlicense.html) | open licence exists and the site terms exempt open-data layers into it, but coverage of this exact MapServer endpoint is inferred — confirm with the county, or switch to their GeoServer WFS which is unambiguously open-data |
 | prince-edward-county | yellow-review | OGL – County of Prince Edward v1.0 (hub) | full OGL-Canada 2.0 clone recovered; the address item itself lacks the stamp — confirm, then promote to yellow-ogl |
 | cobourg | red-review · **publish_reports = false** | Town of Cobourg Open Data Terms of Use (2021) | grant covers copying/redistributing the UNMODIFIED datasets only (the City-of-Peterborough shape) → tracked, unpublished; ask mchatten@cobourg.ca |

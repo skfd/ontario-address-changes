@@ -6,7 +6,12 @@ provider = "Town of Halton Hills"
 # found 2026-08-20. Oakville, Milton, Burlington already tracked individually — this
 # completes Halton Region. NOTE the non-zero layer id 152: it is part of the URL.
 # Re-verified live 2026-08-20: 21,900 rows.
-data_url = "https://services3.arcgis.com/Nn3SWZrtm4WZaUtd/arcgis/rest/services/Civic_Address_(od)/FeatureServer/152"
+# Re-pointed 2026-12-27 (owner's go, issue #83) from that item, a one-off export frozen since
+# 2025-11-28, to the address layer behind the town's MapLinks viewer: 21,902 rows, the same
+# GlobalIDs, 3 adds, 1 removal and 15 changed addresses (Acorn Trail -> Ruby Lane / Hartwell
+# Road) ahead of it. The store was baseline-only, so fresh baseline. eP may itself be a
+# periodic snapshot: its count and max OBJECTID (888,739) did not move 2026-10-23..12-27.
+data_url = "https://map.haltonhills.ca/awse/rest/services/eP/MapServer/0"
 access = "arcgis"
 format = "geojson"
 # Native layer SR is EPSG:26917 (UTM 17N); the geojson export arrives already in WGS84
@@ -21,43 +26,32 @@ source_crs = "EPSG:26917"
 # no implied official status/endorsement, as-is/no-liability; governed by Ontario law.
 # OGL-shaped but not OGL-derived and never LWG-reviewed, so yellow-review rather than
 # yellow-ogl. Contact for questions: gis@haltonhills.ca.
+# 2026-12-27: that page licenses "information and data contained in this site", the open-data
+# hub. The eP service is not on the hub and states only "The Corporation of The Town of Halton
+# Hills". Owner's condition on the re-point: publish only if the licence covers it. Not shown,
+# so tracked and not published until the owner or the town says it does.
 license_name = "Open Data License - Town of Halton Hills"
 osm_compatible = "yellow-review"
+publish_reports = false
 
-# Coordinate-duplicate columns, the dufferin pattern: Latitude/Longitude are a faithful
-# copy of the point geometry (worst deviation ~1e-5 deg across sample rows, i.e. below
-# the 5 dp ~1.1 m the tracker compares at) and ADDRE/ADDRN are the same points in UTM
-# 17N. House precedent: all 11 of 11 such pairs across the catalogue are ignored — they
-# can only ever manufacture jitter noise, never carry a real move — so these go in
-# before the first import rather than waiting for churn evidence.
-ignore_fields = ["Latitude", "Longitude", "ADDRE", "ADDRN"]
+# Latitude/Longitude repeat the point geometry, so they can only add jitter noise.
+# Municipality and Province are constant.
+ignore_fields = ["Latitude", "Longitude"]
+# No unit column; units sit in ADDR_FULL ("150 Armstrong Avenue Unit 10", 758 rows).
+unit_from_full = true
 
 [identity]
-# No stable source id. ADDR_ID looks like one but is a verbatim string copy of OBJECTID:
-# 0 of 21,900 rows differ from CAST(OBJECTID AS VARCHAR) (checked live 2026-08-20), and
-# the range (88946..833860) is the OBJECTID sequence. A republish that re-mints OBJECTIDs
-# re-mints ADDR_ID with it, so it fails the sequential-id rule. GlobalID may regenerate
-# on republish. Synthesize instead.
-key_field = ""                                 # synthesize from address + rounded lon/lat
-synth_fields = ["number", "street", "unit"]
+# GlobalID: 100% populated and unique, and identical on all 21,899 rows this layer shares with
+# the old export (matched on ADDR_ID, 2026-12-27), so it survives a republish. Renames keep it:
+# Acorn Trail -> Ruby Lane is a change, not a retire + add. ADDR_ID copies OBJECTID.
+key_field = "GlobalID"
 
-[fields]                                        # source property -> canonical name
-# Fill rates checked live 2026-08-20 against 21,900 rows: STR_NUM, STR_NAME and
-# ADDR_FULL 100% populated; STR_UNIT 756 rows (3.5%, normal for a unit column).
+[fields]                                        # canonical name -> source property
 number = "STR_NUM"
-street = "STR_NAME"                             # STR_PREF/STR_SUFF/STR_DIR and the combined STR_FULL tracked via the props blob
-unit   = "STR_UNIT"
-full   = "ADDR_FULL"                            # "58 Gamble Street" — number + full street only; the community
-                                                # ("Glen Williams") is NOT embedded, it lives in ADDR_COMM.
+street = "STR_FULL"                             # "Gamble Street"; the old layer's STR_NAME was "Gamble"
+full   = "ADDR_FULL"
 
-# Change classes (field values verified against the live layer 2026-08-20): a
-# modification touching only these fields is reported in its humanized section
-# (status changes / boundary reassignments) instead of the generic Updated
-# Addresses table.
 [classes]
-# ADDR_STAT: Complete 21,730 / QC Draft 131 / QC Corner 36 / QC Misc 3 — a real
-# lifecycle vocabulary. ADDR_COMM: Georgetown 14,535 / Acton 3,423 / Esquesing 3,156 /
-# Glen Williams 645 / Norval 141 — community assignment, the brant PLACE_NAME shape.
-# (ADDR_TYPE is 94% blank/space and TOHH is uniformly "Yes"; neither is classed.)
+# ADDR_STAT: Complete / QC Draft / QC Corner / QC Misc, a lifecycle. ADDR_COMM: the community.
 status   = ["ADDR_STAT"]
 boundary = ["ADDR_COMM"]
