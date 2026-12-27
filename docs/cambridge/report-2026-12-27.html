@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City of Cambridge Address Changes — Sunday, Dec 27, 2026</title>
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --surface2: #f5f5f5; --surface3: #ebebeb;
+      --border: #e0e0e0; --border-strong: #d1d1d1; --text: #242424;
+      --text-secondary: #424242; --text-dim: #616161; --accent: #0078d4;
+      --accent-hover: #106ebe; --accent-bg: #eff6fc; --green: #107c10;
+      --green-bg: #f1faf1; --green-tint: #9fd89f; --red: #c50f1f; --red-bg: #fdf3f4;
+      --red-tint: #eeacb2; --yellow: #eaa300; --yellow-bg: #fefbf4; --yellow-tint: #f9e2ae;
+      --purple: #881798; --purple-bg: #f9f3fb; --teal: #038387; --teal-bg: #f0fafa;
+      --shadow-4: 0 2px 4px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --shadow-8: 0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.12);
+      --card-bg: #ffffff; --card-hover: #f5f5f5; color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1f1f1f; --surface: #292929; --surface2: #333333; --surface3: #3d3d3d;
+        --border: #525252; --border-strong: #666666; --text: #ffffff;
+        --text-secondary: #d6d6d6; --text-dim: #adadad; --accent: #2899f5;
+        --accent-hover: #3aa0f3; --accent-bg: #002848; --green: #54b054;
+        --green-bg: #052505; --green-tint: #107c10; --red: #dc626d; --red-bg: #3b0509;
+        --red-tint: #c50f1f; --yellow: #f2c661; --yellow-bg: #463100; --yellow-tint: #eaa300;
+        --purple: #d29ddb; --purple-bg: #3a1040; --teal: #58c0c4; --teal-bg: #013638;
+        --shadow-4: 0 2px 4px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --shadow-8: 0 4px 8px rgba(0,0,0,0.28), 0 0 2px rgba(0,0,0,0.24);
+        --card-bg: #333333; --card-hover: #3d3d3d; color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 2rem;
+      max-width: 1100px; margin: 0 auto; font-size: 14px; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; color: var(--accent-hover); }
+    .back-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 12px;
+      color: var(--text-dim); margin-bottom: 1.5rem; transition: color 0.1s; }
+    .back-link:hover { color: var(--accent); text-decoration: none; }
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; }
+    .explainer { color: var(--text-secondary); font-size: 13px; line-height: 1.5;
+      margin-bottom: 24px; padding: 12px 16px; background: var(--surface);
+      border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; box-shadow: var(--shadow-4); transition: box-shadow 0.1s; }
+    .card:hover { box-shadow: var(--shadow-8); }
+    .card .label { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+    .card .value { font-size: 28px; font-weight: 600; margin-top: 4px; }
+    .card .value.green { color: var(--green); } .card .value.red { color: var(--red); }
+    .card .value.yellow { color: var(--yellow); } .card .value.accent { color: var(--accent); }
+    .card .value.purple { color: var(--purple); }
+    .card .value.teal { color: var(--teal); }
+    .sparkline { display: block; margin-top: 6px; overflow: visible; opacity: 0.9; }
+    .sparkline-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .section { margin-bottom: 24px; }
+    .section h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .badge-accent { background: var(--accent-bg); color: var(--accent); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-teal { background: var(--teal-bg); color: var(--teal); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface);
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-4); }
+    thead { background: var(--surface2); }
+    th { text-align: left; padding: 8px 12px; font-weight: 600; color: var(--text-dim);
+      font-size: 12px; cursor: pointer; user-select: none; border-bottom: 1px solid var(--border); }
+    th:hover { color: var(--accent); }
+    td { padding: 8px 12px; border-top: 1px solid var(--border); }
+    tr:hover td { background: var(--surface2); }
+    .old-val { color: var(--red); text-decoration: line-through; }
+    .new-val { color: var(--green); }
+    .arrow-val { color: var(--text-dim); text-align: center; white-space: nowrap; }
+    .map-link { display: inline-flex; align-items: center; margin-left: 0.4em;
+      color: var(--accent); vertical-align: middle; white-space: nowrap; font-size: 12px; }
+    .map-link:hover { color: var(--accent-hover); }
+    .map-link svg { width: 14px; height: 14px; }
+    .change-field { color: var(--yellow); font-weight: 600; }
+    .bar-chart { margin-top: 8px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .bar-label { width: 180px; text-align: right; color: var(--text-secondary); flex-shrink: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px;
+      overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.15s ease; }
+    .bar-fill.green { background: var(--green); } .bar-fill.red { background: var(--red); }
+    .bar-count { width: 40px; font-size: 12px; color: var(--text-dim); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .empty { color: var(--text-dim); font-style: italic; padding: 16px; }
+    .truncated { color: var(--text-dim); font-size: 12px; margin-top: 8px; }
+    .collapsible-toggle { background: transparent; border: 1px solid var(--border);
+      color: var(--accent); padding: 5px 12px; border-radius: 4px; cursor: pointer;
+      font-size: 12px; font-family: inherit; margin-bottom: 12px; transition: background 0.1s; }
+    .collapsible-toggle:hover { background: var(--surface2); }
+    details.rename-group { background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; box-shadow: var(--shadow-4); }
+    details.rename-group summary { padding: 10px 14px; cursor: pointer; font-size: 13px; }
+    details.rename-group[open] summary { border-bottom: 1px solid var(--border); }
+    details.rename-group table { border: none; box-shadow: none; border-radius: 0; }
+    details.rename-group .truncated { padding: 0 14px 10px; margin-top: 0; }
+    .rename-count { color: var(--text-dim); font-size: 12px; margin-left: 6px; }
+    .no-changes-banner { background: var(--green-bg); border: 1px solid var(--green-tint);
+      color: var(--green); padding: 16px; border-radius: 8px; margin-bottom: 24px;
+      text-align: center; font-weight: 600; font-size: 14px; }
+    .baseline-banner { background: var(--accent-bg); border: 1px solid var(--accent);
+      color: var(--accent); padding: 16px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; }
+    .generated-at { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-dim); }
+    .history { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; }
+    .history .a { color: var(--green); font-weight: 500; }
+    .history .r { color: var(--red); font-weight: 500; }
+    .history .dot { color: var(--text-dim); margin: 0 4px; }
+    .history-none { color: var(--text-dim); font-style: italic; font-size: 12.5px; }
+    .info-wrap { position: relative; display: inline-flex; vertical-align: middle; }
+    .info-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 18px; padding: 0 8px 0 7px; border-radius: 999px; border: none;
+      color: #fff; background: var(--accent); cursor: help; font-size: 11px; font-weight: 600;
+      font-style: normal; font-family: inherit; line-height: 1; white-space: nowrap; }
+    .info-btn .glyph { font-style: italic; font-weight: 700;
+      font-family: Georgia, 'Times New Roman', serif; }
+    .info-wrap:hover .info-btn, .info-wrap:focus-within .info-btn,
+    .info-wrap:focus .info-btn { background: var(--accent-hover); }
+    .info-pop { display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+      width: 320px; max-width: 80vw; padding: 12px 14px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-8);
+      font-size: 12.5px; font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
+    .info-wrap:hover .info-pop, .info-wrap:focus-within .info-pop,
+    .info-wrap:focus .info-pop { display: block; }
+    .info-pop strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 4px; }
+    .info-pop ul { list-style: none; margin: 0 0 10px; padding: 0; }
+    .info-pop li { padding: 1px 0 1px 14px; position: relative; }
+    .info-pop li::before { content: "·"; position: absolute; left: 4px; color: var(--text-dim); }
+    .info-pop .note { color: var(--text-dim); font-size: 11.5px; margin: 0 0 10px; }
+    .info-pop .muted { color: var(--text-dim); font-style: italic; }
+  </style>
+<script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<body>
+
+  <a class="back-link" href="index.html">← Back to City of Cambridge reports</a>
+
+  <h1>City of Cambridge — Address Changes</h1>
+  <p class="subtitle">
+    Changes between  and Sunday, Dec 27, 2026
+    · 54,296 total addresses
+  </p>
+
+  
+
+  <div class="cards">
+    <div class="card"><div class="label">Total Addresses</div>
+      <div class="value accent">54,296</div></div>
+    <div class="card"><div class="label">New Addresses</div>
+      <div class="value green">+273</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#107c10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,16.9 37.3,17.9 55.0,17.9 72.7,17.9 90.3,18.0 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#107c10"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Retired Addresses</div>
+      <div class="value red">−2</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#c50f1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,10.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#c50f1f"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Updated Addresses <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (HOUSE_NUMBER)</li><li>Street name (STREET_NAME)</li><li>Unit (UNIT_NUMBER)</li><li>Full address (ADDRESS_LABEL)</li><li>Coordinates (latitude, longitude)</li><li>ADDRESS_POINT_ID</li><li>STATUS</li><li>WARD_ID</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>OBJECTID0</li><li>PID</li></ul>
+      
+    </span>
+  </span></div>
+      <div class="value yellow">7</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#eaa300" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,15.7 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,2.0"/><circle cx="108.0" cy="2.0" r="2" fill="#eaa300"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Renumbered</div>
+      <div class="value accent">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#0078d4"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    <div class="card"><div class="label">Street Renames</div>
+      <div class="value purple">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#9141ac" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#9141ac"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    <div class="card"><div class="label">Status Changes</div>
+      <div class="value teal">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    
+    <div class="card"><div class="label">Boundary Changes</div>
+      <div class="value teal">0</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#038387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,18.0 72.7,18.0 90.3,18.0 108.0,18.0"/><circle cx="108.0" cy="18.0" r="2" fill="#038387"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+    
+    <div class="card"><div class="label">Location Adjustments</div>
+      <div class="value" style="color: var(--text-dim)">8</div>
+      <svg class="sparkline" viewBox="0 0 110 20" width="110" height="20" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#808080" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="2.0,18.0 19.7,18.0 37.3,18.0 55.0,16.9 72.7,18.0 90.3,2.0 108.0,8.9"/><circle cx="108.0" cy="8.9" r="2" fill="#808080"/></svg><div class="sparkline-label">7-snapshot trend</div></div>
+  </div>
+
+  
+  <div class="section">
+    <h2>Change Breakdown</h2>
+    <div class="stats-grid">
+      
+      <div class="card"><div class="label">Top Streets by New Addresses</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">BASTIEN ST</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">182</span></div>
+        <div class="bar-row"><span class="bar-label">FRANKLIN BLVD</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:2.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">NEWMAN DR</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:2.0%"></div></div>
+          <span class="bar-count">4</span></div>
+        <div class="bar-row"><span class="bar-label">CADENCE COMMON</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:2.0%"></div></div>
+          <span class="bar-count">3</span></div>
+        <div class="bar-row"><span class="bar-label">CHEESE FACTORY RD</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:2.0%"></div></div>
+          <span class="bar-count">3</span></div>
+        <div class="bar-row"><span class="bar-label">GREEN GATE BLVD</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:2.0%"></div></div>
+          <span class="bar-count">3</span></div>
+        <div class="bar-row"><span class="bar-label">LANGRIDGE WAY</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:2.0%"></div></div>
+          <span class="bar-count">3</span></div>
+      </div></div>
+      
+      
+      <div class="card"><div class="label">Most Frequently Updated Fields</div><div class="bar-chart">
+        
+        
+        <div class="bar-row"><span class="bar-label">Location</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:100.0%"></div></div>
+          <span class="bar-count">15</span></div>
+        <div class="bar-row"><span class="bar-label">Full Address</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:47.0%"></div></div>
+          <span class="bar-count">7</span></div>
+        <div class="bar-row"><span class="bar-label">Unit</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:40.0%"></div></div>
+          <span class="bar-count">6</span></div>
+        <div class="bar-row"><span class="bar-label">Address Number</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:20.0%"></div></div>
+          <span class="bar-count">3</span></div>
+        <div class="bar-row"><span class="bar-label">Street</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:7.0%"></div></div>
+          <span class="bar-count">1</span></div>
+      </div></div>
+    </div>
+  </div>
+  
+
+  <div class="section">
+    <h2>New Addresses <span class="badge badge-green">273</span></h2>
+    
+    <details class="rename-group">
+      <summary>43 BASTIEN ST <span class="arrow-val">→</span> <span class="new-val">182 units (1–182)</span><span class="rename-count">182 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>43 BASTIEN ST 1</td><td>1</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34982&mlon=-80.26974#map=18/43.34982/-80.26974" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 2</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34979&mlon=-80.26967#map=18/43.34979/-80.26967" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 3</td><td>3</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34976&mlon=-80.26961#map=18/43.34976/-80.26961" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 4</td><td>4</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34973&mlon=-80.26954#map=18/43.34973/-80.26954" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 5</td><td>5</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34970&mlon=-80.26941#map=18/43.34970/-80.26941" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 6</td><td>6</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34969&mlon=-80.26933#map=18/43.34969/-80.26933" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 7</td><td>7</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34968&mlon=-80.26926#map=18/43.34968/-80.26926" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 8</td><td>8</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34967&mlon=-80.26918#map=18/43.34967/-80.26918" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 9</td><td>9</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34966&mlon=-80.26912#map=18/43.34966/-80.26912" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 10</td><td>10</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34965&mlon=-80.26903#map=18/43.34965/-80.26903" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 11</td><td>11</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34964&mlon=-80.26892#map=18/43.34964/-80.26892" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 12</td><td>12</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34964&mlon=-80.26884#map=18/43.34964/-80.26884" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 13</td><td>13</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34963&mlon=-80.26877#map=18/43.34963/-80.26877" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 14</td><td>14</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34963&mlon=-80.26869#map=18/43.34963/-80.26869" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 15</td><td>15</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34963&mlon=-80.26861#map=18/43.34963/-80.26861" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 16</td><td>16</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34963&mlon=-80.26848#map=18/43.34963/-80.26848" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 17</td><td>17</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34964&mlon=-80.26840#map=18/43.34964/-80.26840" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 18</td><td>18</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34965&mlon=-80.26834#map=18/43.34965/-80.26834" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 19</td><td>19</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34966&mlon=-80.26826#map=18/43.34966/-80.26826" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 20</td><td>20</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34967&mlon=-80.26819#map=18/43.34967/-80.26819" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 21</td><td>21</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34968&mlon=-80.26811#map=18/43.34968/-80.26811" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 22</td><td>22</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34932&mlon=-80.26797#map=18/43.34932/-80.26797" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 23</td><td>23</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34932&mlon=-80.26801#map=18/43.34932/-80.26801" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 24</td><td>24</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34927&mlon=-80.26797#map=18/43.34927/-80.26797" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 25</td><td>25</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34927&mlon=-80.26801#map=18/43.34927/-80.26801" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 26</td><td>26</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34931&mlon=-80.26806#map=18/43.34931/-80.26806" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 27</td><td>27</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34931&mlon=-80.26811#map=18/43.34931/-80.26811" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 28</td><td>28</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34926&mlon=-80.26806#map=18/43.34926/-80.26806" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 29</td><td>29</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34926&mlon=-80.26810#map=18/43.34926/-80.26810" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 30</td><td>30</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34931&mlon=-80.26814#map=18/43.34931/-80.26814" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 31</td><td>31</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34930&mlon=-80.26818#map=18/43.34930/-80.26818" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 32</td><td>32</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34925&mlon=-80.26813#map=18/43.34925/-80.26813" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 33</td><td>33</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34925&mlon=-80.26817#map=18/43.34925/-80.26817" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 34</td><td>34</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34930&mlon=-80.26823#map=18/43.34930/-80.26823" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 35</td><td>35</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34929&mlon=-80.26828#map=18/43.34929/-80.26828" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 36</td><td>36</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34924&mlon=-80.26823#map=18/43.34924/-80.26823" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 37</td><td>37</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34924&mlon=-80.26827#map=18/43.34924/-80.26827" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 38</td><td>38</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34929&mlon=-80.26831#map=18/43.34929/-80.26831" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 39</td><td>39</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34929&mlon=-80.26835#map=18/43.34929/-80.26835" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 40</td><td>40</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34923&mlon=-80.26830#map=18/43.34923/-80.26830" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 41</td><td>41</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34923&mlon=-80.26834#map=18/43.34923/-80.26834" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 42</td><td>42</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34928&mlon=-80.26840#map=18/43.34928/-80.26840" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 43</td><td>43</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34928&mlon=-80.26845#map=18/43.34928/-80.26845" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 44</td><td>44</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34922&mlon=-80.26839#map=18/43.34922/-80.26839" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 45</td><td>45</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34922&mlon=-80.26844#map=18/43.34922/-80.26844" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 46</td><td>46</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34930&mlon=-80.26865#map=18/43.34930/-80.26865" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 47</td><td>47</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34930&mlon=-80.26873#map=18/43.34930/-80.26873" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 48</td><td>48</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34931&mlon=-80.26880#map=18/43.34931/-80.26880" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 49</td><td>49</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34931&mlon=-80.26888#map=18/43.34931/-80.26888" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 50</td><td>50</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34931&mlon=-80.26895#map=18/43.34931/-80.26895" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 51</td><td>51</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34932&mlon=-80.26903#map=18/43.34932/-80.26903" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 52</td><td>52</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34901&mlon=-80.26923#map=18/43.34901/-80.26923" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 53</td><td>53</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34900&mlon=-80.26915#map=18/43.34900/-80.26915" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 54</td><td>54</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34899&mlon=-80.26908#map=18/43.34899/-80.26908" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 55</td><td>55</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34898&mlon=-80.26900#map=18/43.34898/-80.26900" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 56</td><td>56</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34897&mlon=-80.26890#map=18/43.34897/-80.26890" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 57</td><td>57</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34896&mlon=-80.26882#map=18/43.34896/-80.26882" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 58</td><td>58</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34895&mlon=-80.26875#map=18/43.34895/-80.26875" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 59</td><td>59</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34894&mlon=-80.26867#map=18/43.34894/-80.26867" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 60</td><td>60</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34893&mlon=-80.26860#map=18/43.34893/-80.26860" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 61</td><td>61</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34892&mlon=-80.26852#map=18/43.34892/-80.26852" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 62</td><td>62</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34891&mlon=-80.26830#map=18/43.34891/-80.26830" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 63</td><td>63</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34892&mlon=-80.26826#map=18/43.34892/-80.26826" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 64</td><td>64</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34895&mlon=-80.26832#map=18/43.34895/-80.26832" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 65</td><td>65</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34896&mlon=-80.26827#map=18/43.34896/-80.26827" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 66</td><td>66</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34893&mlon=-80.26820#map=18/43.34893/-80.26820" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 67</td><td>67</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34894&mlon=-80.26816#map=18/43.34894/-80.26816" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 68</td><td>68</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34897&mlon=-80.26821#map=18/43.34897/-80.26821" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 69</td><td>69</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34898&mlon=-80.26817#map=18/43.34898/-80.26817" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 70</td><td>70</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34894&mlon=-80.26813#map=18/43.34894/-80.26813" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 71</td><td>71</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34895&mlon=-80.26810#map=18/43.34895/-80.26810" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 72</td><td>72</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34898&mlon=-80.26815#map=18/43.34898/-80.26815" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 73</td><td>73</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34899&mlon=-80.26811#map=18/43.34899/-80.26811" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 74</td><td>74</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34896&mlon=-80.26803#map=18/43.34896/-80.26803" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 75</td><td>75</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34897&mlon=-80.26799#map=18/43.34897/-80.26799" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 76</td><td>76</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34900&mlon=-80.26805#map=18/43.34900/-80.26805" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 77</td><td>77</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34901&mlon=-80.26801#map=18/43.34901/-80.26801" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 78</td><td>78</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34897&mlon=-80.26797#map=18/43.34897/-80.26797" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 79</td><td>79</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34898&mlon=-80.26793#map=18/43.34898/-80.26793" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 80</td><td>80</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34902&mlon=-80.26798#map=18/43.34902/-80.26798" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 81</td><td>81</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34903&mlon=-80.26794#map=18/43.34903/-80.26794" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 82</td><td>82</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34900&mlon=-80.26787#map=18/43.34900/-80.26787" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 83</td><td>83</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34900&mlon=-80.26783#map=18/43.34900/-80.26783" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 84</td><td>84</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34904&mlon=-80.26788#map=18/43.34904/-80.26788" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 85</td><td>85</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34905&mlon=-80.26784#map=18/43.34905/-80.26784" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 86</td><td>86</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34871&mlon=-80.26749#map=18/43.34871/-80.26749" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 87</td><td>87</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34869&mlon=-80.26757#map=18/43.34869/-80.26757" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 88</td><td>88</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34868&mlon=-80.26764#map=18/43.34868/-80.26764" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 89</td><td>89</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34866&mlon=-80.26772#map=18/43.34866/-80.26772" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 90</td><td>90</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34864&mlon=-80.26782#map=18/43.34864/-80.26782" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 91</td><td>91</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34863&mlon=-80.26790#map=18/43.34863/-80.26790" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 92</td><td>92</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34861&mlon=-80.26796#map=18/43.34861/-80.26796" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 93</td><td>93</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34859&mlon=-80.26804#map=18/43.34859/-80.26804" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 94</td><td>94</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34858&mlon=-80.26811#map=18/43.34858/-80.26811" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 95</td><td>95</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34856&mlon=-80.26819#map=18/43.34856/-80.26819" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 96</td><td>96</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34857&mlon=-80.26843#map=18/43.34857/-80.26843" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 97</td><td>97</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34859&mlon=-80.26851#map=18/43.34859/-80.26851" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 98</td><td>98</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34859&mlon=-80.26858#map=18/43.34859/-80.26858" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 99</td><td>99</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34860&mlon=-80.26866#map=18/43.34860/-80.26866" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 100</td><td>100</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34862&mlon=-80.26876#map=18/43.34862/-80.26876" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 101</td><td>101</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34863&mlon=-80.26884#map=18/43.34863/-80.26884" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 102</td><td>102</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34864&mlon=-80.26891#map=18/43.34864/-80.26891" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 103</td><td>103</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34865&mlon=-80.26899#map=18/43.34865/-80.26899" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 104</td><td>104</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34866&mlon=-80.26906#map=18/43.34866/-80.26906" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 105</td><td>105</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34867&mlon=-80.26914#map=18/43.34867/-80.26914" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 106</td><td>106</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34868&mlon=-80.26924#map=18/43.34868/-80.26924" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 107</td><td>107</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34869&mlon=-80.26932#map=18/43.34869/-80.26932" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 108</td><td>108</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34870&mlon=-80.26939#map=18/43.34870/-80.26939" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 109</td><td>109</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34871&mlon=-80.26947#map=18/43.34871/-80.26947" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 110</td><td>110</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34872&mlon=-80.26955#map=18/43.34872/-80.26955" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 111</td><td>111</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34938&mlon=-80.26938#map=18/43.34938/-80.26938" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 112</td><td>112</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34935&mlon=-80.26939#map=18/43.34935/-80.26939" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 113</td><td>113</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34936&mlon=-80.26932#map=18/43.34936/-80.26932" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 114</td><td>114</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34934&mlon=-80.26934#map=18/43.34934/-80.26934" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 115</td><td>115</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34931&mlon=-80.26942#map=18/43.34931/-80.26942" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 116</td><td>116</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34929&mlon=-80.26944#map=18/43.34929/-80.26944" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 117</td><td>117</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34929&mlon=-80.26937#map=18/43.34929/-80.26937" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 118</td><td>118</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34927&mlon=-80.26939#map=18/43.34927/-80.26939" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 119</td><td>119</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34927&mlon=-80.26946#map=18/43.34927/-80.26946" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 120</td><td>120</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34924&mlon=-80.26948#map=18/43.34924/-80.26948" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 121</td><td>121</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34925&mlon=-80.26940#map=18/43.34925/-80.26940" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 122</td><td>122</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34922&mlon=-80.26942#map=18/43.34922/-80.26942" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 123</td><td>123</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34920&mlon=-80.26951#map=18/43.34920/-80.26951" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 124</td><td>124</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34918&mlon=-80.26953#map=18/43.34918/-80.26953" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 125</td><td>125</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34918&mlon=-80.26945#map=18/43.34918/-80.26945" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 126</td><td>126</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34916&mlon=-80.26947#map=18/43.34916/-80.26947" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 127</td><td>127</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34916&mlon=-80.26954#map=18/43.34916/-80.26954" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 128</td><td>128</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34913&mlon=-80.26956#map=18/43.34913/-80.26956" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 129</td><td>129</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34914&mlon=-80.26948#map=18/43.34914/-80.26948" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 130</td><td>130</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34912&mlon=-80.26950#map=18/43.34912/-80.26950" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 131</td><td>131</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34909&mlon=-80.26959#map=18/43.34909/-80.26959" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 132</td><td>132</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34907&mlon=-80.26961#map=18/43.34907/-80.26961" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 133</td><td>133</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34907&mlon=-80.26954#map=18/43.34907/-80.26954" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 134</td><td>134</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34905&mlon=-80.26956#map=18/43.34905/-80.26956" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 135</td><td>135</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34876&mlon=-80.26969#map=18/43.34876/-80.26969" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 136</td><td>136</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34877&mlon=-80.26972#map=18/43.34877/-80.26972" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 137</td><td>137</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34872&mlon=-80.26971#map=18/43.34872/-80.26971" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 138</td><td>138</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34874&mlon=-80.26975#map=18/43.34874/-80.26975" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 139</td><td>139</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34879&mlon=-80.26978#map=18/43.34879/-80.26978" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 140</td><td>140</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34880&mlon=-80.26982#map=18/43.34880/-80.26982" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 141</td><td>141</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34877&mlon=-80.26984#map=18/43.34877/-80.26984" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 142</td><td>142</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34876&mlon=-80.26981#map=18/43.34876/-80.26981" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 143</td><td>143</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34881&mlon=-80.26984#map=18/43.34881/-80.26984" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 144</td><td>144</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34883&mlon=-80.26988#map=18/43.34883/-80.26988" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 145</td><td>145</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34878&mlon=-80.26986#map=18/43.34878/-80.26986" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 146</td><td>146</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34880&mlon=-80.26990#map=18/43.34880/-80.26990" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 147</td><td>147</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34885&mlon=-80.26993#map=18/43.34885/-80.26993" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 148</td><td>148</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34882&mlon=-80.26995#map=18/43.34882/-80.26995" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 149</td><td>149</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34886&mlon=-80.26997#map=18/43.34886/-80.26997" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 150</td><td>150</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34884&mlon=-80.26999#map=18/43.34884/-80.26999" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 151</td><td>151</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34887&mlon=-80.27000#map=18/43.34887/-80.27000" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 152</td><td>152</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34888&mlon=-80.27003#map=18/43.34888/-80.27003" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 153</td><td>153</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34884&mlon=-80.27002#map=18/43.34884/-80.27002" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 154</td><td>154</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34886&mlon=-80.27005#map=18/43.34886/-80.27005" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 155</td><td>155</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34891&mlon=-80.27009#map=18/43.34891/-80.27009" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 156</td><td>156</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34888&mlon=-80.27011#map=18/43.34888/-80.27011" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 157</td><td>157</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34892&mlon=-80.27012#map=18/43.34892/-80.27012" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 158</td><td>158</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34889&mlon=-80.27014#map=18/43.34889/-80.27014" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 159</td><td>159</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34913&mlon=-80.27069#map=18/43.34913/-80.27069" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 160</td><td>160</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34909&mlon=-80.27071#map=18/43.34909/-80.27071" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 161</td><td>161</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34916&mlon=-80.27077#map=18/43.34916/-80.27077" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 162</td><td>162</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34912&mlon=-80.27080#map=18/43.34912/-80.27080" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 163</td><td>163</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34919&mlon=-80.27084#map=18/43.34919/-80.27084" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 164</td><td>164</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34915&mlon=-80.27086#map=18/43.34915/-80.27086" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 165</td><td>165</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34922&mlon=-80.27092#map=18/43.34922/-80.27092" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 166</td><td>166</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34918&mlon=-80.27096#map=18/43.34918/-80.27096" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 167</td><td>167</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34924&mlon=-80.27099#map=18/43.34924/-80.27099" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 168</td><td>168</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34921&mlon=-80.27101#map=18/43.34921/-80.27101" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 169</td><td>169</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34927&mlon=-80.27107#map=18/43.34927/-80.27107" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 170</td><td>170</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34924&mlon=-80.27110#map=18/43.34924/-80.27110" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 171</td><td>171</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34920&mlon=-80.27063#map=18/43.34920/-80.27063" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 172</td><td>172</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34916&mlon=-80.27065#map=18/43.34916/-80.27065" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 173</td><td>173</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34923&mlon=-80.27072#map=18/43.34923/-80.27072" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 174</td><td>174</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34920&mlon=-80.27074#map=18/43.34920/-80.27074" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 175</td><td>175</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34926&mlon=-80.27078#map=18/43.34926/-80.27078" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 176</td><td>176</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34922&mlon=-80.27081#map=18/43.34922/-80.27081" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 177</td><td>177</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34929&mlon=-80.27087#map=18/43.34929/-80.27087" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 178</td><td>178</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34925&mlon=-80.27090#map=18/43.34925/-80.27090" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 179</td><td>179</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34932&mlon=-80.27093#map=18/43.34932/-80.27093" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 180</td><td>180</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34928&mlon=-80.27096#map=18/43.34928/-80.27096" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 181</td><td>181</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34935&mlon=-80.27102#map=18/43.34935/-80.27102" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>43 BASTIEN ST 182</td><td>182</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34931&mlon=-80.27105#map=18/43.34931/-80.27105" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    <details class="rename-group">
+      <summary>40 MILLCREEK RD <span class="arrow-val">→</span> <span class="new-val">2 units (2, 3)</span><span class="rename-count">2 new addresses · original address remains</span></summary>
+      <table>
+        <thead><tr><th>Address</th><th>Unit</th><th>History</th><th>Map</th></tr></thead>
+        <tbody>
+          
+          <tr><td>40 MILLCREEK RD 2</td><td>2</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37313&mlon=-80.29849#map=18/43.37313/-80.29849" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+          <tr><td>40 MILLCREEK RD 3</td><td>3</td>
+            <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37307&mlon=-80.29855#map=18/43.37307/-80.29855" target="_blank" rel="noopener">View ↗</a></td></tr>
+          
+        </tbody>
+      </table>
+    </details>
+    
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-added',0)">Address</th><th onclick="sortTable('t-added',1)">Street</th>
+        <th onclick="sortTable('t-added',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-added">
+        
+        <tr><td>8 ALEXANDER AVE 2</td><td>ALEXANDER AVE</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35594&mlon=-80.29404#map=18/43.35594/-80.29404" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>20 ALLEGRO COMMON</td><td>ALLEGRO COMMON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43732&mlon=-80.31111#map=18/43.43732/-80.31111" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>24 ALLEGRO COMMON</td><td>ALLEGRO COMMON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43709&mlon=-80.31120#map=18/43.43709/-80.31120" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>21 AMBER RD</td><td>AMBER RD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35807&mlon=-80.29543#map=18/43.35807/-80.29543" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>81 ATTWATER DR 2</td><td>ATTWATER DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34508&mlon=-80.25635#map=18/43.34508/-80.25635" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>126 ATTWATER DR 2</td><td>ATTWATER DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34591&mlon=-80.25559#map=18/43.34591/-80.25559" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>136 BAILEY DR 2</td><td>BAILEY DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33863&mlon=-80.28367#map=18/43.33863/-80.28367" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>247 BALDWIN DR</td><td>BALDWIN DR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44598&mlon=-80.30688#map=18/43.44598/-80.30688" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>43 BLACKBURN ST 2</td><td>BLACKBURN ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36774&mlon=-80.34530#map=18/43.36774/-80.34530" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>200 BLENHEIM RD</td><td>BLENHEIM RD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35987&mlon=-80.33825#map=18/43.35987/-80.33825" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>36 BLUEBIRD CRT 2</td><td>BLUEBIRD CRT</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37492&mlon=-80.30566#map=18/43.37492/-80.30566" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>400 BRANCHTON RD</td><td>BRANCHTON RD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33762&mlon=-80.27030#map=18/43.33762/-80.27030" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>401 BRANCHTON RD</td><td>BRANCHTON RD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33792&mlon=-80.26921#map=18/43.33792/-80.26921" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>36 BRANT PL</td><td>BRANT PL</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36311&mlon=-80.32282#map=18/43.36311/-80.32282" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>31 BROADOAKS DR 2</td><td>BROADOAKS DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35430&mlon=-80.28310#map=18/43.35430/-80.28310" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>273 BURNETT AVE 2</td><td>BURNETT AVE</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38325&mlon=-80.29305#map=18/43.38325/-80.29305" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>12 CADENCE COMMON</td><td>CADENCE COMMON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43762&mlon=-80.31178#map=18/43.43762/-80.31178" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>20 CADENCE COMMON</td><td>CADENCE COMMON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43774&mlon=-80.31158#map=18/43.43774/-80.31158" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>24 CADENCE COMMON</td><td>CADENCE COMMON</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43777&mlon=-80.31147#map=18/43.43777/-80.31147" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>144 CAMBRIDGE ST 2</td><td>CAMBRIDGE ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36727&mlon=-80.30962#map=18/43.36727/-80.30962" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1004 CHEESE FACTORY RD</td><td>CHEESE FACTORY RD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33766&mlon=-80.28965#map=18/43.33766/-80.28965" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1012 CHEESE FACTORY RD</td><td>CHEESE FACTORY RD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33746&mlon=-80.29165#map=18/43.33746/-80.29165" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1031 CHEESE FACTORY RD</td><td>CHEESE FACTORY RD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33748&mlon=-80.28852#map=18/43.33748/-80.28852" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>20 CLEARVIEW DR 2</td><td>CLEARVIEW DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37305&mlon=-80.33077#map=18/43.37305/-80.33077" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1649 CONCESSION RD 2</td><td>CONCESSION RD</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38983&mlon=-80.34203#map=18/43.38983/-80.34203" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>63 CROSSMORE CRES 2</td><td>CROSSMORE CRES</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36681&mlon=-80.34000#map=18/43.36681/-80.34000" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>31 DAVIES ST</td><td>DAVIES ST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34459&mlon=-80.26159#map=18/43.34459/-80.26159" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>83 DAWN CRES 2</td><td>DAWN CRES</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44278&mlon=-80.31563#map=18/43.44278/-80.31563" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>70 DUDHOPE AVE 2</td><td>DUDHOPE AVE</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34987&mlon=-80.30025#map=18/43.34987/-80.30025" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>51 FAITH ST 2</td><td>FAITH ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34902&mlon=-80.27203#map=18/43.34902/-80.27203" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>27 FOXLEIGH ST 2</td><td>FOXLEIGH ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36380&mlon=-80.34389#map=18/43.36380/-80.34389" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>5 FRANKLIN BLVD</td><td>FRANKLIN BLVD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33684&mlon=-80.27927#map=18/43.33684/-80.27927" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>25 FRANKLIN BLVD</td><td>FRANKLIN BLVD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33732&mlon=-80.28372#map=18/43.33732/-80.28372" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1180 FRANKLIN BLVD</td><td>FRANKLIN BLVD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40251&mlon=-80.30653#map=18/43.40251/-80.30653" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1190 FRANKLIN BLVD</td><td>FRANKLIN BLVD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40408&mlon=-80.30703#map=18/43.40408/-80.30703" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>268 FREURE DR 2</td><td>FREURE DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35550&mlon=-80.34873#map=18/43.35550/-80.34873" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>420 FREURE DR 2</td><td>FREURE DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35626&mlon=-80.34479#map=18/43.35626/-80.34479" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>55 GEORGE ST N</td><td>GEORGE ST N</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36134&mlon=-80.31839#map=18/43.36134/-80.31839" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>210 GLENFOREST RD 2</td><td>GLENFOREST RD</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42243&mlon=-80.31333#map=18/43.42243/-80.31333" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>390 GREEN GATE BLVD</td><td>GREEN GATE BLVD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35551&mlon=-80.27434#map=18/43.35551/-80.27434" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>422 GREEN GATE BLVD</td><td>GREEN GATE BLVD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35525&mlon=-80.27562#map=18/43.35525/-80.27562" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>504 GREEN GATE BLVD</td><td>GREEN GATE BLVD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35680&mlon=-80.27615#map=18/43.35680/-80.27615" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>50 HADDINGTON ST 2</td><td>HADDINGTON ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37082&mlon=-80.31654#map=18/43.37082/-80.31654" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>31 HENRY ST</td><td>HENRY ST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35141&mlon=-80.31011#map=18/43.35141/-80.31011" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>134 HICKORY ST 2</td><td>HICKORY ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40340&mlon=-80.35080#map=18/43.40340/-80.35080" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>130 HOLLAND CIR 2</td><td>HOLLAND CIR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44970&mlon=-80.30921#map=18/43.44970/-80.30921" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>25 KERR ST 2</td><td>KERR ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36204&mlon=-80.30992#map=18/43.36204/-80.30992" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>16 LANDS CRT 2</td><td>LANDS CRT</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44514&mlon=-80.30546#map=18/43.44514/-80.30546" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>91 LANGRIDGE WAY 2</td><td>LANGRIDGE WAY</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36289&mlon=-80.34391#map=18/43.36289/-80.34391" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>95 LANGRIDGE WAY 2</td><td>LANGRIDGE WAY</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36280&mlon=-80.34374#map=18/43.36280/-80.34374" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>116 LANGRIDGE WAY 2</td><td>LANGRIDGE WAY</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36221&mlon=-80.34367#map=18/43.36221/-80.34367" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>100 LAURIS AVE 2</td><td>LAURIS AVE</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36701&mlon=-80.29616#map=18/43.36701/-80.29616" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>152 LENA CRES 2</td><td>LENA CRES</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39399&mlon=-80.30997#map=18/43.39399/-80.30997" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>471 LINDEN DR 2</td><td>LINDEN DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39745&mlon=-80.38317#map=18/43.39745/-80.38317" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>755 LINDEN DR 35B</td><td>LINDEN DR</td><td>35B</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39098&mlon=-80.37937#map=18/43.39098/-80.37937" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>33 LOWELL ST N 2</td><td>LOWELL ST N</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35821&mlon=-80.29826#map=18/43.35821/-80.29826" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>44 LOWELL ST N 2</td><td>LOWELL ST N</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35829&mlon=-80.29889#map=18/43.35829/-80.29889" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>643 LOWTHER ST S 2</td><td>LOWTHER ST S</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38943&mlon=-80.36019#map=18/43.38943/-80.36019" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>1339 LYDIA ST 2</td><td>LYDIA ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40511&mlon=-80.34982#map=18/43.40511/-80.34982" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2055 MAIN ST</td><td>MAIN ST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35976&mlon=-80.26013#map=18/43.35976/-80.26013" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2 MISEFERI CRES</td><td>MISEFERI CRES</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35947&mlon=-80.28610#map=18/43.35947/-80.28610" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>72 MOON CRES 2</td><td>MOON CRES</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37033&mlon=-80.34639#map=18/43.37033/-80.34639" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>88 MOSS DR 2</td><td>MOSS DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39317&mlon=-80.29585#map=18/43.39317/-80.29585" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>104 MYERS RD 2</td><td>MYERS RD</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34089&mlon=-80.30392#map=18/43.34089/-80.30392" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>201 NEWMAN DR</td><td>NEWMAN DR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36695&mlon=-80.34986#map=18/43.36695/-80.34986" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>251 NEWMAN DR</td><td>NEWMAN DR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36676&mlon=-80.34742#map=18/43.36676/-80.34742" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>301 NEWMAN DR</td><td>NEWMAN DR</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36356&mlon=-80.34747#map=18/43.36356/-80.34747" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>310 NEWMAN DR 2</td><td>NEWMAN DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36644&mlon=-80.34630#map=18/43.36644/-80.34630" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>396 NEWPORT DR 2</td><td>NEWPORT DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40330&mlon=-80.33731#map=18/43.40330/-80.33731" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>32 OLD MILL RD</td><td>OLD MILL RD</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38317&mlon=-80.38850#map=18/43.38317/-80.38850" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>43 PEREGRINE CRES 2</td><td>PEREGRINE CRES</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39301&mlon=-80.28456#map=18/43.39301/-80.28456" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>30 PRETORIA RD 2</td><td>PRETORIA RD</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37219&mlon=-80.30539#map=18/43.37219/-80.30539" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>99 QUEENSBROOK CRES 2</td><td>QUEENSBROOK CRES</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35846&mlon=-80.34076#map=18/43.35846/-80.34076" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>19 RICHARDS AVE 2</td><td>RICHARDS AVE</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35558&mlon=-80.29426#map=18/43.35558/-80.29426" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>19 RIDGE RD 23B</td><td>RIDGE RD</td><td>23B</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42195&mlon=-80.34543#map=18/43.42195/-80.34543" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>727 RIVERSIDE DR 2</td><td>RIVERSIDE DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38789&mlon=-80.36571#map=18/43.38789/-80.36571" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>34 SEAHORSE COMMON 2</td><td>SEAHORSE COMMON</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34662&mlon=-80.25803#map=18/43.34662/-80.25803" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>108 SELKIRK ST</td><td>SELKIRK ST</td><td></td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34872&mlon=-80.32547#map=18/43.34872/-80.32547" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>4 SHRUBSALL ST 2</td><td>SHRUBSALL ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39162&mlon=-80.29629#map=18/43.39162/-80.29629" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>104 SPRUCE ST 2</td><td>SPRUCE ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36259&mlon=-80.30541#map=18/43.36259/-80.30541" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>16 SWIFT CRES 2</td><td>SWIFT CRES</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.33930&mlon=-80.28923#map=18/43.33930/-80.28923" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>10 TAIT ST 2</td><td>TAIT ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34874&mlon=-80.32610#map=18/43.34874/-80.32610" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>2 WAUCHOPE AVE 2</td><td>WAUCHOPE AVE</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.37999&mlon=-80.32012#map=18/43.37999/-80.32012" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>52 WEATHERALL AVE 2</td><td>WEATHERALL AVE</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39622&mlon=-80.38214#map=18/43.39622/-80.38214" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>14 WEAVER ST 2</td><td>WEAVER ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42621&mlon=-80.31996#map=18/43.42621/-80.31996" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>71 WEAVER ST 2</td><td>WEAVER ST</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.42508&mlon=-80.31817#map=18/43.42508/-80.31817" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>305 WESLEY BLVD 2</td><td>WESLEY BLVD</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35457&mlon=-80.27645#map=18/43.35457/-80.27645" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>20 WHEELER DR 2</td><td>WHEELER DR</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34062&mlon=-80.28029#map=18/43.34062/-80.28029" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>79 WOOD GROVE CRES 2</td><td>WOOD GROVE CRES</td><td>2</td>
+          <td><span class="history-none">First appearance</span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.39628&mlon=-80.29210#map=18/43.39628/-80.29210" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Retired Addresses <span class="badge badge-red">2</span></h2>
+    
+    <table>
+      <thead><tr><th onclick="sortTable('t-removed',0)">Address</th><th onclick="sortTable('t-removed',1)">Street</th>
+        <th onclick="sortTable('t-removed',2)">Unit</th><th>History</th><th>Map</th></tr></thead>
+      <tbody id="t-removed">
+        
+        <tr><td>0 JOHN BRICKER RD</td><td>JOHN BRICKER RD</td><td></td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.38091&mlon=-80.38615#map=18/43.38091/-80.38615" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+        <tr><td>111 SOFRON DR REAR</td><td>SOFRON DR</td><td>REAR</td>
+          <td><span class="history"><span class="a">+ 2026-06-11</span></span></td><td><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.43360&mlon=-80.29005#map=18/43.43360/-80.29005" target="_blank" rel="noopener">View ↗</a></td></tr>
+        
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Updated Addresses <span class="badge badge-yellow">7</span>
+      <span class="info-wrap" tabindex="0" role="button" aria-label="Which fields are compared for changes">
+    <span class="info-btn"><span class="glyph">i</span> Fields</span>
+    <span class="info-pop">
+      <strong>Compared for changes</strong>
+      <ul><li>Street number (HOUSE_NUMBER)</li><li>Street name (STREET_NAME)</li><li>Unit (UNIT_NUMBER)</li><li>Full address (ADDRESS_LABEL)</li><li>Coordinates (latitude, longitude)</li><li>ADDRESS_POINT_ID</li><li>STATUS</li><li>WARD_ID</li></ul>
+      <strong>Ignored (changes here are not counted)</strong>
+      <ul><li>OBJECTID0</li><li>PID</li></ul>
+      
+    </span>
+  </span></h2>
+    
+    
+    <table>
+      <thead><tr><th>Address</th><th>What Changed</th><th>Before</th><th></th><th>After</th><th>Map</th></tr></thead>
+      <tbody>
+        
+  <tr><td rowspan="3">247 BALDWIN DR 2</td>
+    <td class="change-field">Unit</td>
+    <td class="old-val">—</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">2</td>
+    <td rowspan="3"><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44595&mlon=-80.30686#map=18/43.44595/-80.30686" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Full Address</td>
+    <td class="old-val">247 BALDWIN DR</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">247 BALDWIN DR 2</td>
+    </tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">43.44596, -80.30686<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44596&mlon=-80.30686#map=19/43.44596/-80.30686" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↓ 1.1m</td>
+    <td class="new-val">43.44595, -80.30686<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44595&mlon=-80.30686#map=19/43.44595/-80.30686" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="3">2 BLACKBIRD CIR</td>
+    <td class="change-field">Address Number</td>
+    <td class="old-val">0</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">2</td>
+    <td rowspan="3"><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44116&mlon=-80.31164#map=18/43.44116/-80.31164" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Full Address</td>
+    <td class="old-val">0 BLACKBIRD CIR</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">2 BLACKBIRD CIR</td>
+    </tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">43.44117, -80.31165<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44117&mlon=-80.31165#map=19/43.44117/-80.31165" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↘ 1.4m</td>
+    <td class="new-val">43.44116, -80.31164<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.44116&mlon=-80.31164#map=19/43.44116/-80.31164" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="5">25 KERR ST 1</td>
+    <td class="change-field">Address Number</td>
+    <td class="old-val">52</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">25</td>
+    <td rowspan="5"><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36203&mlon=-80.30989#map=18/43.36203/-80.30989" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Street</td>
+    <td class="old-val">BEVERLY ST</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">KERR ST</td>
+    </tr>
+  <tr>
+    <td class="change-field">Unit</td>
+    <td class="old-val">—</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">1</td>
+    </tr>
+  <tr>
+    <td class="change-field">Full Address</td>
+    <td class="old-val">52 BEVERLY ST</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">25 KERR ST 1</td>
+    </tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">43.36204, -80.30989<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36204&mlon=-80.30989#map=19/43.36204/-80.30989" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↓ 1.1m</td>
+    <td class="new-val">43.36203, -80.30989<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36203&mlon=-80.30989#map=19/43.36203/-80.30989" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="3">14 LINNWOOD AVE 3</td>
+    <td class="change-field">Unit</td>
+    <td class="old-val">—</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">3</td>
+    <td rowspan="3"><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36272&mlon=-80.29775#map=18/43.36272/-80.29775" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Full Address</td>
+    <td class="old-val">14 LINNWOOD AVE</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">14 LINNWOOD AVE 3</td>
+    </tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">43.36273, -80.29776<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36273&mlon=-80.29776#map=19/43.36273/-80.29776" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↘ 1.4m</td>
+    <td class="new-val">43.36272, -80.29775<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36272&mlon=-80.29775#map=19/43.36272/-80.29775" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="3">102 SPRUCE ST 1</td>
+    <td class="change-field">Unit</td>
+    <td class="old-val">COMMON</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">1</td>
+    <td rowspan="3"><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36250&mlon=-80.30538#map=18/43.36250/-80.30538" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Full Address</td>
+    <td class="old-val">102 SPRUCE ST</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">102 SPRUCE ST 1</td>
+    </tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">43.36251, -80.30539<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36251&mlon=-80.30539#map=19/43.36251/-80.30539" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↘ 1.4m</td>
+    <td class="new-val">43.36250, -80.30538<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36250&mlon=-80.30538#map=19/43.36250/-80.30538" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="3">102 SPRUCE ST 2</td>
+    <td class="change-field">Unit</td>
+    <td class="old-val">1</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">2</td>
+    <td rowspan="3"><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36250&mlon=-80.30549#map=18/43.36250/-80.30549" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Full Address</td>
+    <td class="old-val">102 SPRUCE ST 1</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">102 SPRUCE ST 2</td>
+    </tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">43.36251, -80.30549<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36251&mlon=-80.30549#map=19/43.36251/-80.30549" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↓ 1.1m</td>
+    <td class="new-val">43.36250, -80.30549<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36250&mlon=-80.30549#map=19/43.36250/-80.30549" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+  <tr><td rowspan="4">104 SPRUCE ST 1</td>
+    <td class="change-field">Address Number</td>
+    <td class="old-val">102</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">104</td>
+    <td rowspan="4"><a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36252&mlon=-80.30536#map=18/43.36252/-80.30536" target="_blank" rel="noopener">View ↗</a></td></tr>
+  <tr>
+    <td class="change-field">Unit</td>
+    <td class="old-val">2</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">1</td>
+    </tr>
+  <tr>
+    <td class="change-field">Full Address</td>
+    <td class="old-val">102 SPRUCE ST 2</td>
+    <td class="arrow-val"></td>
+    <td class="new-val">104 SPRUCE ST 1</td>
+    </tr>
+  <tr>
+    <td class="change-field">Location</td>
+    <td class="old-val">43.36259, -80.30543<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36259&mlon=-80.30543#map=19/43.36259/-80.30543" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    <td class="arrow-val">↘ 9.6m</td>
+    <td class="new-val">43.36252, -80.30536<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36252&mlon=-80.30536#map=19/43.36252/-80.30536" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+    </tr>
+      </tbody>
+    </table>
+    
+    
+  </div>
+
+  <div class="section">
+    <h2>Renumbered Addresses <span class="badge badge-accent">0</span></h2>
+    
+    <p class="empty">No addresses renumbered.</p>
+  </div>
+
+  <div class="section">
+    <h2>Street Renames <span class="badge badge-purple">0</span></h2>
+    <p class="empty">No street renames.</p>
+  </div>
+
+  
+
+  
+  <div class="section">
+    <h2>Status Changes <span class="badge badge-teal">0</span></h2>
+    <p class="empty">No status changes.</p>
+  </div>
+  
+
+  
+  <div class="section">
+    <h2>Boundary Changes <span class="badge badge-teal">0</span></h2>
+    <p class="empty">No ward or municipality reassignments.</p>
+  </div>
+  
+
+  <div class="section">
+    <h2>Location Adjustments <span class="badge" style="background: var(--surface2); color: var(--text-dim)">8</span></h2>
+    
+    
+    
+    <table>
+      <thead><tr><th>Address</th><th>Before</th><th></th><th>After</th></tr></thead>
+      <tbody>
+        
+        <tr><td>23 AMBER RD</td>
+          
+          <td class="old-val">43.35813, -80.29541<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35813&mlon=-80.29541#map=19/43.35813/-80.29541" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 3.9m</td>
+          <td class="new-val">43.35815, -80.29545<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35815&mlon=-80.29545#map=19/43.35815/-80.29545" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>43 BASTIEN ST</td>
+          
+          <td class="old-val">43.34918, -80.27078<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34918&mlon=-80.27078#map=19/43.34918/-80.27078" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">→ 35.8m</td>
+          <td class="new-val">43.34921, -80.27034<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.34921&mlon=-80.27034#map=19/43.34921/-80.27034" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>1200 FRANKLIN BLVD</td>
+          
+          <td class="old-val">43.40476, -80.30729<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40476&mlon=-80.30729#map=19/43.40476/-80.30729" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 87.9m</td>
+          <td class="new-val">43.40518, -80.30821<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.40518&mlon=-80.30821#map=19/43.40518/-80.30821" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>29 HENRY ST</td>
+          
+          <td class="old-val">43.35147, -80.31006<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35147&mlon=-80.31006#map=19/43.35147/-80.31006" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↖ 7.3m</td>
+          <td class="new-val">43.35150, -80.31014<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.35150&mlon=-80.31014#map=19/43.35150/-80.31014" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>8 MISEFERI CRES</td>
+          
+          <td class="old-val">43.36037, -80.28386<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36037&mlon=-80.28386#map=19/43.36037/-80.28386" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 6.4m</td>
+          <td class="new-val">43.36032, -80.28382<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36032&mlon=-80.28382#map=19/43.36032/-80.28382" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>54 PILKINGTON WAY</td>
+          
+          <td class="old-val">43.36302, -80.34344<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36302&mlon=-80.34344#map=19/43.36302/-80.34344" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 4.1m</td>
+          <td class="new-val">43.36299, -80.34341<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36299&mlon=-80.34341#map=19/43.36299/-80.34341" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>56 PILKINGTON WAY</td>
+          
+          <td class="old-val">43.36297, -80.34337<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36297&mlon=-80.34337#map=19/43.36297/-80.34337" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 3.7m</td>
+          <td class="new-val">43.36294, -80.34335<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36294&mlon=-80.34335#map=19/43.36294/-80.34335" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+        <tr><td>58 PILKINGTON WAY</td>
+          
+          <td class="old-val">43.36293, -80.34333<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36293&mlon=-80.34333#map=19/43.36293/-80.34333" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          <td class="arrow-val">↘ 3.7m</td>
+          <td class="new-val">43.36290, -80.34331<a class="map-link" href="https://www.openstreetmap.org/?mlat=43.36290&mlon=-80.34331#map=19/43.36290/-80.34331" target="_blank" rel="noopener" title="View on OpenStreetMap">↗</a></td>
+          
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    
+    
+  </div>
+  <div class="section">
+    <h2>Information Updates</h2>
+    <p class="explainer">The city published more, or less, about addresses that did not themselves change. Filled-in values are also shown on each address's first appearance.</p>
+    <ul style="color: var(--text-dim); font-size: 13px; line-height: 1.6; margin: 0; padding-left: 18px">
+      <li>WARD_ID filled in for 29 addresses</li>
+      
+    </ul>
+  </div>
+
+  <div class="generated-at">Data pulled Dec 27, 2026 at 06:36 PM · source licence: Open Government Licence - City of Cambridge</div>
+
+  <script>
+    function sortTable(tbodyId, col) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      const rows = Array.from(tbody.rows);
+      const dir = tbody.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+      tbody.dataset.sortDir = dir;
+      rows.sort((a, b) => {
+        const av = a.cells[col]?.textContent.trim() || '';
+        const bv = b.cells[col]?.textContent.trim() || '';
+        const an = parseFloat(av), bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+        return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+  </script>
+</body>
+
+</html>

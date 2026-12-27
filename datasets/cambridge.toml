@@ -1,17 +1,28 @@
 slug = "cambridge"
 provider = "City of Cambridge"
-# Catalogued maps.cambridge.ca/arcgispub path was dead; resolved via ArcGIS Online search to the
-# official org (owner cambridge.ca) OpenData1 service on the arcgispub03 path, layer 13.
-data_url = "https://maps.cambridge.ca/arcgispub03/rest/services/OpenData1/FeatureServer/13"
+# Until 2026-12-27: maps.cambridge.ca/arcgispub03 OpenData1/13, frozen since 2026-08-07 and
+# gone from the GeoHub catalogue. Re-pointed (owner's go, issue #65) to the GeoHub "Address
+# Points" layer the City created 2026-08-13: 54,296 rows, data edited 2026-12-24, same
+# columns and ADDRESS_POINT_IDs. History kept; the switch day carries the additions the
+# frozen layer missed (274 added, 3 gone since 08-07).
+data_url = "https://services5.arcgis.com/LTaPSxJTf948f8sm/arcgis/rest/services/AddressPoints/FeatureServer/0"
 access = "arcgis"
 format = "geojson"
 license_name = "Open Government Licence - City of Cambridge"
 osm_compatible = "green-lwg"
+# OBJECTID0 is the new layer's row id (GlobalID and OBJECTID are dropped everywhere). PID is
+# the parcel join key, bookkeeping like oshawa PARCELID (owner's line, 2026-12-04).
+ignore_fields = ["OBJECTID0", "PID"]
+# The new layer draws every point 0.4-1.6 m from the old one (a constant shift, ~0.3 m E and
+# 0.9 m S; measured on 54,022 shared ids, 2026-12-27; 9 rows moved 2 m or more).
+location_min_move_m = 2
 
 [identity]
-# ADDRESS_POINT_ID values span a narrower range than the row count (not unique), so synthesize.
-key_field = ""                                 # synthesize from address + rounded lon/lat
-synth_fields = ["number", "street", "unit"]
+# ADDRESS_POINT_ID: 100% populated and unique in all 9 distinct snapshots 2026-06-11..08-07
+# (53,998-54,025 rows) and in the GeoHub layer (54,296 rows, 2026-12-27), with the same id
+# on the same address in both. An older note here said it was not unique; it is. Re-keyed
+# 2026-12-27 from number + street + unit + point (owner's go, issue #65).
+key_field = "ADDRESS_POINT_ID"
 
 [fields]                                        # source property -> canonical name
 number = "HOUSE_NUMBER"

@@ -81,6 +81,10 @@ Run so far:
               muskoka synth_props + StreetQual (--old-rev d94800ee1): 108,091 rows,
               66,697 chains re-keyed, 26 split; then rebuild_from_pulls --tiebreak added
               the 45 suffix siblings. Verify 0/0/0 each. Backups: C:\Users\kk\ontario-db-backup-2026-10-24-tiebreak\
+  2026-12-27  cambridge key_field "" -> "ADDRESS_POINT_ID" (--old-rev HEAD): 54,043 rows,
+              all re-keyed, 17 joins (real edits the synth key had split). Verify 0/0/0
+              against the last old-layer pull, then re-pointed.
+              Backup: backups/2026-12-27-approved-repoints/pre-rekey/
 
 Not part of the daily run. Safe to re-run: it is idempotent.
 """
