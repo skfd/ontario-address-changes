@@ -598,6 +598,20 @@ def _how_to_answer(vault_flagged, vault_only):
     return text + ("\nOne verdict covers the whole city-day.\n" + _PASSES + _GUIDE_LINE)
 
 
+def _entry_heading(e):
+    """How an entry is named in an issue body; ``_late_entries`` looks for it."""
+    fields = f" [{', '.join(e['fields'])}]" if e.get("fields") else ""
+    return f"**{e['signature']}{fields}**"
+
+
+def _late_entries(iss, entries):
+    """The day's open entries its issue has never shown: recorded after the
+    issue was written, when the day was measured again (peel-region 10-24, #52:
+    unread from 2026-12-04 to 12-27). The body is the record of what was shown."""
+    body = iss.get("body") or ""
+    return [e for e in entries if _entry_heading(e) not in body]
+
+
 def build_body(slug, date, entries, vault_row, ds, brief=None):
     """The issue body. ``brief`` reuses a brief already made (refresh-bodies)
     instead of running brief.py again."""
@@ -606,8 +620,7 @@ def build_body(slug, date, entries, vault_row, ds, brief=None):
     parts = [DAY_MARK.format(slug=slug, date=date), ""]
     if entries:
         for e in entries:
-            fields = f" [{', '.join(e['fields'])}]" if e.get("fields") else ""
-            parts.append(f"**{e['signature']}{fields}** -- {e['scope']}")
+            parts.append(f"{_entry_heading(e)} -- {e['scope']}")
             if e.get("detail"):
                 parts.append(f"<sub>{e['detail']}</sub>")
             parts.append("")
@@ -681,7 +694,7 @@ def cmd_open(args):
     ensure_labels({f"city:{s}" for s, _ in wanted} | {f"sig:{e['signature']}"
                                                        for es in wanted.values() for e in es})
     issues = {(i["slug"], i["date"]): i for i in list_issues()}
-    created = reopened = converted = 0
+    created = reopened = converted = late = 0
     for (slug, date), entries in wanted.items():
         ds = _dataset(slug)
         vrow = vault.get((slug, date))
@@ -695,6 +708,13 @@ def cmd_open(args):
                           "vault unreachable, next pass")
                 elif _convert_vault_only(iss, slug, date, entries, vrow, ds):
                     converted += 1
+                continue
+            if _late_entries(iss, entries):
+                if not vault_ok:
+                    print(f"  #{iss['number']} {slug} {date}: late entries to add; "
+                          "vault unreachable, next pass")
+                elif _add_late_entries(iss, slug, date, entries, vrow, ds):
+                    late += 1
                 continue
             if iss["state"].upper() == "CLOSED" and not pending_operator_comment(comments(iss["number"])):
                 gh("issue", "reopen", str(iss["number"]), "--repo", REPO, write=True)
@@ -711,6 +731,7 @@ def cmd_open(args):
         print(f"  opened {url}  {slug} {date}")
         created += 1
     print(f"open: {created} created, {reopened} reopened, {converted} widened to site events, "
+          f"{late} given late entries, "
           f"{len(wanted)} day(s) open in all")
 
 
@@ -758,6 +779,49 @@ def _convert_vault_only(iss, slug, date, entries, vrow, ds):
                 "`hold`, see How to answer above), and the issue closes once both are filed."))
     print(f"  widened #{n} {slug} {date} to {len(entries)} site event(s)"
           + (" and reopened" if was_closed else ""))
+    return True
+
+
+def _add_late_entries(iss, slug, date, entries, vrow, ds):
+    """Put a day's late entries in front of someone: rewrite the issue to what
+    is open now (title, body, labels), queue it for a reading, reopen it if it
+    was closed, and name the new entries. Verdicts already filed stand:
+    ``flags.review`` only touches open entries. Silent; the reading that follows
+    mentions the owner if it needs them. Waits while the owner has a verdict or
+    a question unanswered here, so this comment does not bury it."""
+    n = iss["number"]
+    cmts = comments(n)
+    if pending_operator_comment(cmts) or unread_operator_comment(cmts):
+        print(f"  #{n} {slug} {date}: late entries to add; owner's comment pending, next pass")
+        return False
+    new = _late_entries(iss, entries)
+    # A verdict label says the day is answered; standing and publish read it.
+    stale = [l for l in sorted(iss["labels"])
+             if l.startswith("verdict:") or l in ("needs-operator", "auto-business")]
+    add = [l for l in _issue_labels(slug, entries, vrow, ds) if l not in iss["labels"]]
+    # The body goes last: it is what marks these entries as shown, so a pass
+    # that dies half way tries again.
+    relabel(n, add=add, remove=stale)
+    was_closed = iss["state"].upper() == "CLOSED"
+    if was_closed:
+        gh("issue", "reopen", str(n), "--repo", REPO, write=True)
+    listed = "\n".join(f"- {_entry_heading(e)} -- {e['scope']}" for e in new[:6])
+    if len(new) > 6:
+        listed += f"\n- and {len(new) - 6} more, listed above"
+    one = len(new) == 1
+    said = (("Reopened: this" if was_closed else "This") + " day was measured again and has "
+            + ("a new entry" if one else f"{len(new)} new entries") + ":\n\n" + listed
+            + f"\n\n{'It is' if one else 'They are'} held off the site until answered. Verdicts "
+            "already filed here stand; the title and text above now show what is open. "
+            "The next triage posts a reading.")
+    if "auto-business" in iss["labels"]:
+        said += (" The automatic `business` filed here stands too, but a reply can no longer "
+                 "undo it on its own: say so in your answer if you want it reversed.")
+    comment(n, said)
+    gh("issue", "edit", str(n), "--repo", REPO, "--title", title_for(slug, date, entries, vrow),
+       "--body-file", "-", input=build_body(slug, date, entries, vrow, ds), write=True)
+    print(f"  added {len(new)} late entr{'y' if one else 'ies'} to #{n} {slug} {date}"
+          + (" and reopened it" if was_closed else ""))
     return True
 
 
@@ -1685,6 +1749,8 @@ def refreshed_flag_body(iss, ledger, vault):
     entries = [f for f in ledger if f["slug"] == slug and f["date"] == date]
     if entries and "vault-only" in iss["labels"]:
         return None  # open widens these, with a comment saying so
+    if _late_entries(iss, [e for e in entries if e.get("status", "open") != "reviewed"]):
+        return None  # open announces these; showing them here first would hide them
     old = iss.get("body") or ""
     m = _BRIEF_RE.search(old)
     new = build_body(slug, date, entries, vault.get((slug, date)), _dataset(slug),

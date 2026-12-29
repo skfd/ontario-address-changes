@@ -73,6 +73,14 @@ does when:
 "Filed", "published", "closed" and near-miss notes stay silent. They are on
 the issue if you look.
 
+## A new entry on a day you already answered
+
+Measuring an old day again can turn up a change that was not flagged the first
+time. The issue then reopens with a comment naming the new entry, and its title
+and text are rewritten to match. Your earlier verdict stands; only the new
+entry needs one. The next pass posts a reading, and mentions you if it is yours
+to answer.
+
 ## Asking a question
 
 A comment that does not start with one of the words below is a question. Ask

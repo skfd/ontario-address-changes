@@ -794,6 +794,90 @@ def test_a_multi_event_day_points_at_mixed_days():
     assert "#mixed-days" in body and "file them apart on the laptop" not in body
 
 
+# ---- late entries: a day measured again after its issue was answered (#52) ----
+
+PEEL = ("peel-region", "2026-10-24")
+HOUSE = {"slug": PEEL[0], "date": PEEL[1], "signature": "mass-modified", "fields": ["HOUSESTYLE"],
+         "scope": "46,634 rows changed the same field set [HOUSESTYLE]", "status": "reviewed"}
+STREETTYPE = {"slug": PEEL[0], "date": PEEL[1], "signature": "mass-modified",
+              "fields": ["STREETTYPE"], "status": "open",
+              "scope": "92 rows changed the same field set [STREETTYPE]"}
+
+
+def _issue52(state="CLOSED", labels=("flag", "city:peel-region", "sig:mass-modified",
+                                     "verdict:technical"), shown=(HOUSE,)):
+    return {"number": 52, "url": "u52", "slug": PEEL[0], "date": PEEL[1], "state": state,
+            "labels": set(labels), "title": "peel-region 2026-10-24 — mass-modified: HOUSESTYLE",
+            "body": fi.build_body(*PEEL, list(shown), None, None, brief="b")}
+
+
+def test_issue_52_a_late_entry_reopens_retitles_and_queues_the_day(monkeypatch):
+    g = _GH(monkeypatch, [_c(fi.BOT_MARK + "\nAnswered.", "2026-10-26T13:46:00Z")])
+    iss = _issue52()
+    _open_world(monkeypatch, {PEEL: [STREETTYPE]}, {}, [iss])
+    fi.cmd_open(None)
+    kinds = [a[:2] for a, _, _ in g.calls]
+    assert kinds == [("issue", "reopen"), ("issue", "edit")]  # the body last: it marks it shown
+    edit, wrote, body = g.calls[-1]
+    assert wrote and edit[edit.index("--title") + 1].endswith("mass-modified: STREETTYPE")
+    assert "**mass-modified [STREETTYPE]** -- 92 rows" in body and "HOUSESTYLE" not in body
+    (n, add, remove), = g.relabels
+    assert n == 52 and add == ["needs-triage"] and remove == ["verdict:technical"]
+    (n, said), = g.comments
+    assert said.startswith("Reopened: this day was measured again and has a new entry")
+    assert "[STREETTYPE]** -- 92 rows" in said and "HOUSESTYLE" not in said
+    assert "already filed here stand" in said
+    # The new state is in the triage queue, and the next pass says nothing more.
+    iss.update(state="OPEN", body=body, labels=(iss["labels"] | set(add)) - set(remove))
+    (item,) = fi._inbox()
+    assert item["kind"] == "triage" and item["number"] == 52
+    g.calls.clear(); g.comments.clear(); g.relabels.clear()
+    fi.cmd_open(None)
+    assert not (g.calls or g.comments or g.relabels)
+
+
+@pytest.mark.parametrize("label", ["needs-operator", "verdict:technical"])
+def test_a_late_entry_on_an_open_issue_is_queued_without_a_reopen(monkeypatch, label):
+    # brampton 11-22: filed or waiting on the owner, never closed, nothing said.
+    g = _GH(monkeypatch)
+    _open_world(monkeypatch, {PEEL: [STREETTYPE]}, {},
+                [_issue52(state="OPEN", labels=("flag", "city:peel-region", label))])
+    fi.cmd_open(None)
+    assert [a[:2] for a, _, _ in g.calls] == [("issue", "edit")]
+    (_, add, remove), = g.relabels
+    assert "needs-triage" in add and remove == [label]
+    assert g.comments[0][1].startswith("This day was measured again")
+
+
+@pytest.mark.parametrize("body", ["technical: street types", "what is this one?"])
+def test_late_entries_wait_for_the_owners_comment(monkeypatch, body):
+    g = _GH(monkeypatch, [_c(body, "2026-12-05T10:00:00Z", cid="owner")])
+    _open_world(monkeypatch, {PEEL: [STREETTYPE]}, {}, [_issue52()])
+    fi.cmd_open(None)
+    assert not (g.calls or g.comments or g.relabels)
+
+
+def test_late_entries_wait_when_the_vault_cannot_be_asked(monkeypatch):
+    g = _GH(monkeypatch)
+    _open_world(monkeypatch, {PEEL: [STREETTYPE]}, None, [_issue52()])
+    fi.cmd_open(None)
+    assert not (g.calls or g.comments or g.relabels)
+
+
+def test_an_issue_closed_by_hand_with_nothing_new_keeps_the_old_reply(monkeypatch):
+    g = _GH(monkeypatch)
+    _open_world(monkeypatch, {PEEL: [STREETTYPE]}, {}, [_issue52(shown=(STREETTYPE,))])
+    fi.cmd_open(None)
+    assert [a[:2] for a, _, _ in g.calls] == [("issue", "reopen")]
+    assert "still open in the ledger" in g.comments[0][1] and not g.relabels
+
+
+def test_refresh_leaves_a_late_entry_for_open_to_announce(monkeypatch):
+    g = _refresh_world(monkeypatch, [_issue52(state="OPEN")], [], [HOUSE, STREETTYPE])
+    fi.cmd_refresh_bodies(type("A", (), {"dry_run": False})())
+    assert not g.calls
+
+
 # ---- refresh-bodies ----
 
 def _refresh_world(monkeypatch, flag_issues, alerts, ledger, vault=None):

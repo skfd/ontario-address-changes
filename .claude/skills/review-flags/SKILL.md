@@ -103,6 +103,13 @@ brief inside it, so the operator can review from a phone. The pass
 comments (`apply`), launches this skill headless for what is left (`inbox`),
 then `publish` renders, commits, pushes and closes what is answered.
 
+**Late entries.** Re-measuring an old day can record a new entry on a day whose
+issue is already answered. `open` compares the day's open entries with the
+issue's body; for one the body does not show, it rewrites title and body, names
+the entry in a comment, reopens the issue if closed, drops the old `verdict:*`
+label and puts `needs-triage` back, so it reaches `inbox` like a new day.
+Verdicts already filed stand: read and answer only what is open.
+
 The words the operator can answer with are explained once, in
 `FLAGS-GUIDE.md` at the repo root (each issue's footer links there): the
 verdicts, `vault:`, `rule:`, `standing business|technical [until ...]` (files
