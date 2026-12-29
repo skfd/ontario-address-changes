@@ -176,7 +176,9 @@ Some days look the same but are not routine. Those days fall back to normal
 triage and are not filed by the ruling:
 
 - the vault flagged the same day and its question is still open;
-- less than 95% of the flagged rows match a `where` line;
+- less than 95% of the flagged rows match a `where` line. Two rulings for the
+  same city can cover a day together (Vaughan and Markham points moved on one
+  day), as long as neither town's points all moved the same way;
 - for a `location` flag: the points all moved the same way (a uniform shift,
   seen in the resultant of the move vectors), or they moved back and forth
   (oscillation). Either one means something other than routine point edits;

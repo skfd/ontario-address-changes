@@ -29,6 +29,12 @@ d. oscillation (location) under 5% of the keys had a location-only change in
              the previous 30 snapshots
 e. size      the row count is at most 3x the largest day already ruled
              business for this city, signature and field set
+
+A day no single ruling fits is tried once more under several together (york:
+Vaughan and Markham points moved on one day, 2026-12-18 and 12-25). Each row
+must then meet every ``where`` of at least one of them, for 95% of the rows,
+and check (c) also runs on each ruling's own rows, so a shift in one town
+cannot hide in the scatter of the other. See ``_combined_checks``.
 """
 
 import json
@@ -53,6 +59,7 @@ MAX_DAYS = 180
 
 WHERE_MIN_SHARE = 0.95
 UNIFORM_MAX = 0.5
+UNIFORM_PART_MIN = 10  # distinct moves; fewer line up by chance, so only the whole day is judged
 OSCILLATION_MAX = 0.05
 OSCILLATION_WINDOW = 30
 SIZE_MAX_FACTOR = 3
@@ -336,11 +343,14 @@ def field_value(row, field):
     return None
 
 
-def check_where(rows, cond):
+def _meets(row, cond):
     field, _, want = cond.partition("=")
-    want_n = want.strip().casefold()
-    hit = sum(1 for r in rows
-              if str(field_value(r, field.strip()) or "").strip().casefold() == want_n)
+    return (str(field_value(row, field.strip()) or "").strip().casefold()
+            == want.strip().casefold())
+
+
+def check_where(rows, cond):
+    hit = sum(1 for r in rows if _meets(r, cond))
     n = len(rows)
     share = hit / n if n else 0.0
     return _check(f"where {cond}", n and share >= WHERE_MIN_SHARE,
@@ -561,6 +571,46 @@ def _entry_checks(ds, day, slug, date, entry, ruling, ledger):
     return checks
 
 
+def _combined_checks(day, entry, tried):
+    """The entry under several rulings together, or None when no two of them
+    each bring rows the others do not. ``tried`` is each ruling's own attempt,
+    newest first: the whole-day checks are the same for all of them and are
+    taken from there. Only rulings with a ``where`` and the same verdict
+    combine. Returns (rulings used, the checks only the combination has, the
+    whole-day checks)."""
+    rows = rows_for(day[0], entry)
+    n = len(rows)
+    for verdict in dict.fromkeys(r["verdict"] for r, _ in tried):
+        parts, covered = [], set()
+        for r, own in tried:
+            if r["verdict"] != verdict or not r.get("where"):
+                continue
+            hit = {k for k, row in enumerate(rows) if all(_meets(row, w) for w in r["where"])}
+            if hit - covered:
+                parts.append((r, own, hit))
+                covered |= hit
+        if len(parts) < 2:
+            continue
+        share = len(covered) / n
+        conds = " or ".join(" and ".join(r["where"]) for r, _, _ in parts)
+        special = [_check(f"where {conds}", share >= WHERE_MIN_SHARE,
+                          f"where {conds}: {share:.1%} of rows ({len(covered):,}/{n:,}; needs "
+                          f"{WHERE_MIN_SHARE:.0%})")]
+        shared = [dict(c) for c in parts[0][1] if not c["check"].startswith("where ")]
+        if any(c["check"] == "uniform" for c in shared):
+            for r, _, hit in parts:
+                mine = [rows[k] for k in sorted(hit)]
+                if uniform_ratio(mine)[1] >= UNIFORM_PART_MIN:
+                    c = check_uniform(mine)
+                    c["text"] = f"{' and '.join(r['where'])} alone, {c['text']}"
+                    special.append(c)
+        for c in special + shared:
+            c.update(entry=parts[0][1][0]["entry"], rows=n,
+                     ruling="+".join(label(r) for r, _, _ in parts))
+        return [r for r, _, _ in parts], special, shared
+    return None
+
+
 def measure(ds, slug, date, pairs, ledger, vault_row):
     """Every check for a day, as a list of check dicts. ``pairs`` is a list of
     (entry, ruling) -- for a read-only calibration run, the ruling can be a
@@ -574,7 +624,9 @@ def measure(ds, slug, date, pairs, ledger, vault_row):
 
 
 def choose(ds, slug, date, cands, ledger, vault_row):
-    """Pick, for each entry, the newest of its rulings whose checks all pass.
+    """Pick, for each entry, the newest of its rulings whose checks all pass,
+    or failing that several of them together (``_combined_checks``), one pair
+    per ruling used.
     ``cands`` is ``cover``'s output. Returns (pairs, checks, ok): the chosen
     (entry, ruling) pairs and their checks when every entry found one; else
     ok is False and checks hold every ruling's attempt, for the reply."""
@@ -587,10 +639,15 @@ def choose(ds, slug, date, cands, ledger, vault_row):
         if good:
             pairs.append((entry, good[0]))
             checks += good[1]
+            continue
+        both = _combined_checks(day, entry, tried)
+        if both and all(c["ok"] for c in both[1] + both[2]):
+            pairs += [(entry, r) for r in both[0]]
+            checks += both[1] + both[2]
         else:
             ok = False
             pairs.append((entry, rulings[0]))
-            checks += [c for _, cs in tried for c in cs]
+            checks += [c for _, cs in tried for c in cs] + (both[1] if both else [])
     return pairs, checks, ok
 
 

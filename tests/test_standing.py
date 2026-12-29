@@ -7,6 +7,7 @@ owner's comment. GitHub, the vault and the ledger are all faked here.
 import json
 import math
 import os
+import sqlite3
 import sys
 from datetime import date
 
@@ -617,6 +618,74 @@ def test_when_no_ruling_fits_the_reply_names_each_attempt(monkeypatch, world, tm
     assert "Standing rulings S-1, S-2 cover this day" in said
     assert "**failed** S-2: where MUNI=TAY: 0.0% of rows" in said
     assert "**failed** S-1: where MUNI=RAMA: 0.0% of rows" in said
+
+
+# ---- rulings together: york 12-18 and 12-25, Vaughan and Markham on one day ----
+
+def test_two_rulings_together_file_a_day_neither_fits_alone(monkeypatch, world, tmp_path):
+    ds = _two_rulings(monkeypatch, world, tmp_path, newer_where="MUNI=TAY")
+    # Every third key, so each town's moves scatter (_scatter turns in order).
+    conn = sqlite3.connect(ds.db_path)
+    conn.executemany("UPDATE addresses SET props = ? WHERE identity_key = ?",
+                     [(json.dumps({"MUNI": "TAY"}), f"k{i}") for i in range(0, 40, 3)])
+    conn.commit()
+    conn.close()
+    fi.cmd_standing(None)
+    (args, kw), = world.filed
+    assert args[2] == "business"
+    assert "Standing ruling S-1 (" in args[3] and "Standing ruling S-2 (" in args[3]
+    assert "where MUNI=TAY or MUNI=ORILLIA: 100.0% of rows (40/40" in args[3]
+    said = world.comments[0][1]
+    assert "https://u/IC_1" in said and "https://u/IC_2" in said
+
+
+def test_together_they_must_still_cover_the_day(monkeypatch, world, tmp_path):
+    ds = _two_rulings(monkeypatch, world, tmp_path, newer_where="MUNI=TAY", muni_tay=15)
+    conn = sqlite3.connect(ds.db_path)
+    conn.execute("UPDATE addresses SET props = ? WHERE identity_key IN ('k37', 'k38', 'k39')",
+                 (json.dumps({"MUNI": "RAMA"}),))
+    conn.commit()
+    conn.close()
+    fi.cmd_standing(None)
+    assert not world.filed
+    assert ("**failed** S-2+S-1: where MUNI=TAY or MUNI=ORILLIA: 92.5% of rows (37/40"
+            in world.comments[0][1])
+
+
+def _day_rows(monkeypatch, rows):
+    monkeypatch.setattr(standing, "_load_day", lambda ds, date: (
+        {"added": [], "removed": [], "modified": []}, [], 1))
+    monkeypatch.setattr(standing, "rows_for", lambda d, e: rows)
+    monkeypatch.setattr(standing, "location_moves_before", lambda *a, **k: set())
+
+
+@pytest.mark.parametrize("shifted,ok", [(12, False), (4, True)])
+def test_one_towns_shift_cannot_hide_in_the_others_scatter(monkeypatch, shifted, ok):
+    # 12 Tay points all moved the same way among 60 scattered Orillia ones. The
+    # whole day looks scattered; Tay on its own does not. Four are too few to say.
+    rows = [dict(r, props={"MUNI": "ORILLIA"}) for r in _scatter(60)]
+    for i, r in enumerate(_scatter(shifted, bearing=135)):
+        rows.append(dict(r, identity_key=f"t{i}", props={"MUNI": "TAY"}))
+    _day_rows(monkeypatch, rows)
+    assert standing.check_uniform(rows)["ok"]
+    cands = [(DAY, [_ruling(2, where=["MUNI=TAY"]), _ruling(1, where=["MUNI=ORILLIA"])])]
+    pairs, checks, got = standing.choose(None, "simcoe", "2026-12-06", cands, HIST, None)
+    assert got is ok
+    if ok:
+        assert [r["id"] for _, r in pairs] == [2, 1]
+    else:
+        assert any(not c["ok"] and c["text"].startswith("MUNI=TAY alone, uniform shift")
+                   for c in checks)
+
+
+def test_only_rulings_that_agree_and_say_where_combine(monkeypatch):
+    rows = [dict(r, props={"MUNI": "TAY" if i < 15 else "ORILLIA"})
+            for i, r in enumerate(_scatter(40))]
+    _day_rows(monkeypatch, rows)
+    tay = _ruling(2, where=["MUNI=TAY"], verdict="technical")
+    cands = [(DAY, [tay, _ruling(1, where=["MUNI=ORILLIA"])])]
+    pairs, checks, ok = standing.choose(None, "simcoe", "2026-12-06", cands, HIST, None)
+    assert not ok and not any("+" in c.get("ruling", "") for c in checks)
 
 
 def test_the_pass_skips_quietly_when_the_store_cannot_answer(monkeypatch, world):

@@ -199,6 +199,12 @@ measures the day (tools/standing.py):
 - the day is at most 3x the largest day already ruled business for that slug,
   signature and field set.
 
+When no single ruling fits, rulings with a `where` and the same verdict are
+tried together (york days with both Vaughan and Markham moves): 95% of the
+rows must fall under one or another of them, and the uniform-shift check also
+runs on each ruling's own rows (from 10 distinct moves). The filing names every
+ruling used.
+
 All pass: it files the day as "the operator's standing ruling S-<id>", with
 the ruling's note and the measured values as the note (a technical ruling
 reuses the rule its origin day was filed with). `_file` re-reads the ruling
